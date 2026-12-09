@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دراسة أنظمة العيادات</title>
+<meta name="claude:search" content="Arabic research report comparing clinic management systems (Clinicea, Clinicy, Zenoti, Jane) to plan a new clinic ERP. It shows a feature comparison matrix, a deep dive on one system, a first draft module list in phases, and a list of what is needed from the product owner. Looks like a dark newspaper-style comparison report in right-to-left Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm research desk briefing, conclusion first, every claim sourced.
+   IDEA: a buyer's comparison sheet from a clinic-software tender, Arabic first.
+   PICTURE: the feature matrix itself, large, at the top, with our column lit.
+   COLOUR and TYPE: plum-black ground, white ink, rose for us, dusk for others; IBM Plex Sans Arabic.
+   LAYOUT: finding band, matrix, then Clinicea, the three picks, modules, asks, sources. */
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24162b;--ink:#fff;--mute:#cbbfd6;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a44}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,4.6vw,50px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h1 b{font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 14px;font-weight:600;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--mute);font-size:17px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg2);white-space:nowrap}
+nav a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;flex:none}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--line);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0 0}
+.fg{border-top:1px solid var(--line);padding-top:10px}
+.fg b{display:block;font-size:clamp(24px,3vw,34px);font-weight:300;line-height:1.2}
+.fg span{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-weight:600;color:var(--mute);font-size:14px}
+.mx td.c,.mx th.c{text-align:center;white-space:nowrap}
+.mx th.us,.mx td.us{background:#3a1b30}
+.mx thead th.us{color:var(--rose)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.y{background:var(--ink)}.p{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);border:1.5px solid var(--ink)}
+[dir=rtl] .p{background:linear-gradient(270deg,var(--ink) 50%,transparent 50%)}
+.n{border:1.5px solid var(--dusk)}.u{border:1.5px dashed var(--dusk);position:relative}
+.u::after{content:"؟";position:absolute;inset:-6px 0 0;font-size:11px;color:var(--dusk);text-align:center}
+.us .y{background:var(--rose)}
+.note{font-size:13px;color:var(--mute);display:block;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--mute);font-size:14px;margin:12px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--bg2);border-radius:14px;padding:20px}
+.card .tag{color:var(--rose);font-size:14px}
+ul{margin:6px 0 12px;padding-inline-start:20px}li{margin:3px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px}
+.ph{border-inline-start:3px solid var(--dusk);padding-inline-start:16px;margin-bottom:22px}
+.ph.mvp{border-color:var(--rose)}
+.ask{counter-reset:a;list-style:none;padding:0}
+.ask li{counter-increment:a;background:var(--bg2);border-radius:12px;padding:14px 16px 14px 16px;margin:0 0 10px;display:grid;grid-template-columns:40px 1fr;gap:8px}
+.ask li::before{content:counter(a);font-size:22px;font-weight:300;color:var(--rose)}
+a{color:var(--rose)}
+.src a{display:inline-block;margin:2px 0}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Clinicea قوي في الملف الطبي والفواتير، لكنه <b>ضعيف في واتساب والمتابعة وربط الإعلان بالحجز</b>، وده بالظبط المكان اللي KeClinic يكسب فيه</h1>
+<p class="lead">المرحلة الأولى: فهم السوق قبل الكود. درسنا Clinicea بالتفصيل، واخترنا ٣ أنظمة قوية تانية، وعملنا مقارنة وأول مسودة لموديولات نظامنا. آخر تحديث ٩ ديسمبر ٢٠٢٦.</p>
+<div class="figs">
+<div class="fg"><b>$59–$89</b><span>سعر Clinicea لكل ممارس في الشهر</span></div>
+<div class="fg"><b>4.7 / 5</b><span>سهولة الاستخدام لـ Clinicea على Capterra</span></div>
+<div class="fg"><b>٣ مراحل</b><span>لبناء نظامنا، أول مرحلة ٧ موديولات</span></div>
+<div class="fg"><b>٨ حاجات</b><span>محتاجينها منك عشان نكمل</span></div>
+</div>
+</div></header>
+<nav class="scroll" aria-label="أقسام">
+<a href="#matrix">المقارنة</a><a href="#clinicea">Clinicea</a><a href="#top3">أقوى ٣</a><a href="#keclinic">KeClinic</a><a href="#modules">موديولات نظامنا</a><a href="#ux">مبادئ السهولة</a><a href="#asks">محتاجين منك</a><a href="#sources">المصادر</a>
+</nav>
+
+<section class="band" id="matrix"><div class="wrap">
+<h2>جدول المقارنة</h2>
+<p class="lead">مبني على المواقع الرسمية وCapterra. أي خانة فيها علامة استفهام معناها إننا لسه ما تأكدناش، وهنحسمها لما نجرّب الحسابات بنفسنا.</p>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<div class="legend"><span><i class="dot y"></i> موجود</span><span><i class="dot p"></i> جزئي أو إضافة مدفوعة</span><span><i class="dot n"></i> مش موجود</span><span><i class="dot u"></i> مش متأكدين</span></div>
+</div></section>
+
+<section class="band" id="clinicea" style="background:var(--bg2)"><div class="wrap">
+<h2>Clinicea بالتفصيل: نظام طبي متكامل، لكن تسويقه ومتابعته للمريض ضعيفة</h2>
+<div class="two">
+<div>
+<h3>الموديولات</h3>
+<ul>
+<li>مواعيد وتقويم، وحجز أونلاين في باقة Pro</li>
+<li>ملف طبي EMR قابل للتخصيص، وروشتة إلكترونية، وتشارت</li>
+<li>فواتير ومدفوعات وباقات جلسات، ومطالبات تأمين</li>
+<li>مخزون، ومعمل وصيدلية كإضافات ($19 لكل مستخدم في الشهر)</li>
+<li>تقارير، وفي Enterprise تحليلات ذكية وAPI وCallBox وبراند خاص بالعيادة</li>
+<li>بوابة مريض ($89 للعيادة في الشهر لـ١٠٠ مستخدم نشط)</li>
+<li>فاتورة ZATCA السعودية كإضافة: $60 في الشهر + $99 مرة واحدة، لحد ١٢٠٠٠ فاتورة شهريًا</li>
+</ul>
+<h3>الأسعار</h3>
+<table class="stack"><thead><tr><th>الباقة</th><th>السعر</th><th>أهم الإضافات</th></tr></thead><tbody>
+<tr><td>Starter</td><td style="white-space:nowrap">$59</td><td>EMR، مواعيد، فواتير، مخزون، تقارير</td></tr>
+<tr><td>Pro</td><td style="white-space:nowrap">$69</td><td>حجز أونلاين، باقات، تقييم تلقائي، مساعد افتراضي</td></tr>
+<tr><td>Enterprise</td><td style="white-space:nowrap">$89</td><td>CallBox، API، تحليلات، براند كامل</td></tr>
+</tbody></table>
+<p class="small">لكل ممارس في الشهر. تجربة مجانية ١٤ يوم، ومن غير عقد أدنى. تفريغ الورق في النظام بيبدأ من $799.</p>
+</div>
+<div>
+<h3>نقط القوة (من آراء المستخدمين)</h3>
+<ul><li>دعم فني سريع ومتعاون (4.9 من 5)</li><li>واجهة سهلة نسبيًا للاستخدام اليومي</li><li>سير عمل قابل للتخصيص، وتذكيرات تلقائية</li><li>أدوات قوية للجلدية ومتابعة تقدّم المريض</li></ul>
+<h3>نقط الضعف (دي فرصتنا)</h3>
+<ul><li>مفيش تذكيرات واتساب، SMS وإيميل بس</li><li>الـCRM صعب، والمحاسبة بسيطة</li><li>مفيش متابعة تلقائية للمريض اللي ميعاد كشفه جه</li><li>الإعداد والتشغيل في الأول طويلين</li><li>تخصيص الشكل والبراند محدود</li><li>الضريبة السعودية إضافة مدفوعة، ومفيش ذكر للإيصال الإلكتروني المصري</li></ul>
+<p class="small">ملاحظة: ربط Clinicea في Kepixel جلسته منتهية، فمقدرناش نقرا كتالوج الخدمات أو أعداد المواعيد من حسابكم. بمجرد ما يتعمل تسجيل دخول تاني هنضيف أرقامكم الحقيقية هنا.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="top3"><div class="wrap">
+<h2>أقوى ٣ أنظمة تانية ندرسها، وكل واحد بيعلّمنا حاجة مختلفة</h2>
+<div class="cards">
+<div class="card"><span class="tag">مرجع السوق الخليجي</span><h3>Clinicy (السعودية)</h3>
+<p>أقرب نظام لسوقنا: متكامل مع ZATCA للفاتورة الإلكترونية ومع NPHIES للتأمين، وفيه مطالبات، وفروع، ومعمل وأشعة، وصيدلية، ومحاسبة، ومشتريات، وموارد بشرية، ومخزون، وحملات وولاء.</p>
+<p><b>نتعلم منه:</b> الامتثال الضريبي والتأميني والجانب الإداري (ERP الحقيقي).</p>
+<p class="small">الأسعار مش منشورة، وفيه بداية مجانية. تطبيق المريض لسه "قريبًا".</p></div>
+<div class="card"><span class="tag">مرجع التجميل والنمو</span><h3>Zenoti</h3>
+<p>الأقوى عالميًا لعيادات التجميل والسبا الطبي والسلاسل: نقطة بيع، باقات وعضويات، ولاء، تسويق آلي، سمعة وتقييمات، وموظف استقبال بالذكاء الاصطناعي للمكالمات الفايتة. وKepixel متربط بيه بالفعل.</p>
+<p><b>نتعلم منه:</b> المبيعات والولاء والتسويق داخل النظام.</p>
+<p class="small">غالي: من حوالي $300 في الشهر، وإضافات كتير مدفوعة، وسهولة الاستخدام 4.3 بس.</p><p class="small">من حساب حقيقي (قراية بس): فيه ١٧٦ تقرير، ومئات الإعدادات، وأسباب مسجلة لكل غياب أو إلغاء، وتقارير التزامات الباقات، وقفل الخزنة اليومي. قوي جدًا لكن معقد على العيادة الصغيرة.</p></div>
+<div class="card"><span class="tag">مرجع السهولة</span><h3>Jane App</h3>
+<p>المعيار في البساطة والتصميم: حجز أونلاين نضيف، تشارت وملاحظات SOAP، نماذج استقبال، فيديو للكشف عن بعد، قائمة انتظار تلقائية، تقييمات. أكتر من ٥٠٠ تقييم بمتوسط 4.8 للدعم.</p>
+<p><b>نتعلم منه:</b> إزاي نخلي النظام "فريندلي جدًا" زي ما انت عايز.</p>
+<p class="small">$59 إلى $99 في الشهر. موجّه لكندا وأمريكا، مفيش عربي.</p></div>
+</div>
+<p class="small" style="margin-top:16px">بديل لو العيادات المستهدفة تجميل: Pabau، فيه نماذج موافقة، وصور قبل وبعد، وخريطة حقن للوش. ولمصر تحديدًا مفيش نظام واحد مسيطر واضح، ودي فرصة. وفي الأسنان لازم نراقب Dentolize: موجود في مصر والسعودية، وفيه odontogram وخطط علاج بتتوافق أونلاين وطلبات معامل وبوت واتساب وZATCA وNPHIES.</p>
+</div></section>
+
+<section class="band" id="keclinic" style="background:var(--bg2)"><div class="wrap">
+<h2>إيه اللي فهمناه عن KeClinic</h2>
+<p>KeClinic هي حلول نمو العيادات من KeFamily، جنب KePixel (تتبع من السيرفر)، وKeMarq (وكالة أداء)، وKeChat (واتساب للبزنس). الوعد: العيادات بتخسر المريض بين الإعلان والحجز، وبين الحجز والزيارة. الخدمات الأربعة: ربط كل حجز بالحملة اللي جه منها، تذكيرات تقلل الغياب، متابعة بعد الزيارة وتقييمات وإعادة حجز، وتقرير تكلفة المريض والعائد لكل قناة.</p>
+<p><b>الاستنتاج:</b> الميزة اللي محدش من المنافسين بيعملها كويس هي "من الإعلان للزيارة للعائد" في مكان واحد، بالعربي، وعلى واتساب. ده يكون قلب النظام، مش إضافة عليه. ساعات العمل بتوقيت الرياض ورقم التليفون مصري، فالسوق غالبًا مصر والسعودية مع بعض.</p>
+</div></section>
+
+<section class="band" id="modules"><div class="wrap">
+<h2>أول مسودة لموديولات نظامنا، على ٣ مراحل</h2>
+<div class="two">
+<div>
+<div class="ph mvp"><h3>المرحلة ١: النسخة الأولى (MVP)</h3><ul>
+<li>المواعيد: تقويم بالسحب والإفلات، أطباء وغرف وأجهزة، قائمة انتظار</li>
+<li>ملف المريض: بيانات، تاريخ زيارات، مصدر الحجز</li>
+<li>الاستقبال: تسجيل وصول وشاشة واحدة لموظف الاستقبال</li>
+<li>الفواتير والخزنة: خدمات، باقات جلسات، خصومات، عربون</li>
+<li>واتساب عن طريق KeChat: تأكيد وتذكير وإعادة جدولة</li>
+<li>مصدر الحجز عن طريق KePixel: كل مريض مربوط بالحملة</li>
+<li>تقارير: إيرادات، غياب، تكلفة المريض والعائد لكل قناة</li></ul></div>
+<div class="ph"><h3>المرحلة ٢: التشغيل الكامل</h3><ul>
+<li>ملف طبي بقوالب لكل تخصص، صور قبل وبعد، نماذج موافقة</li>
+<li>حجز أونلاين وبوابة مريض</li>
+<li>CRM ومتابعة بعد الزيارة وتقييمات وإعادة حجز تلقائي</li>
+<li>مخزون ومستهلكات مربوطة بالجلسة</li>
+<li>عمولات الأطباء، وفروع متعددة، وصلاحيات</li></ul></div>
+</div>
+<div>
+<div class="ph"><h3>المرحلة ٣: الـERP والامتثال</h3><ul>
+<li>فاتورة ZATCA للسعودية، وإيصال إلكتروني لمصلحة الضرائب المصرية</li>
+<li>تأمين ومطالبات (NPHIES في السعودية)</li>
+<li>محاسبة متكاملة، ومشتريات، وموارد بشرية ومرتبات</li>
+<li>تطبيق موبايل للمريض وللطبيب</li>
+<li>مساعد ذكي بالعربي: يرد على الواتساب ويحجز</li></ul></div>
+<p class="small">الترتيب ده اقتراح أولي، وهيتغير حسب نوع العيادات اللي هنستهدفها ورأيك.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="ux" style="background:var(--bg2)"><div class="wrap">
+<h2>مبادئ "فريندلي جدًا" اللي هنمشي عليها</h2>
+<div class="cards">
+<div class="card"><h3>عربي أولًا</h3><p>الواجهة من اليمين للشمال من الأساس، مش ترجمة. إنجليزي كاختيار.</p></div>
+<div class="card"><h3>حجز في ٣ ضغطات</h3><p>موظف الاستقبال يحجز ويأكد ويبعت واتساب من شاشة واحدة.</p></div>
+<div class="card"><h3>تشغيل في يوم</h3><p>عكس Clinicea اللي إعداده طويل: استيراد من Excel أو من Clinicea مباشرة.</p></div>
+<div class="card"><h3>الطبيب على الموبايل</h3><p>يشوف مواعيده ويكتب ملاحظاته من التليفون.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="asks"><div class="wrap">
+<h2>محتاجين منك الحاجات دي عشان نكمل</h2>
+<ol class="ask">
+<li><div><b>حسابات تجريبية.</b> أنا مقدرش أعمل حسابات بنفسي. سجّل في: Jane App (فيه تجربة مجانية)، وClinicy (فيه بداية مجانية)، واطلب ديمو من Zenoti. وابعتلي الدخول أو، الأفضل، تسجيل شاشة للشاشات المهمة.</div></li>
+<li><div><b>Clinicea.</b> اعمل تسجيل دخول تاني لـClinicea من صفحة Integrations في Kepixel (الجلسة منتهية)، وقولي أنهي workspace بتاعكم، عشان أقرا الخدمات والمواعيد للقراية بس. ولو تقدر تسجّل شاشة للفة كاملة: حجز، كشف، فاتورة، تقرير.</div></li>
+<li><div><b>نوع العيادات.</b> تجميل وجلدية؟ أسنان؟ عام؟ كام طبيب وكام فرع في العادة؟</div></li>
+<li><div><b>السوق.</b> مصر، السعودية، ولا الاتنين؟ ده بيحدد الضرايب والتأمين من أول يوم.</div></li>
+<li><div><b>اللغات.</b> عربي وإنجليزي كفاية، ولا محتاجين روسي وألماني زي موقع KeFamily؟</div></li>
+<li><div><b>النظام لمين.</b> هتبيعه لعيادات كتير (SaaS) ولا لعيادات معينة بتشتغلوا معاها؟</div></li>
+<li><div><b>التقنية.</b> عندك تفضيل للغة أو الإطار أو الاستضافة؟ وعندكم مطورين هيشتغلوا معانا؟</div></li>
+<li><div><b>GitHub.</b> repo فاضي نبدأ فيه، أو أعملك واحد خاص لو تحب.</div></li>
+</ol>
+</div></section>
+
+<section class="band" id="sources" style="background:var(--bg2)"><div class="wrap src">
+<h2>المصادر</h2>
+<p><a href="https://clinicea.com/pricing">أسعار Clinicea</a> · <a href="https://www.capterra.com/p/131430/Clinicea/">Clinicea على Capterra</a> · <a href="https://help.clinicea.com/en/article/zakat-integration-pricing-setup-and-implementation-overview-g5rsok/">ربط Clinicea مع ZATCA</a> · <a href="https://clinicy.com.sa/en/">Clinicy</a> · <a href="https://www.capterra.com/p/131057/ZENOTI/">Zenoti على Capterra</a> · <a href="https://pabau.com/blog/zenoti-pricing/">أسعار Zenoti (مقال من Pabau)</a> · <a href="https://www.capterra.com/p/178984/Jane-App/">Jane App على Capterra</a> · <a href="https://clinicgateway.ae/blog/best-clinic-management-software-egypt-2025/">سوق مصر والإيصال الإلكتروني</a> · <a href="https://www.vatupdate.com/2025/08/30/egyptian-tax-authority-enforces-new-e-receipt-rules-in-phase-8-rollout-starting-september-2025">الإيصال الإلكتروني المصري، المرحلة ٨</a> · <a href="https://kefamily.online/companies/keclinic/">KeClinic</a></p>
+</div></section>
+
+<script>{
+const cols=["Clinicea","Clinicy","Zenoti","Jane App","KeClinic (هدفنا)"];
+const rows=[
+["المواعيد والتقويم","yyyyy"],
+["حجز أونلاين","pyyyy","Clinicea: في باقة Pro"],
+["تذكيرات واتساب","nuupy","Clinicea وJane: رسائل SMS وإيميل بس"],
+["ملف طبي قابل للتخصيص","yypyy"],
+["فواتير ومدفوعات","yyyyy"],
+["باقات وجلسات","yuyuy"],
+["فاتورة ZATCA","pyyup","Clinicea: إضافة $60 شهريًا. Zenoti: اتأكدنا من تقرير Fatoora في الحساب. KeClinic: المرحلة ٣"],
+["تأمين ومطالبات","yyupp","Clinicy: متكامل مع NPHIES"],
+["مخزون","yyyuy"],
+["محاسبة وموارد بشرية","pyunp"],
+["CRM وحملات وولاء","pyypy","Clinicea: الـCRM صعب حسب المستخدمين"],
+["ربط الحجز بالإعلان والعائد","puuuy","ميزتنا الأساسية عن طريق KePixel"],
+["بوابة أو تطبيق للمريض","ppyyp","Clinicy: التطبيق قريبًا"],
+["واجهة عربية","uuuny","لازم نتأكد من الحسابات التجريبية"],
+];
+const lbl={y:"موجود",p:"جزئي",n:"مش موجود",u:"مش متأكدين"};
+const txt=[["سهولة الاستخدام (Capterra)","4.7","—","4.3","—","الهدف: أسهل نظام"],["السعر","$59–$89 لكل ممارس","غير منشور","من حوالي $300","$59–$99","يتحدد لاحقًا"]];
+const th='<thead><tr><th>الميزة</th>'+cols.map((c,i)=>`<th class="c${i==4?' us':''}">${c}</th>`).join('')+'</tr></thead>';
+const tb=rows.map(r=>`<tr><td>${r[0]}${r[2]?`<span class="note">${r[2]}</span>`:''}</td>`+[...r[1]].map((v,i)=>`<td class="c${i==4?' us':''}"><i class="dot ${v}" role="img" aria-label="${lbl[v]}" title="${lbl[v]}"></i></td>`).join('')+'</tr>').join('')
+ +txt.map(r=>`<tr><td>${r[0]}</td>`+r.slice(1).map((v,i)=>`<td class="c${i==4?' us':''}">${v}</td>`).join('')+'</tr>').join('');
+document.getElementById('mx').innerHTML=th+'<tbody>'+tb+'</tbody>';
+}</script>
+</body></html>
