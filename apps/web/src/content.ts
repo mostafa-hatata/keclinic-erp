@@ -1,0 +1,66 @@
+const APP = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.keclinic.online";
+
+export const content = {
+  ar: {
+    lang: "ar",
+    dir: "rtl",
+    switchHref: "/en",
+    switchLabel: "English",
+    signIn: { label: "دخول", href: `${APP}/sign-in` },
+    cta: { label: "ابدأ مجاناً", href: `${APP}/sign-up` },
+    hero: {
+      badge: "مصمم لعيادات مصر والسعودية",
+      title: "نظام عيادتك كله\nفي مكان واحد، وبسهولة",
+      sub: "مواعيد، ملفات مرضى، خدمات وباقات، وفريقك كله. تسجّل وتختار تخصصك وتبدأ تشتغل في دقيقة.",
+      note: "١٤ يوم مجاناً · بدون كارت · بالعربي والإنجليزي",
+    },
+    specialtiesTitle: "جاهز لتخصصك من أول يوم",
+    specialties: ["تجميل وليزر", "أسنان", "جلدية", "علاج طبيعي", "أطفال", "نساء وتوليد", "عيون", "تغذية", "باطنة", "نفسي"],
+    featuresTitle: "كل اللي العيادة محتاجاه، من غير تعقيد",
+    features: [
+      { icon: "calendar", title: "مواعيد في ثانية", body: "احجز وأكّد وتابع حالة كل مريض من الاستقبال لحد ما يخلص." },
+      { icon: "users", title: "ملف لكل مريض", body: "بيانات المريض وزياراته ومصدره، والبحث بالاسم أو الموبايل." },
+      { icon: "sparkles", title: "خدمات وباقات جاهزة", body: "بنحمّلك خدمات تخصصك تلقائياً وتعدّل الأسعار براحتك." },
+      { icon: "shield", title: "صلاحيات لكل دور", body: "دكتور، استقبال، محاسب: كل واحد يشوف اللي يخصه بس." },
+      { icon: "cloud", title: "بياناتك في أمان", body: "تشفير، نسخ احتياطي يومي، وسجل بكل تعديل حصل." },
+      { icon: "zap", title: "بيكبر معاك", body: "مزايا جديدة بتتضاف باستمرار: واتساب، تقارير، حجز أونلاين." },
+    ],
+    stepsTitle: "تبدأ في ٣ خطوات",
+    steps: ["سجّل بحساب جوجل", "اختار تخصص العيادة", "ابدأ احجز مواعيدك"],
+    finalTitle: "جاهز تنظّم عيادتك؟",
+    finalSub: "جرّب كي كلينك مجاناً ١٤ يوم.",
+    footer: "© كي كلينك",
+  },
+  en: {
+    lang: "en",
+    dir: "ltr",
+    switchHref: "/",
+    switchLabel: "العربية",
+    signIn: { label: "Sign in", href: `${APP}/sign-in` },
+    cta: { label: "Start free", href: `${APP}/sign-up` },
+    hero: {
+      badge: "Built for clinics in Egypt and Saudi Arabia",
+      title: "Your whole clinic\nin one simple place",
+      sub: "Appointments, patient records, services and packages, and your whole team. Sign up, pick your specialty and start in a minute.",
+      note: "14 days free · No card · Arabic and English",
+    },
+    specialtiesTitle: "Ready for your specialty on day one",
+    specialties: ["Aesthetics & laser", "Dental", "Dermatology", "Physiotherapy", "Pediatrics", "OB/GYN", "Ophthalmology", "Nutrition", "General practice", "Psychology"],
+    featuresTitle: "Everything a clinic needs, nothing it doesn't",
+    features: [
+      { icon: "calendar", title: "Bookings in seconds", body: "Book, confirm and track each patient from front desk to checkout." },
+      { icon: "users", title: "A record for every patient", body: "Details, visits and source, searchable by name or mobile." },
+      { icon: "sparkles", title: "Services ready to go", body: "Your specialty's services load automatically. Set your own prices." },
+      { icon: "shield", title: "Roles and permissions", body: "Doctor, reception, accountant: everyone sees only what they need." },
+      { icon: "cloud", title: "Your data is safe", body: "Encryption, daily backups and an audit trail of every change." },
+      { icon: "zap", title: "Grows with you", body: "New modules keep coming: WhatsApp, reports, online booking." },
+    ],
+    stepsTitle: "Start in 3 steps",
+    steps: ["Sign up with Google", "Pick your specialty", "Start booking"],
+    finalTitle: "Ready to organise your clinic?",
+    finalSub: "Try KeClinic free for 14 days.",
+    footer: "© KeClinic",
+  },
+} as const;
+
+export type Content = (typeof content)["ar"] | (typeof content)["en"];

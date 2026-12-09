@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --color-brand-50: oklch(0.97 0.02 175);
+  --color-brand-100: oklch(0.94 0.04 175);
+  --color-brand-200: oklch(0.88 0.08 175);
+  --color-brand-500: oklch(0.64 0.12 175);
+  --color-brand-600: oklch(0.56 0.12 175);
+  --color-brand-700: oklch(0.48 0.1 175);
+  --color-brand-900: oklch(0.3 0.06 175);
+  --color-canvas: oklch(0.985 0.004 175);
+}
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+body { @apply bg-canvas text-[oklch(0.24_0.02_250)] antialiased; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
