@@ -15,8 +15,8 @@ Chosen to match the UI libraries the owner picked (all are React + Tailwind + Mo
 | ORM | Drizzle ORM | Typed SQL, simple migrations |
 | Auth | Better Auth (email, phone OTP), roles per clinic | Self-hosted: patient data stays in our region |
 | Multi-tenant | One database, `clinic_id` on every row + Postgres row-level security | Simple to run, safe separation; a big chain can get its own database later |
-| Jobs | pg-boss (queue in Postgres) | Reminders, WhatsApp sends, reports, without extra services |
-| Files | S3-compatible storage in the same region | Before/after photos, X-rays, consent PDFs |
+| Jobs | pg-boss (queue in Postgres) | Reminders, WhatsApp sends, reports, without extra services (keeps hosting on one server) |
+| Files | Cloudflare R2 (S3-compatible, free up to 10 GB) | Before/after photos, X-rays, consent PDFs |
 | Integrations | KeChat (WhatsApp), KePixel (lead source), ZATCA, Egyptian e-receipt (later) | Our edge |
 | Mobile (later) | Expo (React Native) | Uilora has React Native components; shares TypeScript types |
 | Tests | Vitest + Playwright | Unit and end-to-end, including an RTL check |
