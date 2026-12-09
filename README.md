@@ -10,6 +10,7 @@ Status: Phase 1 done (research, requirements, stack). Next: screen design and th
 - [Tech stack](docs/tech-stack.md)
 - [UI libraries and design](docs/design-system.md)
 - [Hosting and cost](docs/hosting.md)
+- [Infrastructure setup log](docs/infrastructure.md)
 - [Market research report (HTML)](docs/research/clinic-systems-study.html)
 - [Specialty onboarding templates](docs/onboarding-specialties.md)
 - [Competitor notes](docs/competitors.md)
