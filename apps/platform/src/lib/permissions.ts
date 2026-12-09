@@ -1,0 +1,66 @@
+import { createAccessControl } from "better-auth/plugins/access";
+import { defaultStatements, adminAc, ownerAc } from "better-auth/plugins/organization/access";
+
+/**
+ * Clinic roles. Add a resource here when a new module ships (e.g. "inventory"),
+ * then grant it to the roles that need it. Checked on the server in every action.
+ */
+export const statements = {
+  ...defaultStatements,
+  patient: ["read", "create", "update", "delete"],
+  appointment: ["read", "create", "update", "delete"],
+  service: ["read", "create", "update", "delete"],
+  billing: ["read", "manage"],
+  settings: ["read", "update"],
+} as const;
+
+export const ac = createAccessControl(statements);
+
+const all = {
+  patient: ["read", "create", "update", "delete"],
+  appointment: ["read", "create", "update", "delete"],
+  service: ["read", "create", "update", "delete"],
+  billing: ["read", "manage"],
+  settings: ["read", "update"],
+} as const;
+
+export const roles = {
+  owner: ac.newRole({ ...ownerAc.statements, ...all }),
+  admin: ac.newRole({ ...adminAc.statements, ...all }),
+  doctor: ac.newRole({
+    patient: ["read", "create", "update"],
+    appointment: ["read", "create", "update"],
+    service: ["read"],
+    settings: ["read"],
+  }),
+  reception: ac.newRole({
+    patient: ["read", "create", "update"],
+    appointment: ["read", "create", "update", "delete"],
+    service: ["read"],
+    billing: ["read"],
+    settings: ["read"],
+  }),
+  accountant: ac.newRole({
+    patient: ["read"],
+    appointment: ["read"],
+    service: ["read"],
+    billing: ["read", "manage"],
+    settings: ["read"],
+  }),
+};
+
+export type ClinicRole = keyof typeof roles;
+export type Resource = Exclude<keyof typeof all, never>;
+export type Action<R extends Resource> = (typeof all)[R][number];
+
+/** Pure permission check usable anywhere on the server. */
+export function can<R extends Resource>(roleField: string, resource: R, action: Action<R>): boolean {
+  return roleField
+    .split(",")
+    .map((r) => r.trim())
+    .some((r) => {
+      const role = roles[r as ClinicRole];
+      if (!role) return false;
+      return role.authorize({ [resource]: [action] } as never).success;
+    });
+}

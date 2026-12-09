@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --color-brand-50: oklch(0.97 0.02 175);
+  --color-brand-100: oklch(0.94 0.04 175);
+  --color-brand-200: oklch(0.88 0.08 175);
+  --color-brand-500: oklch(0.64 0.12 175);
+  --color-brand-600: oklch(0.56 0.12 175);
+  --color-brand-700: oklch(0.48 0.1 175);
+  --color-brand-900: oklch(0.3 0.06 175);
+  --color-ink: oklch(0.24 0.02 250);
+  --color-muted: oklch(0.55 0.02 250);
+  --color-line: oklch(0.92 0.01 250);
+  --color-canvas: oklch(0.985 0.004 175);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+}
+
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition
+      placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink/80;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+      active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+}
+@utility btn-ghost {
+  @apply btn text-ink/80 hover:bg-black/5;
+}
+@utility btn-outline {
+  @apply btn border border-line bg-white hover:bg-black/[0.03];
+}
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+@utility data-table {
+  @apply w-full text-sm;
+}
+.data-table th { @apply px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted; }
+.data-table td { @apply border-t border-line px-4 py-3; }
