@@ -15,16 +15,18 @@
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/*.test.ts"
+    "test": "tsx --test src/*.test.ts",
+    "bundle:migrate": "esbuild src/migrate.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/migrate.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\""
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "postgres": "^3.4.11"
   },
   "devDependencies": {
+    "@types/node": "^22.18.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
-    "@types/node": "^22.18.0"
+    "typescript": "^5.9.3"
   }
 }

@@ -9,7 +9,7 @@
     "start": "node .next/standalone/apps/platform/server.js",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/**/*.test.ts"
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@keclinic/db": "workspace:*",
