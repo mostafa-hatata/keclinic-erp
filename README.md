@@ -8,3 +8,4 @@ Status: Phase 1, discovery and requirements. No code yet.
 - [Product requirements](docs/PRD.md)
 - [Specialty onboarding templates](docs/onboarding-specialties.md)
 - [Competitor notes](docs/competitors.md)
+- [Zenoti walkthrough](docs/zenoti-walkthrough.md)
