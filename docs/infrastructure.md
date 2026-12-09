@@ -7,7 +7,7 @@ Passwords, keys and tokens live only in the owner's password manager, never in t
 - OS: **Ubuntu 24.04 LTS** (plain, no control panel) — switched from AlmaLinux 10 during setup because Coolify is best tested on Ubuntu.
 - Options: Monarx malware scanner on; Hostinger "Docker Manager" off (Coolify installs and manages Docker).
 - Root password: set by the owner. SSH key: to add (owner's own public key), then disable password login.
-- Public IP: _to fill after setup_.
+- Public IP: `189.105.59.72` (status Running since 9 Dec 2026).
 - Note: the account also has an older VPS (`srv1979245`), not used by this project and not touched.
 
 ## Domain and DNS
@@ -16,8 +16,8 @@ The domain stays registered and renewed at Hostinger. Only DNS management moves 
 - Domain: **keclinic.online** (registered at Hostinger, previously parked, no site or email on it).
 - Cloudflare: added to the owner's Cloudflare account on the **Free** plan (9 Dec 2026).
   - "Share site and page insights" turned off; AI crawler defaults kept.
-  - Imported records: `A @ → 2.57.91.91` (Hostinger parking, to replace with the VPS IP) and `CNAME www → keclinic.online`.
-- Cloudflare nameservers: `carioca.ns.cloudflare.com`, `ernest.ns.cloudflare.com` (to set at Hostinger in place of the dns-parking ones).
+  - Records (all proxied): `A @`, `A app`, `A admin` → `189.105.59.72`; `CNAME www → keclinic.online`.
+- Cloudflare nameservers `carioca.ns.cloudflare.com`, `ernest.ns.cloudflare.com` set at Hostinger (9 Dec 2026).
 
 ## Planned subdomains
 | Host | Purpose |
@@ -29,8 +29,8 @@ The domain stays registered and renewed at Hostinger. Only DNS management moves 
 | `deploy.keclinic.online` | Coolify panel (behind Cloudflare Access or IP allow-list) |
 
 ## Next steps
-1. Owner finishes VPS setup (root password) and adds an SSH public key.
-2. Point `A @` and `app` to the VPS IP in Cloudflare (proxied), SSL mode **Full (strict)**.
-3. Harden the server: non-root user, SSH keys only, UFW (22 limited, 80, 443), unattended upgrades, fail2ban.
-4. Install Coolify; connect the GitHub repo; enable preview deployments.
+1. ~~Owner finishes VPS setup~~ done. Add an SSH public key, then disable password login.
+2. ~~Point `@`, `app`, `admin` to the VPS~~ done. Set SSL mode **Full (strict)** once Coolify serves certificates.
+3. Run [`infra/bootstrap-server.sh`](../infra/bootstrap-server.sh) in Hostinger's browser terminal: updates, firewall, fail2ban, automatic security updates, Coolify.
+4. Create the Coolify admin account within 10 minutes of install; back up `/data/coolify/source/.env` to the password manager; connect the GitHub repo; enable preview deployments.
 5. PostgreSQL in Coolify with nightly encrypted backups to Cloudflare R2; monthly restore test.
