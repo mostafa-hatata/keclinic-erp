@@ -14,6 +14,34 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-11",
+    features: ["booking", "medical", "patients", "team"],
+    ar: {
+      title: "حاجات المريض والدكتور والتمريض حوالين الزيارة",
+      body: "فكرنا في يوم كل واحد في العيادة وضفنا اللي كان ناقصه: المريض يجهز ويغيّر ميعاده ويقيّم، والدكتور يكتب روشتته وتقاريره في ثواني، والتمريض يسجل العلامات الحيوية، وصاحب العيادة يشوف التقييمات وسجل النشاط.",
+      points: [
+        "استمارة ما قبل الزيارة يملاها المريض من صفحته",
+        "المريض يغيّر ميعاده بنفسه ويقيّم زيارته",
+        "روشتة مطبوعة، روشتات جاهزة، وتحذير الحساسية",
+        "شهادة مرضية وتقرير طبي وخطاب تحويل",
+        "دور التمريض والعلامات الحيوية من الاستقبال",
+        "أجازات الدكاترة، تنبيهات المريض، وسجل النشاط",
+      ],
+    },
+    en: {
+      title: "What patients, doctors and nurses need around the visit",
+      body: "We walked through each person's day at the clinic and added what was missing: patients prepare, move and rate their visits, doctors write prescriptions and reports in seconds, nurses record vitals, and owners see ratings and an activity log.",
+      points: [
+        "A pre-visit form patients fill in from their page",
+        "Patients move their own visit and rate it",
+        "Printed prescriptions, saved prescriptions and allergy warnings",
+        "Sick leave certificates, medical reports and referral letters",
+        "A nurse role and vitals from the front desk",
+        "Doctor time off, patient alerts and an activity log",
+      ],
+    },
+  },
+  {
     date: "2026-12-10",
     features: ["team", "booking"],
     ar: {
