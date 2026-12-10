@@ -7,6 +7,7 @@ import { kechat } from "@/server/integrations/config";
 import { connectionsFor } from "@/server/integrations/connections";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
+import { careDictionaries } from "@/lib/dict-care";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
@@ -97,9 +98,11 @@ export default async function ClinicLayout({ children }: { children: React.React
           ? [
               { href: "/reception", label: can(r, "appointment", "read_all") ? fd.nav.reception : fd.nav.myDay, icon: "reception" as const, badge: waitingNow?.n },
               { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
+              { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
             ]
           : []),
         { href: "/patients", label: t.nav.patients, icon: "patients" },
+        ...(can(r, "report", "read") ? [{ href: "/feedback", label: careDictionaries[locale].nav.feedback, icon: "feedback" as const }] : []),
       ],
     },
     ...(showCrm
@@ -148,6 +151,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
         { href: "/resources", label: m.nav.resources, icon: "resources" },
         ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
+        ...(can(r, "team", "manage") ? [{ href: "/activity", label: careDictionaries[locale].nav.activity, icon: "activity" as const }] : []),
         { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
         { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],

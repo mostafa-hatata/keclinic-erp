@@ -31,10 +31,16 @@ import {
   MapPinned,
   FolderLock,
   Coins,
+  CalendarOff,
+  MessageSquareHeart,
+  History,
 } from "lucide-react";
 
 export const navIcons = {
   dashboard: LayoutDashboard,
+  timeOff: CalendarOff,
+  feedback: MessageSquareHeart,
+  activity: History,
   appointments: CalendarDays,
   patients: Users,
   invoices: Receipt,

@@ -48,6 +48,15 @@ export const roles = {
     medical: ["read", "write"],
     crm: ["read"],
   }),
+  /** Nurse / doctor's assistant: prepares the patient (vitals, intake), sees the record, no money. */
+  nurse: ac.newRole({
+    patient: ["read", "update"],
+    appointment: ["read", "read_all", "update"],
+    service: ["read"],
+    inventory: ["read"],
+    settings: ["read"],
+    medical: ["read", "write"],
+  }),
   reception: ac.newRole({
     patient: ["read", "create", "update"],
     appointment: ["read", "read_all", "create", "update", "delete"],
@@ -87,7 +96,7 @@ export function can<R extends Resource>(roleField: string, resource: R, action: 
 }
 
 /** Roles the owner can give from the team page. */
-export const ASSIGNABLE_ROLES = ["admin", "doctor", "reception", "accountant"] as const;
+export const ASSIGNABLE_ROLES = ["admin", "doctor", "nurse", "reception", "accountant"] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 export function hasRole(roleField: string, role: ClinicRole) {
