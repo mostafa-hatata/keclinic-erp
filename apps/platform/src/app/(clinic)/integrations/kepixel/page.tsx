@@ -63,7 +63,8 @@ export default async function KePixelPage({ searchParams }: { searchParams: Prom
               <div className="space-y-2 text-sm">
                 <p className="text-muted">{L.activity}: <b className="text-ink tabular-nums">{stats[i]!.sent}</b> {L.sent} · <b className={cn("tabular-nums", stats[i]!.failed ? "text-red-700" : "text-ink")}>{stats[i]!.failed}</b> {L.failedN}</p>
                 <p className="text-muted">{d.lastSpend}: <span className="text-ink">{s.lastSpendPullAt ? fmt.format(new Date(s.lastSpendPullAt)) : d.never}</span></p>
-                {c.lastError && c.status !== "active" && <p className="text-xs text-red-700">{c.lastError}</p>}
+                {c.lastError && <p className="text-xs text-red-700">{d.problems[c.lastError.split(":")[0]!] ?? c.lastError}</p>}
+                {c.status === "error" && manage && kepixel.live && <a href="/integrations/kepixel/connect" className="btn-primary mt-1 inline-flex px-3 py-1.5 text-sm">{d.reconnect}</a>}
               </div>
               {manage && (
                 <form action={setKePixelConsent} className="space-y-3">

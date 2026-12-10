@@ -20,6 +20,8 @@ test("hashes identity, keeps only known click ids, and carries consent", () => {
   assert.match(String(e.user_data.em), /^[0-9a-f]{64}$/);
   assert.deepEqual(e.attribution, { fbclid: "x", utm_campaign: "botox", sc_click_id: "snap" });
   assert.deepEqual(pickAttribution(null), {});
+  const appt = toKePixelEvent({ ...base, type: "appointment.created", service: "Botox", doctor: "Dr. X", source: "whatsapp" })!;
+  assert.ok(!("service" in appt) && !("doctor" in appt) && !("source" in appt));
 });
 
 test("retries back off like KeChat's schedule, then stop", () => {
