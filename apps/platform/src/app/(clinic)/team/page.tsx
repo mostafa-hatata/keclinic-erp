@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { Check, Clock, KeyRound, Minus, UserPlus, UsersRound } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
@@ -8,16 +8,19 @@ import { getI18n } from "@/lib/i18n";
 import { ASSIGNABLE_ROLES, can, hasRole } from "@/lib/permissions";
 import { DEFAULT_HOURS, hhmm } from "@/lib/slots";
 import { cn } from "@/lib/utils";
+import { freelanceDict } from "@/lib/dict-freelance";
+import { cancelInvite } from "@/server/actions/freelance";
 import { addStaff, removeStaff, resetStaffPassword, saveWorkingHours, updateStaff } from "@/server/actions/team";
 import { requirePermission } from "@/server/tenant";
 
 export const metadata = { title: "Team" };
 
 export default async function TeamPage() {
-  const [ctx, { t, m, f }] = await Promise.all([requirePermission("team", "read"), getI18n()]);
+  const [ctx, { t, m, f, locale }] = await Promise.all([requirePermission("team", "read"), getI18n()]);
+  const fl = freelanceDict[locale];
   const tm = f.team;
   const manage = can(ctx.role, "team", "manage");
-  const [members, hours] = await Promise.all([
+  const [members, hours, invites] = await Promise.all([
     db
       .select({
         userId: schema.member.userId,
@@ -31,9 +34,18 @@ export default async function TeamPage() {
       .leftJoin(schema.staffProfile, and(eq(schema.staffProfile.userId, schema.member.userId), eq(schema.staffProfile.organizationId, schema.member.organizationId)))
       .where(eq(schema.member.organizationId, ctx.orgId))
       .orderBy(asc(schema.member.createdAt)),
-    db.select().from(schema.workingHours).where(eq(schema.workingHours.organizationId, ctx.orgId)).orderBy(asc(schema.workingHours.startMinute)),
+    db
+      .select()
+      .from(schema.workingHours)
+      .where(and(eq(schema.workingHours.organizationId, ctx.orgId), isNull(schema.workingHours.workplaceId)))
+      .orderBy(asc(schema.workingHours.startMinute)),
+    db
+      .select({ id: schema.clinicInvite.id, name: schema.user.name, email: schema.user.email, role: schema.clinicInvite.role })
+      .from(schema.clinicInvite)
+      .innerJoin(schema.user, eq(schema.user.id, schema.clinicInvite.doctorUserId))
+      .where(and(eq(schema.clinicInvite.organizationId, ctx.orgId), eq(schema.clinicInvite.status, "pending"))),
   ]);
-  const errors = { ...m.errors, ...f.errors };
+  const errors = { ...m.errors, ...f.errors, ...fl.errors };
   const roleLabel = (r: string) => r.split(",").map((x) => f.roles[x.trim()] ?? x).join(" + ");
   const dayText = (userId: string, d: number) =>
     hours
@@ -165,7 +177,7 @@ export default async function TeamPage() {
 
       {manage && (
         <Section title={<span className="flex items-center gap-2"><UserPlus className="size-4 text-brand-600" />{tm.add}</span>}>
-          <ActionForm action={addStaff} submitLabel={tm.add} pendingLabel={t.common.loading} errors={errors} className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ActionForm action={addStaff} submitLabel={tm.add} pendingLabel={t.common.loading} errors={errors} notices={["invite_sent"]} className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
             <div><label className="label" htmlFor="st-name">{tm.name}</label><input id="st-name" name="name" className="input" required minLength={2} maxLength={80} /></div>
             <div><label className="label" htmlFor="st-email">{tm.email}</label><input id="st-email" name="email" type="email" className="input" dir="ltr" required maxLength={120} /></div>
             <div>
@@ -193,6 +205,28 @@ export default async function TeamPage() {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="bookableOnline" defaultChecked />{tm.bookableOnline}</label>
             </div>
           </ActionForm>
+        </Section>
+      )}
+
+      {invites.length > 0 && (
+        <Section title={fl.team.pending}>
+          <p className="px-5 pt-3 text-xs text-muted">{fl.team.pendingHint}</p>
+          <ul className="divide-y divide-line">
+            {invites.map((iv) => (
+              <li key={iv.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span>
+                  <span className="font-medium">{iv.name}</span> <span className="text-xs text-muted" dir="ltr">{iv.email}</span>
+                  <span className="badge ms-2 bg-amber-50 text-amber-800">{roleLabel(iv.role)}</span>
+                </span>
+                {manage && (
+                  <form action={cancelInvite}>
+                    <input type="hidden" name="id" value={iv.id} />
+                    <button className="btn-ghost text-xs text-red-700">{fl.team.cancel}</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
 

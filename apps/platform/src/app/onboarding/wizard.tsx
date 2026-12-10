@@ -1,8 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Sparkles, Smile, Stethoscope } from "lucide-react";
+import { Building2, Check, Sparkles, Smile, Stethoscope, UserRound } from "lucide-react";
 import type { Dict } from "@/lib/dictionaries";
+import type { FreelanceDict } from "@/lib/dict-freelance";
 import { cn } from "@/lib/utils";
 import { createClinic } from "@/server/actions/onboarding";
 
@@ -10,9 +11,29 @@ type Sp = { key: string; name: string; featured: boolean; count: number };
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = { aesthetics: Sparkles, dental: Smile };
 
-export function Wizard({ t, common, specialties }: { t: Dict["onboarding"]; common: Dict["common"]; specialties: Sp[] }) {
+export function Wizard({
+  t,
+  common,
+  fl,
+  specialties,
+  mode,
+  defaultName = "",
+  next = "/dashboard",
+}: {
+  t: Dict["onboarding"];
+  common: Dict["common"];
+  fl: FreelanceDict["onboarding"];
+  specialties: Sp[];
+  /** Fixed when the person came to open a freelance practice */
+  mode?: "solo";
+  defaultName?: string;
+  next?: string;
+}) {
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
+  const [kind, setKind] = useState<"clinic" | "solo">(mode ?? "clinic");
+  const solo = kind === "solo";
+  const [name, setName] = useState(defaultName);
+  const [title, setTitle] = useState("");
   const [country, setCountry] = useState<"EG" | "SA">("EG");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
@@ -26,8 +47,8 @@ export function Wizard({ t, common, specialties }: { t: Dict["onboarding"]; comm
   function finish() {
     setError(null);
     start(async () => {
-      const res = await createClinic({ name, country, city: city || undefined, phone: phone || undefined, specialties: picked });
-      if (res.ok) window.location.href = "/dashboard";
+      const res = await createClinic({ name, country, city: city || undefined, phone: phone || undefined, specialties: picked, kind, title: solo ? title || undefined : undefined });
+      if (res.ok) window.location.href = solo ? "/doctor" : next;
       else setError(common.error);
     });
   }
@@ -63,10 +84,44 @@ export function Wizard({ t, common, specialties }: { t: Dict["onboarding"]; comm
           >
             {step === 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
+                {!mode && (
+                  <div className="sm:col-span-2">
+                    <span className="label">{fl.whoTitle}</span>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {([
+                        ["clinic", Building2, fl.clinic, fl.clinicHint],
+                        ["solo", UserRound, fl.doctor, fl.doctorHint],
+                      ] as const).map(([k, Icon, label, hint]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => setKind(k)}
+                          aria-pressed={kind === k}
+                          className={cn(
+                            "flex items-start gap-3 rounded-2xl border p-4 text-start transition",
+                            kind === k ? "border-brand-600 bg-brand-50 ring-4 ring-brand-100" : "border-line hover:bg-black/[0.02]",
+                          )}
+                        >
+                          <Icon className="mt-0.5 size-5 shrink-0 text-brand-700" />
+                          <span>
+                            <span className="block font-semibold">{label}</span>
+                            <span className="text-xs text-muted">{hint}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="sm:col-span-2">
-                  <label className="label" htmlFor="cname">{t.clinicName}</label>
-                  <input id="cname" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus />
+                  <label className="label" htmlFor="cname">{solo ? fl.doctorName : t.clinicName}</label>
+                  <input id="cname" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={solo ? fl.doctorNamePh : undefined} autoFocus />
                 </div>
+                {solo && (
+                  <div className="sm:col-span-2">
+                    <label className="label" htmlFor="ctitle">{fl.title} <span className="text-muted">({common.optional})</span></label>
+                    <input id="ctitle" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder={fl.titlePh} />
+                  </div>
+                )}
                 <div className="sm:col-span-2">
                   <span className="label">{t.country}</span>
                   <div className="grid grid-cols-2 gap-3">
@@ -90,7 +145,7 @@ export function Wizard({ t, common, specialties }: { t: Dict["onboarding"]; comm
                   <input id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} />
                 </div>
                 <div>
-                  <label className="label" htmlFor="phone">{t.phone} <span className="text-muted">({common.optional})</span></label>
+                  <label className="label" htmlFor="phone">{solo ? fl.phone : t.phone} <span className="text-muted">({common.optional})</span></label>
                   <input id="phone" className="input" dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
                 </div>
               </div>

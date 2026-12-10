@@ -14,6 +14,9 @@ export function BookingForm(props: {
   packages: { id: string; patientId: string; serviceId: string; name: string; left: number }[];
   defaultStart: string;
   defaultPatient?: string;
+  /** Solo practices: outside places the visit can be at (empty = not shown) */
+  workplaces?: Opt[];
+  home?: string;
   l: Record<string, string>;
   errors: Record<string, string>;
 }) {
@@ -66,6 +69,15 @@ export function BookingForm(props: {
           {props.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </div>
+      {props.workplaces && props.workplaces.length > 0 && (
+        <div>
+          <label className="label" htmlFor="workplaceId">{l.where}</label>
+          <select className="input" id="workplaceId" name="workplaceId" defaultValue="">
+            <option value="">{props.home}</option>
+            {props.workplaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          </select>
+        </div>
+      )}
       <div>
         <label className="label" htmlFor="resourceId">{l.resource}</label>
         <select className="input" id="resourceId" name="resourceId" defaultValue="">

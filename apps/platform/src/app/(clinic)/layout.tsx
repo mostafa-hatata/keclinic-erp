@@ -3,6 +3,8 @@ import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
+import { freelanceDict } from "@/lib/dict-freelance";
+import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
@@ -60,11 +62,30 @@ export default async function ClinicLayout({ children }: { children: React.React
       ),
   ]);
   const lowStock = lowItems.length;
+  const fl = freelanceDict[locale];
+  const [{ n: invitesWaiting }] = (await db
+    .select({ n: count() })
+    .from(schema.clinicInvite)
+    .where(and(eq(schema.clinicInvite.doctorUserId, ctx.user.id), eq(schema.clinicInvite.status, "pending")))) as [{ n: number }];
+  const showDoctorHub = ctx.memberships.some((mb) => roleHas(mb.role, "doctor")) || invitesWaiting > 0;
 
   const groups: NavGroup[] = [
     {
       items: [{ href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" }],
     },
+    ...(showDoctorHub
+      ? [
+          {
+            label: fl.nav.group,
+            items: [
+              { href: "/doctor", label: fl.nav.hub, icon: "doctorHub" as const, badge: invitesWaiting },
+              { href: "/doctor/earnings", label: fl.nav.earnings, icon: "earnings" as const },
+              { href: "/doctor/places", label: fl.nav.places, icon: "places" as const },
+              { href: "/doctor/shared", label: fl.nav.shared, icon: "shared" as const },
+            ],
+          },
+        ]
+      : []),
     {
       label: m.groups.front,
       items: [

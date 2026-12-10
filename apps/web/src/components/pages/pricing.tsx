@@ -9,6 +9,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { SectionHeading } from "@/components/site/section";
 import { Shell } from "@/components/site/shell";
 import { FlexPlan } from "./flex-plan";
+import { FreelancePlan } from "./freelance-plan";
 
 export function PricingPage({ d }: { d: Dict }) {
   const p = d.pricing;
@@ -51,6 +52,9 @@ export function PricingPage({ d }: { d: Dict }) {
               ))}
             </ul>
           </div>
+        </BlurFade>
+        <BlurFade delay={0.12}>
+          <FreelancePlan locale={d.locale} href={`${appLinks.signUp}?as=doctor`} />
         </BlurFade>
         <p className="mt-6 text-center text-sm text-muted">{d.common.trialNote}</p>
       </section>

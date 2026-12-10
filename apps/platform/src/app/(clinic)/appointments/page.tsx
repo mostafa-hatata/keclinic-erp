@@ -11,6 +11,7 @@ import { cn, formatMoney, formatTime } from "@/lib/utils";
 import { createAppointment, updateAppointmentStatus } from "@/server/actions/clinic";
 import { lookupPatients, lookupProviders, lookupResources, lookupServices } from "@/server/lookups";
 import { requireFeature, requirePermission } from "@/server/tenant";
+import { freelanceDict } from "@/lib/dict-freelance";
 import { BookingForm } from "./booking-form";
 import { StatusForm } from "./status-form";
 
@@ -46,6 +47,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   // a doctor without read_all sees only their own column
   const own = !can(ctx.role, "appointment", "read_all");
 
+  const fl = freelanceDict[locale];
+  const workplaces =
+    ctx.settings.kind === "solo"
+      ? await db
+          .select({ id: schema.doctorWorkplace.id, name: schema.doctorWorkplace.name })
+          .from(schema.doctorWorkplace)
+          .where(and(eq(schema.doctorWorkplace.organizationId, ctx.orgId), eq(schema.doctorWorkplace.active, true)))
+      : [];
   const [rows, allProviders, resources, patients, services, packages] = await Promise.all([
     db
       .select({
@@ -245,7 +254,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 statuses={a.statuses}
                 reasons={c.reasons}
                 l={{ reason: c.reason, reasonHint: c.reasonHint, notes: c.notes, save: t.common.save }}
-                errors={m.errors}
+                errors={{ ...m.errors, ...fl.errors }}
               />
             )}
             {ctx.features.has("billing") && can(ctx.role, "billing", "collect") && (
@@ -271,8 +280,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               packages={packages.filter((p) => p.used < p.total).map((p) => ({ id: p.id, patientId: p.patientId, serviceId: p.serviceId, name: p.name, left: p.total - p.used }))}
               defaultStart={`${day}T10:00`}
               defaultPatient={sp.patient}
-              errors={m.errors}
-              l={{ patient: a.patient, pickPatient: a.pickPatient, service: a.service, pickService: a.pickService, when: a.when, provider: c.provider, resource: c.resource, usePackage: c.usePackage, noPackage: c.noPackage, notes: c.notes, save: t.common.save, saved: t.settings.saved }}
+              workplaces={workplaces}
+              home={ctx.clinicName}
+              errors={{ ...m.errors, ...fl.errors }}
+              l={{ patient: a.patient, pickPatient: a.pickPatient, service: a.service, pickService: a.pickService, when: a.when, provider: c.provider, resource: c.resource, usePackage: c.usePackage, noPackage: c.noPackage, notes: c.notes, save: t.common.save, saved: t.settings.saved, where: fl.public.where }}
             />
           </div>
         </Section>

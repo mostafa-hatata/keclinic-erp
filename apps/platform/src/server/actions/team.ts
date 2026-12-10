@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db, newId, schema } from "@keclinic/db";
 import { auth } from "@/lib/auth";
@@ -69,6 +69,30 @@ export async function addStaff(_: ActionResult | null, form: FormData): Promise<
       .where(and(eq(schema.member.organizationId, ctx.orgId), eq(schema.member.userId, u.id)))
       .limit(1);
     if (already) return fail("already_member");
+    // Someone who already works elsewhere on KeClinic (a freelance doctor, a doctor at another
+    // clinic) decides for themselves: they get an invitation in their hub instead of being added.
+    const [elsewhere] = await db.select({ id: schema.member.id }).from(schema.member).where(eq(schema.member.userId, u.id)).limit(1);
+    if (elsewhere) {
+      const [open] = await db
+        .select({ id: schema.clinicInvite.id })
+        .from(schema.clinicInvite)
+        .where(and(eq(schema.clinicInvite.organizationId, ctx.orgId), eq(schema.clinicInvite.doctorUserId, u.id), eq(schema.clinicInvite.status, "pending")))
+        .limit(1);
+      if (!open) {
+        await db.insert(schema.clinicInvite).values({
+          id: newId("inv"),
+          organizationId: ctx.orgId,
+          doctorUserId: u.id,
+          role: d.role,
+          title: d.title,
+          commissionPercent: d.commissionPercent.toFixed(2),
+          invitedByUserId: ctx.user.id,
+        });
+        await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "team.invited", entity: "member", entityId: u.id, data: { role: d.role } });
+      }
+      revalidatePath("/team");
+      return fail("invite_sent");
+    }
   } else {
     if (!d.password || d.password.length < 10) return fail("weak_password");
     const authCtx = await auth.$context;
@@ -183,7 +207,8 @@ export async function saveWorkingHours(_: ActionResult | null, form: FormData): 
     }
   }
   await db.transaction(async (tx) => {
-    await tx.delete(schema.workingHours).where(and(eq(schema.workingHours.organizationId, ctx.orgId), eq(schema.workingHours.userId, userId)));
+    // only the hours at this workspace itself; a solo practice's outside places are edited from the doctor hub
+    await tx.delete(schema.workingHours).where(and(eq(schema.workingHours.organizationId, ctx.orgId), eq(schema.workingHours.userId, userId), isNull(schema.workingHours.workplaceId)));
     if (rows.length) await tx.insert(schema.workingHours).values(rows.map((r) => ({ id: newId("wkh"), organizationId: ctx.orgId, userId, ...r })));
   });
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "team.hours", entity: "member", entityId: userId, data: { days: rows.length } });

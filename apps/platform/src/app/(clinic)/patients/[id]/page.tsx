@@ -14,6 +14,7 @@ import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { MedicalRecord } from "@/components/medical/medical-record";
+import { RecordShareCard } from "@/components/freelance/record-share-card";
 import { requirePermission } from "@/server/tenant";
 import { sharePortal } from "@/server/actions/desk";
 
@@ -94,6 +95,7 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
       </div>
 
       {can(ctx.role, "medical", "read") && <MedicalRecord ctx={ctx} patientId={p.id} locale={locale} />}
+      {can(ctx.role, "medical", "read") && <RecordShareCard ctx={ctx} patientId={p.id} />}
       {ctx.features.has("crm") && can(ctx.role, "crm", "read") && <PatientCrmCard patientId={p.id} phone={p.phone} name={p.fullName} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
