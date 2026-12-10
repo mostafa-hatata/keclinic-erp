@@ -1,0 +1,36 @@
+# Local development database (and an optional full stack).
+#   docker compose -f docker-compose.dev.yml up -d db            -> Postgres on localhost:5432
+#   docker compose -f docker-compose.dev.yml --profile full up   -> also builds and runs both apps
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: keclinic
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  platform:
+    profiles: [full]
+    build: { context: ., args: { APP: platform, NEXT_PUBLIC_APP_URL: "http://localhost:3001", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" } }
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/keclinic
+      BETTER_AUTH_URL: http://localhost:3001
+      BETTER_AUTH_SECRET: local-only-secret-local-only-secret-1234
+      ADMIN_HOST: admin.localhost
+      ADMIN_URL: http://admin.localhost:3001
+    ports: ["3001:3000"]
+    depends_on: { db: { condition: service_healthy } }
+
+  web:
+    profiles: [full]
+    build: { context: ., args: { APP: web, NEXT_PUBLIC_APP_URL: "http://localhost:3001", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" } }
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:

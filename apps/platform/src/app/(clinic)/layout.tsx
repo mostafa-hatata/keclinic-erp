@@ -1,0 +1,109 @@
+import { and, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
+import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
+import type { NavGroup } from "@/components/sidebar-nav";
+import { shellDictionaries } from "@/lib/dict-shell";
+import { getI18n } from "@/lib/i18n";
+import { can } from "@/lib/permissions";
+import { requireClinic } from "@/server/tenant";
+
+export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
+  const [ctx, { t, m, locale }] = await Promise.all([requireClinic(), getI18n()]);
+  const sd = shellDictionaries[locale];
+  const f = ctx.features;
+  const r = ctx.role;
+  const daysLeft =
+    ctx.plan === "trial" && ctx.settings.trialEndsAt
+      ? Math.max(0, Math.ceil((ctx.settings.trialEndsAt.getTime() - Date.now()) / 86_400_000))
+      : null;
+
+  const showInventory = f.has("inventory") && can(r, "inventory", "read");
+  const showBilling = f.has("billing") && can(r, "billing", "read");
+  const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+  const [lowItems, [unpaid], [expiring], cashSession] = await Promise.all([
+    showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
+    showBilling
+      ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
+      : Promise.resolve([{ n: 0 }]),
+    showInventory
+      ? db.select({ n: count() }).from(schema.stockBatch).where(and(eq(schema.stockBatch.organizationId, ctx.orgId), gt(schema.stockBatch.quantity, "0"), lte(schema.stockBatch.expiresAt, soon)))
+      : Promise.resolve([{ n: 0 }]),
+    showBilling ? getOpenCashSession(db, ctx.orgId) : Promise.resolve(null),
+  ]);
+  const lowStock = lowItems.length;
+
+  const groups: NavGroup[] = [
+    {
+      items: [
+        { href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" },
+        ...(f.has("appointments") ? [{ href: "/appointments", label: m.nav.calendar, icon: "appointments" as const }] : []),
+        { href: "/patients", label: t.nav.patients, icon: "patients" },
+      ],
+    },
+    ...(showBilling
+      ? [
+          {
+            label: m.groups.finance,
+            items: [
+              { href: "/finance/invoices", label: m.nav.invoices, icon: "invoices" as const, badge: unpaid?.n },
+              { href: "/finance/cash", label: m.nav.cash, icon: "cash" as const },
+              ...(can(r, "billing", "manage") ? [{ href: "/finance/expenses", label: m.nav.expenses, icon: "expenses" as const }] : []),
+              ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/finance/reports", label: m.nav.reports, icon: "reports" as const }] : []),
+            ],
+          },
+        ]
+      : []),
+    ...(showInventory
+      ? [
+          {
+            label: m.groups.inventory,
+            items: [
+              { href: "/inventory", label: m.nav.stock, icon: "stock" as const, badge: lowStock },
+              ...(can(r, "inventory", "manage") ? [{ href: "/inventory/purchases", label: m.nav.purchases, icon: "purchases" as const }] : []),
+            ],
+          },
+        ]
+      : []),
+    {
+      label: m.groups.setup,
+      items: [
+        { href: "/services", label: t.nav.services, icon: "services" },
+        ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
+        { href: "/resources", label: m.nav.resources, icon: "resources" },
+        { href: "/settings", label: t.nav.settings, icon: "settings" },
+      ],
+    },
+  ];
+
+  const sep = locale === "ar" ? "، " : ", ";
+  const alerts: ShellAlert[] = [
+    ...(lowStock ? [{ icon: "stock" as const, text: `${m.dash.lowStock}: ${lowItems.slice(0, 3).map((l) => l.name).join(sep)}${lowStock > 3 ? "…" : ""}`, href: "/inventory?f=low", tone: "red" as const }] : []),
+    ...(expiring && expiring.n > 0 ? [{ icon: "expiry" as const, text: `${m.dash.expiringSoon}: ${expiring.n}`, href: "/inventory", tone: "amber" as const }] : []),
+    ...(unpaid && unpaid.n > 0 ? [{ icon: "unpaid" as const, text: `${m.dash.unpaid}: ${unpaid.n}`, href: "/finance/invoices?s=unpaid", tone: "amber" as const }] : []),
+    ...(showBilling && !cashSession ? [{ icon: "cash" as const, text: m.dash.cashClosed, href: "/finance/cash", tone: "zinc" as const }] : []),
+  ];
+  const quick: QuickAction[] = [
+    ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: sd.newBooking, href: "/appointments#new", icon: "newBooking" as const }] : []),
+    ...(can(r, "patient", "create") ? [{ label: sd.newPatient, href: "/patients?new=1", icon: "newPatient" as const }] : []),
+    ...(showBilling && can(r, "billing", "collect") ? [{ label: sd.newInvoice, href: "/finance/invoices/new", icon: "newInvoice" as const }] : []),
+    ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),
+  ];
+
+  return (
+    <AppShell
+      locale={locale}
+      groups={groups}
+      clinicName={ctx.clinicName}
+      planLabel={t.settings.plans[ctx.plan]}
+      trialDaysLeft={daysLeft}
+      user={{ name: ctx.user.name, email: ctx.user.email, image: ctx.user.image }}
+      alerts={alerts}
+      quick={quick}
+      langLabel={t.common.language}
+      signOutLabel={t.common.signOut}
+      helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
+    >
+      <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
+    </AppShell>
+  );
+}
