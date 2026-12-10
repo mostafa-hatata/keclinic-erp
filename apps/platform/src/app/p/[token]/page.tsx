@@ -9,11 +9,13 @@ import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { cancelFromPortal } from "@/server/actions/public";
 import { publicClinic } from "@/server/booking";
 import { CancelButton } from "./cancel-button";
+import { PortalCare } from "@/components/care/portal-care";
+import { careDictionaries } from "@/lib/dict-care";
 
 export const metadata = { title: "My visits", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 export const dynamic = "force-dynamic";
 
-export default async function PortalPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ booked?: string; cancelled?: string }> }) {
+export default async function PortalPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ booked?: string; cancelled?: string; intake?: string; rated?: string; moved?: string }> }) {
   const [{ token }, sp, { t, m, f, locale }] = await Promise.all([params, searchParams, getI18n()]);
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound();
   const [p] = await db.select().from(schema.patient).where(eq(schema.patient.portalToken, token)).limit(1);
@@ -47,6 +49,7 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
       .limit(30),
   ]);
   const pt = f.portal;
+  const cd = careDictionaries[locale];
   const now = new Date();
   const upcoming = visits.filter((v) => v.a.startsAt >= now && (v.a.status === "booked" || v.a.status === "confirmed")).reverse();
   const past = visits.filter((v) => v.a.status === "completed").slice(0, 10);
@@ -57,6 +60,9 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
     <PublicShell clinic={org.name} langLabel={t.common.language} footer={f.booking.poweredBy}>
       {sp.booked && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-emerald-800"><CheckCircle2 className="size-5 shrink-0" />{pt.booked}</p>}
       {sp.cancelled && <p className="rounded-xl bg-zinc-100 p-4 text-zinc-700">{pt.cancelled}</p>}
+      {(sp.intake || sp.rated || sp.moved) && (
+        <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-emerald-800"><CheckCircle2 className="size-5 shrink-0" />{sp.intake ? cd.intake.thanks : sp.rated ? cd.feedback.thanks : cd.reschedule.done}</p>
+      )}
 
       <section className="card p-5">
         <h1 className="text-2xl font-bold">{pt.hello(p.fullName.split(/\s+/)[0]!)}</h1>
@@ -77,11 +83,18 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
                 <p className="font-medium">{formatDateTime(v.a.startsAt, tz, locale)}</p>
                 <p className="text-sm text-muted">{svc(v)}{v.doctor ? ` · ${v.doctor}` : ""}</p>
               </div>
-              <CancelButton action={cancelFromPortal} token={token} id={v.a.id} label={pt.cancel} errors={{ ...m.errors, ...f.errors }} />
+              <div className="flex items-center gap-1">
+                {v.a.providerUserId && v.a.startsAt.getTime() - now.getTime() > 2 * 3_600_000 && (
+                  <Link href={`/p/${token}/reschedule/${v.a.id}`} className="btn-ghost px-2 py-1 text-xs text-brand-700">{cd.reschedule.button}</Link>
+                )}
+                <CancelButton action={cancelFromPortal} token={token} id={v.a.id} label={pt.cancel} errors={{ ...m.errors, ...f.errors }} />
+              </div>
             </li>
           ))}
         </ul>
       </section>
+
+      <PortalCare token={token} patientId={p.id} orgId={p.organizationId} tz={tz} locale={locale} hasUpcoming={upcoming.length > 0} />
 
       {packages.length > 0 && (
         <section className="card space-y-3 p-5">

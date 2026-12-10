@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lt, ne, notInArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, ne, notInArray } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 import { DEFAULT_HOURS, freeSlots, weekdayOf, type Interval } from "@/lib/slots";
 import { dayRange, minutesInZone, todayIn } from "@/lib/time";
@@ -50,7 +50,7 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
   const out = new Map<string, number[]>();
   if (doctorIds.length === 0) return out;
   const { start, end } = dayRange(date, timeZone);
-  const [hours, busy] = await Promise.all([
+  const [hours, busy, off] = await Promise.all([
     db
       .select()
       .from(schema.workingHours)
@@ -67,12 +67,28 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
           excludeAppointmentId ? ne(schema.appointment.id, excludeAppointmentId) : undefined,
         ),
       ),
+    db
+      .select({ userId: schema.doctorTimeOff.userId })
+      .from(schema.doctorTimeOff)
+      .where(
+        and(
+          eq(schema.doctorTimeOff.organizationId, orgId),
+          inArray(schema.doctorTimeOff.userId, doctorIds),
+          lte(schema.doctorTimeOff.startsOn, date),
+          gte(schema.doctorTimeOff.endsOn, date),
+        ),
+      ),
   ]);
+  const onLeave = new Set(off.map((o) => o.userId));
   const wd = weekdayOf(date);
   const today = todayIn(timeZone);
   if (date < today) return out;
   const notBefore = date === today ? minutesInZone(new Date(), timeZone) + 60 : undefined;
   for (const id of doctorIds) {
+    if (onLeave.has(id)) {
+      out.set(id, []);
+      continue;
+    }
     const mine = hours.filter((h) => h.userId === id);
     const dayHours: Interval[] = mine.length
       ? mine.filter((h) => h.weekday === wd && (workplace === undefined || h.workplaceId === workplace)).map((h) => ({ start: h.startMinute, end: h.endMinute }))

@@ -241,6 +241,9 @@ export const patient = pgTable(
     /** Where the patient came from: instagram, google, referral, walk_in, campaign id... */
     source: text("source"),
     notes: text("notes"),
+    /** Front-desk labels (VIP, wheelchair, hard of hearing...) and one line staff must see first */
+    tags: text("tags").array().notNull().default([]),
+    alert: text("alert"),
     /** Secret for the patient's own portal link (/p/<token>); created on first share */
     portalToken: text("portal_token").unique(),
     createdAt: createdAt(),
@@ -858,3 +861,7 @@ export * from "./schema-doctor";
 /* ======================================================== integrations */
 
 export * from "./schema-integrations";
+
+/* ================================================================ care */
+
+export * from "./schema-care";
