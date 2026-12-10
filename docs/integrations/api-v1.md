@@ -78,3 +78,12 @@ If that call fails (not live yet), KeClinic issues a fresh key and retries every
 ## Outbound messages from KeClinic
 
 CRM recalls and campaigns go through `POST /api/v1/messages` (`type: "text"`, `reference` = our message id, `Idempotency-Key` = the same id).
+
+## Webhooks to a clinic's own endpoints (Zapier, Make, n8n)
+
+Clinics add up to 5 endpoints in Integrations → Webhooks & API, and choose events (none = all):
+`appointment.created`, `appointment.updated`, `appointment.cancelled`, `appointment.completed`, `appointment.no_show`, `invoice.paid`, `lead.created`. A "Send test" button posts `ping`.
+
+Body: `{ id, type, created_at, clinic_id, connection_id, data }`, with `data` in the same shapes as above. Headers and signature are the same as KeChat's: `X-KeClinic-Event`, `X-KeClinic-Event-Id`, `X-KeClinic-Timestamp`, `X-KeClinic-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>`. The secret (`whsec_…`) is shown once. Any 2xx is success; anything else is retried on the same schedule (1m … 24h), and redirects are not followed. Only public https URLs are accepted.
+
+Clinics can also create clinic-wide API keys there (`kck_…`, shown once, revocable) for the endpoints above.

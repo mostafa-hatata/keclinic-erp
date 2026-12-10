@@ -5,7 +5,7 @@
  * to "available" and give it a `connectHref`.
  */
 export type IntegrationStatus = "available" | "building" | "soon";
-export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing" | "insurance" | "clinical" | "accounting";
+export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing" | "insurance" | "clinical" | "accounting" | "developers";
 export type Market = "EG" | "SA";
 
 export type Integration = {
@@ -28,6 +28,7 @@ export type Integration = {
 export const integrations: Integration[] = [
   { key: "kechat", name: "KeChat", category: "messaging", markets: ["EG", "SA"], status: "building", family: true, mono: "KC", tone: "bg-emerald-500 text-white", site: "https://kechat.online", detailHref: "/integrations/kechat" },
   { key: "kepixel", name: "KePixel", category: "marketing", markets: ["EG", "SA"], status: "building", family: true, mono: "KP", tone: "bg-indigo-600 text-white", site: "https://kepixel.online", detailHref: "/integrations/kepixel" },
+  { key: "webhooks", name: "Webhooks & API", category: "developers", markets: ["EG", "SA"], status: "available", mono: "</>", tone: "bg-zinc-900 text-white", detailHref: "/integrations/developers" },
   { key: "kemarq", name: "KeMarq", category: "marketing", markets: ["EG", "SA"], status: "soon", family: true, mono: "KM", tone: "bg-rose-500 text-white", site: "https://kemarq.net" },
 
   { key: "paymob", name: "Paymob", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "PM", tone: "bg-sky-600 text-white", site: "https://paymob.com" },
@@ -60,7 +61,7 @@ export const integrations: Integration[] = [
   { key: "geidea", name: "Geidea", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "GD", tone: "bg-indigo-900 text-white", site: "https://geidea.net" },
 ];
 
-export const categories: IntegrationCategory[] = ["messaging", "payments", "marketing", "calendar", "insurance", "clinical", "accounting", "invoicing"];
+export const categories: IntegrationCategory[] = ["messaging", "payments", "marketing", "calendar", "insurance", "clinical", "accounting", "invoicing", "developers"];
 
 const rank: Record<IntegrationStatus, number> = { available: 0, building: 1, soon: 2 };
 

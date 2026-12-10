@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-11",
+    features: ["integrations"],
+    ar: {
+      title: "Webhooks وAPI: وصّل العيادة بأي سيستم",
+      body: "من صفحة التكاملات تقدر تضيف رابط webhook وكل حجز أو إلغاء أو دفع يوصله لحظياً وموقّع، أو تعمل مفتاح API لموقعك يحجز من جدول الدكاترة.",
+      points: ["يشتغل مع Zapier وMake وn8n", "سجل إرسال وزرار إعادة إرسال", "إعادة محاولة تلقائية لمدة يوم"],
+    },
+    en: {
+      title: "Webhooks and an API: connect the clinic to anything",
+      body: "From the integrations page, add a webhook URL and every booking, cancellation or payment reaches it in real time, signed. Or create an API key so your website books from the doctors' schedules.",
+      points: ["Works with Zapier, Make and n8n", "A delivery log with a resend button", "Automatic retries for a full day"],
+    },
+  },
+  {
     date: "2026-12-10",
     features: ["freelance"],
     ar: {

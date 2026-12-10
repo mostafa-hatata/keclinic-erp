@@ -12,6 +12,7 @@ import { connectionsFor, type KePixelSettings } from "@/server/integrations/conn
 import { eventStats } from "@/server/integrations/stats";
 import { requireClinic } from "@/server/tenant";
 import { Flash } from "../flash";
+import { DeliveryLog } from "@/components/integrations/delivery-log";
 
 export const metadata = { title: "Analytics with KePixel" };
 
@@ -75,6 +76,7 @@ export default async function KePixelPage({ searchParams }: { searchParams: Prom
                 </form>
               )}
             </div>
+            <div className="px-5 pb-5"><DeliveryLog connectionId={c.id} locale={locale} timezone={ctx.settings.timezone} manage={manage} /></div>
           </Section>
         );
       })}
