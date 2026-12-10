@@ -13,6 +13,7 @@ import { lookupPatients, lookupProviders, lookupResources, lookupServices } from
 import { requireFeature, requirePermission } from "@/server/tenant";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { BookingForm } from "./booking-form";
+import { extraDictionaries } from "@/lib/dict-extra";
 import { StatusForm } from "./status-form";
 
 export const metadata = { title: "Calendar" };
@@ -282,7 +283,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               defaultPatient={sp.patient}
               workplaces={workplaces}
               home={ctx.clinicName}
-              errors={{ ...m.errors, ...fl.errors }}
+              errors={{ ...m.errors, ...fl.errors, ...extraDictionaries[locale].errors }}
+              repeat={{
+                label: extraDictionaries[locale].series.repeat,
+                times: extraDictionaries[locale].series.times,
+                hint: extraDictionaries[locale].series.hint,
+                options: [0, 7, 14, 21, 28].map((d) => ({ value: d, label: d === 0 ? extraDictionaries[locale].series.none : extraDictionaries[locale].series.every(d) })),
+              }}
               l={{ patient: a.patient, pickPatient: a.pickPatient, service: a.service, pickService: a.pickService, when: a.when, provider: c.provider, resource: c.resource, usePackage: c.usePackage, noPackage: c.noPackage, notes: c.notes, save: t.common.save, saved: t.settings.saved, where: fl.public.where }}
             />
           </div>

@@ -5,3 +5,4 @@ export * from "./finance";
 export * from "./scheduling";
 export * from "./team";
 export * from "./freelance";
+export * from "./extra";

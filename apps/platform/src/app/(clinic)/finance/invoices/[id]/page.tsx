@@ -12,6 +12,8 @@ import { can } from "@/lib/permissions";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/utils";
 import { addPaymentAction, voidInvoiceAction } from "@/server/actions/modules";
 import { requirePermission } from "@/server/tenant";
+import { InvoiceExtras } from "@/components/extra/invoice-extras";
+import { extraDictionaries } from "@/lib/dict-extra";
 
 export const metadata = { title: "Invoice" };
 
@@ -114,7 +116,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     <div className="flex items-center gap-3">
                       <span className="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><CreditCard className="size-4" /></span>
                       <div>
-                        <p className="font-medium">{m.money.methods[p.method]}{p.reference ? ` · ${p.reference}` : ""}</p>
+                        <p className="font-medium">{p.reference === "credit" ? extraDictionaries[locale].wallet.credit : `${m.money.methods[p.method]}${p.reference ? ` · ${p.reference}` : ""}`}</p>
                         <p className="text-xs text-muted">{formatDateTime(p.receivedAt, tz, locale)}{by ? ` · ${m.invoices.receivedBy} ${by}` : ""}</p>
                       </div>
                     </div>
@@ -127,6 +129,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="no-print space-y-4 lg:sticky lg:top-6 lg:self-start">
+          <InvoiceExtras ctx={ctx} invoice={i} locale={locale} />
           {open && can(ctx.role, "billing", "collect") && (
             <section className="card p-5">
               <h3 className="mb-3 font-semibold">{m.invoices.addPayment}</h3>

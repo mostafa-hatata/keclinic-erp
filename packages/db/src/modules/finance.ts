@@ -18,6 +18,7 @@ import {
 import { nextNumber, type Conn, type Tx } from "./common";
 import { removeStock } from "./inventory";
 import { DomainError, fromCents, toCents } from "./money";
+import { onPaymentRecorded, walletCashInSession } from "./extra";
 
 export type PaymentMethod = (typeof payment.$inferInsert)["method"];
 
@@ -198,7 +199,8 @@ export async function createInvoice(db: DB, input: CreateInvoiceInput) {
   });
 }
 
-async function recordPayment(
+/** Records a payment on an invoice inside an open transaction (also used by patient credit and insurance claims). */
+export async function recordPayment(
   tx: Tx,
   input: { organizationId: string; userId: string | null; invoiceId: string; amount: number; method: PaymentMethod; reference?: string | null },
 ) {
@@ -230,6 +232,7 @@ async function recordPayment(
     .update(invoice)
     .set({ paid: fromCents(paidC), status: statusFor(toCents(inv.total), paidC) })
     .where(eq(invoice.id, inv.id));
+  await onPaymentRecorded(tx, { organizationId: input.organizationId, patientId: inv.patientId, paymentId: id, amountCents: amountC, reference: input.reference, userId: input.userId });
   return id;
 }
 
@@ -316,11 +319,15 @@ export async function cashSessionSummary(db: Conn, organizationId: string, sessi
     .from(expense)
     .where(and(eq(expense.organizationId, organizationId), eq(expense.cashSessionId, sessionId), eq(expense.method, "cash")));
   const [s] = await db.select().from(cashSession).where(eq(cashSession.id, sessionId));
+  const wallet = await walletCashInSession(db, organizationId, sessionId);
   const cashIn = toCents(byMethod.find((m) => m.method === "cash")?.total);
   const cashOut = toCents(exp?.total);
-  const expected = toCents(s?.openingCash) + cashIn - cashOut;
+  const expected = toCents(s?.openingCash) + cashIn - cashOut + wallet.deposits - wallet.refunds;
   return {
     opening: toCents(s?.openingCash) / 100,
+    /** Patient credit taken in cash (deposits) and given back in cash (refunds) */
+    creditDeposits: wallet.deposits / 100,
+    creditRefunds: wallet.refunds / 100,
     byMethod: byMethod.map((m) => ({ method: m.method, total: Number(m.total), count: m.count })),
     cashExpenses: cashOut / 100,
     expectedCash: expected / 100,

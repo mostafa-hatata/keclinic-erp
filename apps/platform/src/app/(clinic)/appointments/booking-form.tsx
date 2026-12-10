@@ -18,6 +18,8 @@ export function BookingForm(props: {
   workplaces?: Opt[];
   home?: string;
   l: Record<string, string>;
+  /** Repeat bookings (series): every N days, M times */
+  repeat?: { label: string; times: string; hint: string; options: { value: number; label: string }[] };
   errors: Record<string, string>;
 }) {
   const { l } = props;
@@ -26,6 +28,7 @@ export function BookingForm(props: {
   const [patientId, setPatientId] = useState(props.defaultPatient ?? "");
   const [serviceId, setServiceId] = useState("");
   const [packageId, setPackageId] = useState("");
+  const [every, setEvery] = useState(0);
   const usable = useMemo(() => props.packages.filter((p) => p.patientId === patientId && (!serviceId || p.serviceId === serviceId)), [props.packages, patientId, serviceId]);
   useEffect(() => {
     if (state?.ok) {
@@ -33,6 +36,7 @@ export function BookingForm(props: {
       setPatientId("");
       setServiceId("");
       setPackageId("");
+      setEvery(0);
     }
   }, [state]);
   // picking a package fixes the service
@@ -92,6 +96,23 @@ export function BookingForm(props: {
           {usable.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.left}</option>)}
         </select>
       </div>
+      {props.repeat && (
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="label" htmlFor="repeatEvery">{props.repeat.label}</label>
+            <select className="input" id="repeatEvery" name="repeatEvery" value={every} onChange={(e) => setEvery(Number(e.target.value))}>
+              {props.repeat.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+          {every > 0 && (
+            <div>
+              <label className="label" htmlFor="repeatCount">{props.repeat.times}</label>
+              <input className="input" id="repeatCount" name="repeatCount" type="number" min={2} max={30} defaultValue={6} required />
+            </div>
+          )}
+          {every > 0 && <p className="col-span-2 text-xs text-muted">{props.repeat.hint}</p>}
+        </div>
+      )}
       <div className="sm:col-span-2 lg:col-span-3">
         <input className="input" name="notes" placeholder={l.notes} maxLength={1000} />
       </div>

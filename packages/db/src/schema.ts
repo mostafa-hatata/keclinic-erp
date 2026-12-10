@@ -820,3 +820,7 @@ export * from "./schema-doctor";
 /* ======================================================== integrations */
 
 export * from "./schema-integrations";
+
+/* ============================================== competitor-driven modules */
+
+export * from "./schema-extra";

@@ -7,6 +7,7 @@ import { kechat } from "@/server/integrations/config";
 import { connectionsFor } from "@/server/integrations/connections";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
+import { extraDictionaries } from "@/lib/dict-extra";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
@@ -66,6 +67,15 @@ export default async function ClinicLayout({ children }: { children: React.React
       ),
   ]);
   const lowStock = lowItems.length;
+  const xd = extraDictionaries[locale];
+  const showMedical = can(r, "medical", "read");
+  const [extraDue] = await db
+    .select({
+      waiting: sql<number>`(select count(*)::int from waitlist_entry w where w.organization_id = ${ctx.orgId} and w.status = 'waiting')`,
+      labsLate: sql<number>`(select count(*)::int from lab_order o where o.organization_id = ${ctx.orgId} and o.status = 'sent' and o.due_on < current_date)`,
+      claims: sql<number>`(select count(*)::int from insurance_claim c where c.organization_id = ${ctx.orgId} and c.status in ('submitted','approved'))`,
+    })
+    .from(sql`(select 1) x`);
   const fl = freelanceDict[locale];
   const [{ n: invitesWaiting }] = (await db
     .select({ n: count() })
@@ -97,9 +107,18 @@ export default async function ClinicLayout({ children }: { children: React.React
           ? [
               { href: "/reception", label: can(r, "appointment", "read_all") ? fd.nav.reception : fd.nav.myDay, icon: "reception" as const, badge: waitingNow?.n },
               { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
+              { href: "/waitlist", label: xd.nav.waitlist, icon: "waitlist" as const, badge: extraDue?.waiting },
             ]
           : []),
         { href: "/patients", label: t.nav.patients, icon: "patients" },
+      ],
+    },
+    {
+      label: xd.groups.clinical,
+      items: [
+        { href: "/plans", label: xd.nav.plans, icon: "plans" as const },
+        { href: "/consents", label: xd.nav.consents, icon: "consents" as const },
+        ...(showMedical ? [{ href: "/labs", label: xd.nav.labs, icon: "labs" as const, badge: extraDue?.labsLate }] : []),
       ],
     },
     ...(showCrm
@@ -126,6 +145,14 @@ export default async function ClinicLayout({ children }: { children: React.React
               ...(can(r, "billing", "manage") ? [{ href: "/finance/expenses", label: m.nav.expenses, icon: "expenses" as const }] : []),
               ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/finance/reports", label: m.nav.reports, icon: "reports" as const }] : []),
               ...(can(r, "report", "read") ? [{ href: "/finance/commissions", label: fd.nav.commissions, icon: "commissions" as const }] : []),
+              { href: "/insurance", label: xd.nav.insurance, icon: "insurance" as const, badge: extraDue?.claims },
+            ],
+          },
+          {
+            label: xd.groups.growth,
+            items: [
+              { href: "/promos", label: xd.nav.promos, icon: "promos" as const },
+              { href: "/loyalty", label: xd.nav.loyalty, icon: "loyalty" as const },
             ],
           },
         ]
