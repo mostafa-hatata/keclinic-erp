@@ -6,7 +6,7 @@ export const en: Dict = {
   brand: "KeClinic",
   meta: {
     title: "KeClinic · Clinic management software for Egypt and Saudi Arabia",
-    description: "A clash-free calendar and online booking, front desk and queue, invoices and a daily cash drawer, stock and medical records per specialty, CRM, patient recalls and profit reports. Arabic-first clinic software for aesthetics, dental and every specialty. Completely free right now.",
+    description: "A clash-free calendar and online booking, front desk and queue, invoices and a daily cash drawer, stock and medical records per specialty, CRM, patient recalls and profit reports. Arabic-first software for every clinic: dental, pediatrics, OB/GYN, dermatology, physio and more. Completely free right now.",
   },
   nav: {
     features: "Features",
@@ -329,6 +329,7 @@ export const en: Dict = {
     freelanceBody: "One account for every workplace",
     eg: "Pounds, InstaPay and wallets",
     sa: "Riyals and 15% VAT",
+    whyBody: "Compared with paper and Excel",
     blogBody: "Practical guides for clinics",
     changelogBody: "Everything shipped, by date",
     integrations: "Integrations",

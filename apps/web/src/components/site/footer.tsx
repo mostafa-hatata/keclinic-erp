@@ -4,6 +4,7 @@ import { appLinks, DEMO_URL, href, waLink, type Locale } from "@/lib/site";
 import { categories, categoryKeys } from "@/content/blog";
 import { featureCopy, type FeatureId } from "@/content/features";
 import { specialties } from "@/content/specialties";
+import { why } from "@/content/why";
 import { Logo } from "./logo";
 
 export function Footer({ d }: { d: Dict }) {
@@ -24,6 +25,7 @@ export function Footer({ d }: { d: Dict }) {
         pick("packages"),
         pick("reports"),
         { href: href(l, "/pricing"), label: d.nav.pricing },
+        { href: href(l, "/why-keclinic"), label: why[l].eyebrow },
       ],
     },
     {
