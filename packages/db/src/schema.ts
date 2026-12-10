@@ -612,3 +612,7 @@ export const purchaseOrderItem = pgTable(
   },
   (t) => [index("purchase_order_item_po_idx").on(t.purchaseOrderId)],
 );
+
+/* ================================================================ crm */
+
+export * from "./schema-crm";
