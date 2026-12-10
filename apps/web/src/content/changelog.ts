@@ -15,6 +15,42 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    features: ["waitlist", "plans", "consents", "labs", "insurance", "promos", "loyalty"],
+    ar: {
+      title: "١٠ حاجات كانت عند أغلى الأنظمة العالمية، بقت في كي كلينك",
+      body: "درسنا أنظمة زي Jane وCliniko وZenoti وPabau وDentolize، واخترنا أكتر ١٠ حاجات العيادات بتسأل عليها وكانت ناقصة عندنا، وبنيناها بالعربي ولكل التخصصات.",
+      points: [
+        "قائمة انتظار تملى المواعيد اللي بتتلغي",
+        "حجز متكرر لكورسات الجلسات",
+        "خطط علاج بسعرها والمريض يوافق ويوقّع من موبايله",
+        "إقرارات موافقة إلكترونية بتوقيع على التابلت أو من لينك",
+        "تأمين طبي: بوالص المرضى ومطالبات الشركات لحد الدفع",
+        "أكواد خصم للعروض والمؤثرين",
+        "نقاط ولاء ومكافأة الترشيحات",
+        "رصيد المريض: عربون ودفعات مقدمة ورد فلوس",
+        "متابعة طلبات المعامل وميعاد رجوعها",
+        "رفع التحاليل والأشعة والبطاقة على ملف المريض",
+      ],
+    },
+    en: {
+      title: "10 things from the priciest global systems, now in KeClinic",
+      body: "We studied systems like Jane, Cliniko, Zenoti, Pabau and Dentolize, picked the 10 things clinics ask about most that we were missing, and built them in Arabic for every specialty.",
+      points: [
+        "A waitlist that fills cancelled slots",
+        "Repeat bookings for courses of sessions",
+        "Priced treatment plans patients approve and sign on their phone",
+        "Electronic consent forms signed on a tablet or from a link",
+        "Insurance: patient policies and claims until they're paid",
+        "Promo codes for offers and influencers",
+        "Loyalty points and referral rewards",
+        "Patient credit: deposits, advance payments and refunds",
+        "Lab order tracking with due dates",
+        "Lab results, scans and ID cards uploaded to the patient file",
+      ],
+    },
+  },
+  {
+    date: "2026-12-11",
     features: ["booking", "medical", "patients", "team"],
     ar: {
       title: "حاجات المريض والدكتور والتمريض حوالين الزيارة",
