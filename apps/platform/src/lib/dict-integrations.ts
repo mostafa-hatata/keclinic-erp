@@ -113,6 +113,12 @@ const ar = {
     lastSpend: "آخر سحب لصرف الحملات",
     never: "لسه",
     egyptFirst: "كي بيكسيل بيبدأ بعيادات مصر. السعودية قريب بعد ما التخزين جوه المملكة يجهز.",
+    reconnect: "وصّل تاني",
+    problems: {
+      invalid_api_key: "الربط اتفصل من ناحية كي بيكسيل. وصّل تاني.",
+      partner_workspace_not_allowed: "كي بيكسيل لسه مافعّلش الربط لمساحة العمل دي.",
+      workspace_inactive: "باقة كي بيكسيل مش مفعّلة، فالأحداث بتتحفظ للتقارير بس ومش بتروح للإعلانات.",
+    } as Record<string, string>,
   },
   kechat: {
     title: "واتساب مع كي شات",
@@ -256,6 +262,12 @@ const en: IntegrationsDict = {
     lastSpend: "Last campaign spend pull",
     never: "Not yet",
     egyptFirst: "KePixel starts with clinics in Egypt. Saudi follows once in-Kingdom storage is ready.",
+    reconnect: "Reconnect",
+    problems: {
+      invalid_api_key: "The connection was removed on KePixel's side. Reconnect.",
+      partner_workspace_not_allowed: "KePixel has not enabled the connection for this workspace yet.",
+      workspace_inactive: "The KePixel plan is not active, so events are kept for reports only and not sent to ad platforms.",
+    },
   },
   kechat: {
     title: "WhatsApp with KeChat",

@@ -131,14 +131,17 @@ async function kePixelEvents(c: Connection, country: "EG" | "SA") {
   if (!batch.length) return;
   try {
     const r = await sendKePixelBatch(c, batch.map((b) => b.body));
-    const rejected = new Map(r.rejected.map((x) => [x.event_id, `${x.error ?? "rejected"}: ${x.message ?? ""}`]));
+    const rejected = new Map(r.rejected.map((x) => [x.event_id, x.reason ?? "rejected"]));
+    const note = r.workspaceActive ? null : "workspace_inactive: KePixel plan not active, events kept for reports only";
+    if ((note ?? null) !== (c.lastError ?? null)) await updateConnection(c.id, { lastError: note });
     for (const { ev } of batch) {
       if (rejected.has(ev.id)) await db.update(schema.integrationEvent).set({ status: "dead", attempts: ev.attempts + 1, lastError: rejected.get(ev.id)!.slice(0, 500) }).where(eq(schema.integrationEvent.id, ev.id));
       else await done(ev.id, "sent");
     }
   } catch (e) {
     const err = e as PartnerError;
-    if (err.status === 401 || err.status === 403) await updateConnection(c.id, { status: "error", lastError: `${err.code}: ${err.message}` });
+    // 401 invalid_api_key: disconnected on KePixel's side (show Reconnect). 403 partner_workspace_not_allowed: not enabled yet.
+    if (err.status === 401 || err.status === 403) await updateConnection(c.id, { status: "error", lastError: err.code });
     for (const { ev } of batch) await failed(ev, `${err.code}: ${err.message}`, err.retryAfter);
   }
 }

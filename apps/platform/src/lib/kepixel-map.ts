@@ -67,9 +67,7 @@ export function toKePixelEvent(i: MapInput) {
     order_id: i.invoiceId ?? undefined,
     value: i.value ?? undefined,
     currency: i.currency ?? undefined,
-    service: i.service ?? undefined,
-    doctor: i.doctor ?? undefined,
-    source: i.source ?? undefined,
+    // service, doctor and source are never sent: free text near a clinic visit can reveal health information.
   };
 }
 
