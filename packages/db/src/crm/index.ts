@@ -211,7 +211,7 @@ export async function convertLead(db: DB, input: { organizationId: string; leadI
         phone: lead.phone,
         email: lead.email,
         gender: lead.gender === "female" || lead.gender === "male" ? lead.gender : null,
-        source: lead.campaignId ? `${lead.source}:${lead.campaignId}` : lead.source,
+        source: lead.source,
         notes: lead.notes,
       });
     }
@@ -395,7 +395,7 @@ export async function refreshRecalls(db: Conn, organizationId: string, lookbackD
            x.ends_at + make_interval(days => x.interval_days), 'due'
     from (
       select distinct on (a.patient_id, r.id)
-        a.organization_id, a.patient_id, r.id as rule_id, a.id as appointment_id, a.service_id, a.ends_at, r.interval_days
+        a.organization_id, a.patient_id, r.id as rule_id, a.id as appointment_id, a.service_id, a.ends_at, r.interval_days, r.kind
       from appointment a
       join service s on s.id = a.service_id
       join crm_recall_rule r on r.organization_id = a.organization_id and r.active
@@ -410,7 +410,9 @@ export async function refreshRecalls(db: Conn, organizationId: string, lookbackD
         and a.ends_at > now() - make_interval(days => ${lookbackDays})
       order by a.patient_id, r.id, a.ends_at desc
     ) x
-    where not exists (
+    -- an aftercare check-in only makes sense right after the visit
+    where (x.kind <> 'aftercare' or x.ends_at + make_interval(days => x.interval_days) > now() - interval '7 days')
+      and not exists (
       select 1 from crm_recall c
       where c.rule_id = x.rule_id and c.patient_id = x.patient_id and c.status in ('due','contacted')
     )

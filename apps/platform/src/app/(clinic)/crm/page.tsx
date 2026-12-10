@@ -102,7 +102,7 @@ export default async function CrmOverview() {
                     <span className={cn("w-14 shrink-0 text-xs tabular-nums", t.dueAt < now ? "font-semibold text-red-600" : "text-muted")}>{formatTime(t.dueAt, tz, locale)}</span>
                     <Link href={href} className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{leadName ?? patientName ?? t.title}</p>
-                      <p className="truncate text-xs text-muted">{c.taskTypes[t.type] ?? t.type} · {t.title}</p>
+                      <p className="truncate text-xs text-muted">{c.taskTypes[t.type] ?? t.type}{t.title !== (leadName ?? patientName) ? ` · ${t.title}` : ""}</p>
                     </Link>
                     {phone && <ContactLinks phone={phone} wa={wa(phone)} waLabel={c.lead.whatsapp} callLabel={c.lead.call} />}
                     {manage && (

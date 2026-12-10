@@ -78,7 +78,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                         {link ? <Link href={link} className="hover:text-brand-700">{name ?? k.title}</Link> : k.title}
                         <span className="ms-2 badge bg-stone-100 text-stone-700">{k.leadId ? c.tasks.lead : k.patientId ? c.tasks.patient : c.taskTypes.other}</span>
                       </p>
-                      <p className="text-xs text-muted">{c.taskTypes[k.type] ?? k.type} · {k.title} · {owner ?? c.tasks.unassigned}</p>
+                      <p className="text-xs text-muted">{c.taskTypes[k.type] ?? k.type}{k.title !== name ? ` · ${k.title}` : ""} · {owner ?? c.tasks.unassigned}</p>
                       <p className={cn("text-xs", k.status === "open" && k.dueAt < now ? "font-semibold text-red-600" : "text-muted")}>
                         {formatDateTime(k.status === "done" && k.completedAt ? k.completedAt : k.dueAt, tz, locale)}
                         {k.outcome && <span className="ms-2"><Pill tone="done">{c.outcomes[k.outcome] ?? k.outcome}</Pill></span>}
