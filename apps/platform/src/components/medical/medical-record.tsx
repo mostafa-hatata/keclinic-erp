@@ -6,6 +6,7 @@ import { Section } from "@/components/ui/page-header";
 import { medDictionaries, type MedDict } from "@/lib/dict-medical";
 import type { Locale } from "@/lib/dictionaries";
 import { aiConfigured, env } from "@/lib/env";
+import { PRICES, formatPrice } from "@/lib/pricing";
 import { buildBrief, type BriefEntry } from "@/lib/medical/brief";
 import { can } from "@/lib/permissions";
 import { cn, formatDate } from "@/lib/utils";
@@ -374,6 +375,10 @@ export async function AiSettingsCard({ ctx, locale, editable }: { ctx: ClinicCon
       <p className="text-sm text-muted">{d.body}</p>
       <p className="mt-2 text-xs text-muted">{d.privacy}</p>
       {on && <p className="mt-2 text-xs text-violet-800">{d.usage(used?.value ?? 0, env.aiMonthlyLimit)}</p>}
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-muted line-through">{formatPrice(PRICES[ctx.settings.country].aiPerDoctor, ctx.settings.country, locale)} {d.perDoctor}</span>
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">{d.freeNow}</span>
+      </p>
       {!aiConfigured && <p className="mt-2 text-xs text-amber-700">{d.missingKey}</p>}
       {editable && (
         <ActionForm action={setAiAssistant} submitLabel={on ? d.turnOff : d.turnOn} pendingLabel="…" errors={{ default: medDictionaries[locale].errors.default! }} className="mt-3">

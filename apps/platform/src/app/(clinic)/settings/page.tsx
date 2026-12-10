@@ -10,6 +10,7 @@ import { env } from "@/lib/env";
 import { OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
 import { AiSettingsCard } from "@/components/medical/medical-record";
+import { PRICES, formatPrice } from "@/lib/pricing";
 import { PlanPicker } from "./plan-picker";
 
 export const metadata = { title: "Settings" };
@@ -22,6 +23,15 @@ export default async function SettingsPage() {
   const [org] = await db.select({ slug: schema.organization.slug }).from(schema.organization).where(eq(schema.organization.id, ctx.orgId)).limit(1);
   const bookingUrl = org?.slug ? `${env.appUrl}/book/${org.slug}` : null;
   const ob = f.settings;
+  const pr = PRICES[ctx.settings.country];
+  const money = (n: number) => formatPrice(n, ctx.settings.country, locale);
+  const perMonth = locale === "ar" ? "/شهر" : "/mo";
+  const prices = {
+    fixed: `${money(pr.fixed)}${perMonth}`,
+    flex: `${locale === "ar" ? "من" : "from"} ${money(pr.flexCore)}${perMonth}`,
+    modules: Object.fromEntries(Object.entries(pr.modules).map(([k, v]) => [k, money(v)])) as Record<string, string>,
+    note: locale === "ar" ? "دي الأسعار بعد الإطلاق الكامل. دلوقتي كله مجاني، ومش هنطلب منك أي دفع قبل ما نبلغك بوقت كافي." : "These are the prices after full launch. Everything is free now, and we won't ask for any payment without telling you well in advance.",
+  };
   const name = (sp: (typeof SPECIALTIES)[number]) => (locale === "ar" ? sp.nameAr : sp.nameEn);
 
   return (
@@ -50,6 +60,7 @@ export default async function SettingsPage() {
           enabled={OPTIONAL_MODULES.filter((m) => ctx.features.has(m))}
           modules={OPTIONAL_MODULES}
           editable={editable}
+          prices={prices}
           labels={{ ...s.planPick, save: t.common.save, saving: t.common.loading, saved: s.saved, error: t.common.error }}
         />
       </section>
