@@ -4,6 +4,9 @@ import { ActionForm } from "@/components/action-form";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { createService, toggleService, updateServicePrice } from "@/server/actions/clinic";
+import { setConsumableAction } from "@/server/actions/modules";
+import { lookupProducts } from "@/server/lookups";
+import { FlaskConical } from "lucide-react";
 import { requirePermission } from "@/server/tenant";
 
 export const metadata = { title: "Services" };
@@ -16,6 +19,18 @@ export default async function ServicesPage() {
     .where(eq(schema.service.organizationId, ctx.orgId))
     .orderBy(asc(schema.service.specialty), asc(schema.service.nameAr));
   const s = t.services;
+  const { m } = await getI18n();
+  const showConsumables = ctx.features.has("inventory") && can(ctx.role, "inventory", "manage");
+  const [products, consumables] = showConsumables
+    ? await Promise.all([
+        lookupProducts(ctx.orgId),
+        db
+          .select({ serviceId: schema.serviceConsumable.serviceId, productId: schema.serviceConsumable.productId, quantity: schema.serviceConsumable.quantity, product: schema.product.name, unit: schema.product.unit })
+          .from(schema.serviceConsumable)
+          .innerJoin(schema.product, eq(schema.product.id, schema.serviceConsumable.productId))
+          .where(eq(schema.serviceConsumable.organizationId, ctx.orgId)),
+      ])
+    : [[], []];
   const canEdit = can(ctx.role, "service", "update");
   const spName = (k: string | null) => {
     const sp = SPECIALTIES.find((x) => x.key === k);
@@ -65,6 +80,34 @@ export default async function ServicesPage() {
           </tbody>
         </table>
       </div>
+
+      {showConsumables && (
+        <section className="card p-5">
+          <h2 className="flex items-center gap-2 font-semibold"><FlaskConical className="size-4 text-brand-600" />{m.stock.consumables}</h2>
+          <p className="mb-4 text-sm text-muted">{m.stock.consumablesHint}</p>
+          {consumables.length > 0 && (
+            <ul className="mb-4 grid gap-2 sm:grid-cols-2">
+              {rows.filter((r) => consumables.some((c) => c.serviceId === r.id)).map((r) => (
+                <li key={r.id} className="rounded-xl border border-line p-3 text-sm">
+                  <p className="mb-1 font-medium">{locale === "ar" ? r.nameAr : r.nameEn}</p>
+                  <p className="text-muted">{consumables.filter((c) => c.serviceId === r.id).map((c) => `${c.product} × ${Number(c.quantity)} ${c.unit}`).join(" · ")}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ActionForm action={setConsumableAction} submitLabel={m.stock.addConsumable} pendingLabel={t.common.loading} errors={m.errors} className="grid gap-3 sm:grid-cols-3">
+            <select name="serviceId" className="input" required defaultValue="">
+              <option value="" disabled>{s.title}</option>
+              {rows.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{locale === "ar" ? r.nameAr : r.nameEn}</option>)}
+            </select>
+            <select name="productId" className="input" required defaultValue="">
+              <option value="" disabled>{m.stock.pickProduct}</option>
+              {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.unit})</option>)}
+            </select>
+            <input name="quantity" type="number" min={0} step="0.01" className="input" placeholder={`${m.stock.quantity} (0 = ${t.common.cancel})`} required />
+          </ActionForm>
+        </section>
+      )}
 
       {can(ctx.role, "service", "create") && (
         <section className="card p-5">

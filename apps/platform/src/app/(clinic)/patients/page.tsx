@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import { Search } from "lucide-react";
+import { Search, Users } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import { db, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
 import { getI18n } from "@/lib/i18n";
@@ -9,8 +11,8 @@ import { requirePermission } from "@/server/tenant";
 
 export const metadata = { title: "Patients" };
 
-export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [ctx, { t }, { q }] = await Promise.all([requirePermission("patient", "read"), getI18n(), searchParams]);
+export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ q?: string; new?: string }> }) {
+  const [ctx, { t }, { q, new: openNew }] = await Promise.all([requirePermission("patient", "read"), getI18n(), searchParams]);
   const term = (q ?? "").trim().slice(0, 60);
   const like = `%${term.replace(/[%_\\]/g, "\\$&")}%`;
   const rows = await db
@@ -28,10 +30,10 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{p.title}</h1>
+      <PageHeader title={p.title} icon={Users} subtitle={`${rows.length}${rows.length === 100 ? "+" : ""}`} />
 
       {can(ctx.role, "patient", "create") && (
-        <details className="card p-5 [&[open]>summary]:mb-4" open={rows.length === 0 && !term}>
+        <details className="card p-5 [&[open]>summary]:mb-4" open={(rows.length === 0 && !term) || !!openNew}>
           <summary className="cursor-pointer font-semibold text-brand-700">+ {p.add}</summary>
           <ActionForm
             action={createPatient}
@@ -51,7 +53,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
               </select>
             </div>
             <div><label className="label" htmlFor="birthDate">{p.birthDate}</label><input className="input" id="birthDate" name="birthDate" type="date" /></div>
-            <div><label className="label" htmlFor="source">{p.source}</label><input className="input" id="source" name="source" maxLength={60} /></div>
+            <div><label className="label" htmlFor="source">{p.source}</label><input className="input" id="source" name="source" maxLength={60} list="sources" /><datalist id="sources">{["instagram", "facebook", "tiktok", "google", "snapchat", "referral", "walk_in", "whatsapp"].map((x) => <option key={x} value={x} />)}</datalist></div>
             <div><label className="label" htmlFor="notes">{p.notes}</label><input className="input" id="notes" name="notes" maxLength={2000} /></div>
           </ActionForm>
         </details>
@@ -71,7 +73,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="font-medium">{r.fullName}</td>
+                    <td className="font-medium"><Link href={`/patients/${r.id}`} className="hover:text-brand-700 hover:underline">{r.fullName}</Link></td>
                     <td dir="ltr" className="text-end tabular-nums rtl:text-end ltr:text-start">{r.phone}</td>
                     <td>{r.gender ? p[r.gender] : "-"}</td>
                     <td className="text-muted">{r.source ?? "-"}</td>

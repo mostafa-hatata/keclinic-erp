@@ -1,0 +1,93 @@
+"use client";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import type { ActionResult } from "@/server/actions/clinic";
+
+type Opt = { id: string; name: string };
+
+export function BookingForm(props: {
+  action: (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
+  patients: (Opt & { phone: string })[];
+  services: (Opt & { duration: number })[];
+  providers: Opt[];
+  resources: (Opt & { kind: string })[];
+  packages: { id: string; patientId: string; serviceId: string; name: string; left: number }[];
+  defaultStart: string;
+  defaultPatient?: string;
+  l: Record<string, string>;
+  errors: Record<string, string>;
+}) {
+  const { l } = props;
+  const [state, formAction, pending] = useActionState(props.action, null);
+  const ref = useRef<HTMLFormElement>(null);
+  const [patientId, setPatientId] = useState(props.defaultPatient ?? "");
+  const [serviceId, setServiceId] = useState("");
+  const [packageId, setPackageId] = useState("");
+  const usable = useMemo(() => props.packages.filter((p) => p.patientId === patientId && (!serviceId || p.serviceId === serviceId)), [props.packages, patientId, serviceId]);
+  useEffect(() => {
+    if (state?.ok) {
+      ref.current?.reset();
+      setPatientId("");
+      setServiceId("");
+      setPackageId("");
+    }
+  }, [state]);
+  // picking a package fixes the service
+  const pickPackage = (id: string) => {
+    setPackageId(id);
+    const p = props.packages.find((x) => x.id === id);
+    if (p) setServiceId(p.serviceId);
+  };
+
+  return (
+    <form ref={ref} action={formAction} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <label className="label" htmlFor="patientId">{l.patient}</label>
+        <select className="input" id="patientId" name="patientId" required value={patientId} onChange={(e) => { setPatientId(e.target.value); setPackageId(""); }}>
+          <option value="" disabled>{l.pickPatient}</option>
+          {props.patients.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.phone}</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="serviceId">{l.service}</label>
+        <select className="input" id="serviceId" name="serviceId" required value={serviceId} onChange={(e) => { setServiceId(e.target.value); setPackageId(""); }}>
+          <option value="" disabled>{l.pickService}</option>
+          {props.services.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.duration}′</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="startsAt">{l.when}</label>
+        <input className="input" id="startsAt" name="startsAt" type="datetime-local" required defaultValue={props.defaultStart} />
+      </div>
+      <div>
+        <label className="label" htmlFor="providerUserId">{l.provider}</label>
+        <select className="input" id="providerUserId" name="providerUserId" defaultValue="">
+          <option value="">—</option>
+          {props.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="resourceId">{l.resource}</label>
+        <select className="input" id="resourceId" name="resourceId" defaultValue="">
+          <option value="">—</option>
+          {props.resources.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="patientPackageId">{l.usePackage}</label>
+        <select className="input" id="patientPackageId" name="patientPackageId" value={packageId} onChange={(e) => pickPackage(e.target.value)} disabled={usable.length === 0 && !packageId}>
+          <option value="">{l.noPackage}</option>
+          {usable.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.left}</option>)}
+        </select>
+      </div>
+      <div className="sm:col-span-2 lg:col-span-3">
+        <input className="input" name="notes" placeholder={l.notes} maxLength={1000} />
+      </div>
+      {state && !state.ok && <p role="alert" className="col-span-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{props.errors[state.error] ?? props.errors.default}</p>}
+      {state?.ok && <p className="col-span-full flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{l.saved}</p>}
+      <div className="col-span-full flex justify-end">
+        <button className="btn-primary" disabled={pending}>{pending ? "…" : l.save}</button>
+      </div>
+    </form>
+  );
+}

@@ -367,7 +367,7 @@ export async function patientBalance(db: Conn, organizationId: string, patientId
 }
 
 /** Revenue, collections and expenses for a period, broken down the ways a clinic owner asks about. */
-export async function financeReport(db: Conn, organizationId: string, from: Date, to: Date) {
+export async function financeReport(db: Conn, organizationId: string, from: Date, to: Date, timeZone = "UTC") {
   const inRange = (col: typeof invoice.issuedAt | typeof payment.receivedAt | typeof expense.paidAt) => and(gte(col, from), lt(col, to));
   const notVoid = sql`${invoice.status} <> 'void'`;
 
@@ -420,7 +420,7 @@ export async function financeReport(db: Conn, organizationId: string, from: Date
     .orderBy(sql`sum(${invoice.total}) desc`);
 
   const daily = await db
-    .select({ day: sql<string>`to_char(date_trunc('day', ${payment.receivedAt}), 'YYYY-MM-DD')`, total: sql<string>`sum(${payment.amount})` })
+    .select({ day: sql<string>`to_char(${payment.receivedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`, total: sql<string>`sum(${payment.amount})` })
     .from(payment)
     .where(and(eq(payment.organizationId, organizationId), inRange(payment.receivedAt)))
     .groupBy(sql`1`)

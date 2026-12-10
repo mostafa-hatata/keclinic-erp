@@ -23,3 +23,19 @@ test("todayIn and addDays", () => {
   assert.equal(todayIn("Asia/Riyadh", new Date("2026-12-09T22:00:00Z")), "2026-12-10");
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
 });
+
+import { layoutLanes, minutesInZone, weekStart } from "./time";
+
+test("minutesInZone reads wall-clock minutes", () => {
+  assert.equal(minutesInZone(new Date("2026-12-10T08:30:00Z"), "Africa/Cairo"), 10 * 60 + 30);
+});
+
+test("weekStart is Saturday for Egypt/KSA", () => {
+  assert.equal(weekStart("2026-12-10"), "2026-12-05"); // Thursday -> Saturday before
+  assert.equal(weekStart("2026-12-05"), "2026-12-05");
+});
+
+test("overlapping visits share the column", () => {
+  const r = layoutLanes([{ start: 0, end: 30 }, { start: 10, end: 40 }, { start: 50, end: 60 }]);
+  assert.deepEqual(r.map((x) => [x.lane, x.lanes]), [[0, 2], [1, 2], [0, 1]]);
+});

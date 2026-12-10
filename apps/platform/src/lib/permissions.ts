@@ -10,7 +10,9 @@ export const statements = {
   patient: ["read", "create", "update", "delete"],
   appointment: ["read", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
-  billing: ["read", "manage"],
+  billing: ["read", "collect", "manage"],
+  inventory: ["read", "manage"],
+  report: ["read"],
   settings: ["read", "update"],
 } as const;
 
@@ -20,7 +22,9 @@ const all = {
   patient: ["read", "create", "update", "delete"],
   appointment: ["read", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
-  billing: ["read", "manage"],
+  billing: ["read", "collect", "manage"],
+  inventory: ["read", "manage"],
+  report: ["read"],
   settings: ["read", "update"],
 } as const;
 
@@ -31,20 +35,24 @@ export const roles = {
     patient: ["read", "create", "update"],
     appointment: ["read", "create", "update"],
     service: ["read"],
+    inventory: ["read"],
     settings: ["read"],
   }),
   reception: ac.newRole({
     patient: ["read", "create", "update"],
     appointment: ["read", "create", "update", "delete"],
     service: ["read"],
-    billing: ["read"],
+    billing: ["read", "collect"],
+    inventory: ["read"],
     settings: ["read"],
   }),
   accountant: ac.newRole({
     patient: ["read"],
     appointment: ["read"],
     service: ["read"],
-    billing: ["read", "manage"],
+    billing: ["read", "collect", "manage"],
+    inventory: ["read", "manage"],
+    report: ["read"],
     settings: ["read"],
   }),
 };

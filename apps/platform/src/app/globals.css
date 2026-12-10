@@ -53,3 +53,64 @@
 }
 .data-table th { @apply px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted; }
 .data-table td { @apply border-t border-line px-4 py-3; }
+
+/* ---------------------------------------------------------------- motion kit
+   Hand-built equivalents of Magic UI / Animate UI pieces (border beam, shimmer,
+   marquee, grid pattern, aurora). Pure CSS so they cost nothing at runtime. */
+@theme {
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-marquee: marquee var(--duration, 30s) linear infinite;
+  --animate-beam: beam var(--beam-duration, 8s) linear infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap, 1rem))); } }
+  @keyframes beam { to { offset-distance: 100%; } }
+  @keyframes aurora { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 100% { transform: translate3d(4%, -6%, 0) rotate(12deg); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+}
+
+@utility shimmer-text {
+  background: linear-gradient(110deg, currentColor 35%, var(--color-brand-200) 50%, currentColor 65%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+@utility grid-pattern {
+  background-image: linear-gradient(to right, rgb(0 0 0 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+@utility dot-pattern {
+  background-image: radial-gradient(rgb(0 0 0 / 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+@utility glass {
+  @apply border border-white/60 bg-white/70 backdrop-blur-xl;
+}
+@utility kbd {
+  @apply rounded-md border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-muted;
+}
+@utility tab {
+  @apply rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink;
+}
+@utility tab-on {
+  @apply tab bg-white text-ink shadow-sm;
+}
+
+.data-table tbody tr { @apply transition-colors hover:bg-brand-50/40; }
+
+@media print {
+  aside, .no-print { display: none !important; }
+  body { background: white; }
+  main { max-width: none !important; padding: 0 !important; }
+  .card { box-shadow: none; border-color: #ddd; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

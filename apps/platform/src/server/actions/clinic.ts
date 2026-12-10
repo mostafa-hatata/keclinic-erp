@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
+import { DomainError, changeAppointmentStatus, db, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
 import { requirePermission } from "@/server/tenant";
@@ -54,6 +54,9 @@ const AppointmentInput = z.object({
   patientId: z.string().min(1).max(64),
   serviceId: z.string().min(1).max(64),
   startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+  providerUserId: optStr(64),
+  resourceId: optStr(64),
+  patientPackageId: optStr(64),
   notes: optStr(1000),
 });
 
@@ -61,28 +64,46 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
   const ctx = await requirePermission("appointment", "create");
   const parsed = AppointmentInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return fail("invalid");
-  const { patientId, serviceId, startsAt, notes } = parsed.data;
+  const { patientId, serviceId, startsAt, notes, providerUserId, resourceId, patientPackageId } = parsed.data;
 
-  // Both rows must belong to this clinic (tenant check, not just existence).
-  const [[p], [svc]] = await Promise.all([
+  // Every referenced row must belong to this clinic (tenant check, not just existence).
+  const [[p], [svc], prov, res, pkg] = await Promise.all([
     db.select({ id: schema.patient.id }).from(schema.patient)
       .where(and(eq(schema.patient.id, patientId), eq(schema.patient.organizationId, ctx.orgId))).limit(1),
     db.select().from(schema.service)
       .where(and(eq(schema.service.id, serviceId), eq(schema.service.organizationId, ctx.orgId))).limit(1),
+    providerUserId
+      ? db.select({ id: schema.member.userId }).from(schema.member)
+          .where(and(eq(schema.member.userId, providerUserId), eq(schema.member.organizationId, ctx.orgId))).limit(1)
+      : Promise.resolve([{ id: null }]),
+    resourceId
+      ? db.select({ id: schema.resource.id }).from(schema.resource)
+          .where(and(eq(schema.resource.id, resourceId), eq(schema.resource.organizationId, ctx.orgId))).limit(1)
+      : Promise.resolve([{ id: null }]),
+    patientPackageId
+      ? db.select({ id: schema.patientPackage.id }).from(schema.patientPackage)
+          .where(and(eq(schema.patientPackage.id, patientPackageId), eq(schema.patientPackage.organizationId, ctx.orgId), eq(schema.patientPackage.patientId, patientId))).limit(1)
+      : Promise.resolve([{ id: null }]),
   ]);
-  if (!p || !svc) return fail("invalid");
+  if (!p || !svc || prov.length === 0 || res.length === 0 || pkg.length === 0) return fail("invalid");
 
   const start = zonedToUtc(startsAt, ctx.settings.timezone);
   const end = new Date(start.getTime() + svc.durationMinutes * 60_000);
+  const clashes = await findConflicts(db, { organizationId: ctx.orgId, startsAt: start, endsAt: end, providerUserId, resourceId });
+  if (clashes.length > 0) return fail("conflict");
+
   const id = newId("apt");
   await db.insert(schema.appointment).values({
     id,
     organizationId: ctx.orgId,
     patientId,
     serviceId,
+    providerUserId,
+    resourceId,
+    patientPackageId,
     startsAt: start,
     endsAt: end,
-    price: svc.price,
+    price: patientPackageId ? "0" : svc.price,
     notes,
     source: "dashboard",
     createdByUserId: ctx.user.id,
@@ -95,20 +116,32 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
 
 const STATUSES = ["booked", "confirmed", "arrived", "in_session", "completed", "cancelled", "no_show"] as const;
 
-export async function setAppointmentStatus(form: FormData): Promise<void> {
+/** Status change with the business rules: reasons for cancel/no-show, package sessions and stock on completion. */
+export async function updateAppointmentStatus(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const ctx = await requirePermission("appointment", "update");
-  const id = String(form.get("id") ?? "");
-  const status = z.enum(STATUSES).parse(form.get("status"));
-  const rows = await db
-    .update(schema.appointment)
-    .set({ status })
-    .where(and(eq(schema.appointment.id, id), eq(schema.appointment.organizationId, ctx.orgId)))
-    .returning({ id: schema.appointment.id });
-  if (rows.length) {
-    await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.status", entity: "appointment", entityId: id, data: { status } });
+  const parsed = z
+    .object({ id: z.string().min(1).max(64), status: z.enum(STATUSES), reason: optStr(60), reasonNote: optStr(300) })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return fail("invalid");
+  const { id, status, reason, reasonNote } = parsed.data;
+  const fullReason = [reason, reasonNote].filter(Boolean).join(": ") || null;
+  try {
+    await changeAppointmentStatus(db, { organizationId: ctx.orgId, userId: ctx.user.id, appointmentId: id, status, reason: fullReason });
+  } catch (e) {
+    if (e instanceof DomainError) return fail(e.code);
+    throw e;
   }
+  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.status", entity: "appointment", entityId: id, data: { status, reason: fullReason } });
   revalidatePath("/appointments");
   revalidatePath("/dashboard");
+  revalidatePath("/inventory");
+  return { ok: true };
+}
+
+/** Kept for simple forms (e.g. quick confirm buttons). Cancel/no-show need the reason form above. */
+export async function setAppointmentStatus(form: FormData): Promise<void> {
+  const r = await updateAppointmentStatus(null, form);
+  if (!r.ok && r.error !== "invalid") throw new Error(r.error);
 }
 
 /* ------------------------------------------------------------ services */

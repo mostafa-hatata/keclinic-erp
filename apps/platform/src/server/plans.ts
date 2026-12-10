@@ -21,9 +21,9 @@ export type Feature = (typeof FEATURES)[number];
 export type Plan = "trial" | "starter" | "pro" | "suspended";
 
 export const PLAN_FEATURES: Record<Plan, Feature[]> = {
-  trial: ["appointments", "patients", "services", "team", "billing", "packages", "reports"],
-  starter: ["appointments", "patients", "services", "team", "billing"],
-  pro: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "whatsapp_reminders", "online_booking"],
+  trial: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory"],
+  starter: ["appointments", "patients", "services", "team", "billing", "packages"],
+  pro: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "whatsapp_reminders", "online_booking"],
   suspended: [],
 };
 
