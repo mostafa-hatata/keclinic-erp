@@ -19,6 +19,11 @@ export const env = {
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
   googleClientId: process.env.GOOGLE_CLIENT_ID || undefined,
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || undefined,
+  /** Claude API key for the AI assistant module. Without it the module stays hidden. */
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY || undefined,
+  aiModel: process.env.AI_MODEL || "claude-haiku-5-5",
+  /** Max AI summaries a clinic can generate per calendar month (cost guard). */
+  aiMonthlyLimit: Number(process.env.AI_MONTHLY_LIMIT_PER_CLINIC || 300),
   superAdminEmails: (process.env.SUPER_ADMIN_EMAILS ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -26,6 +31,8 @@ export const env = {
 };
 
 export const googleEnabled = Boolean(env.googleClientId && env.googleClientSecret);
+
+export const aiConfigured = Boolean(env.anthropicApiKey);
 
 export function isSuperAdmin(email: string | null | undefined) {
   return !!email && env.superAdminEmails.includes(email.toLowerCase());

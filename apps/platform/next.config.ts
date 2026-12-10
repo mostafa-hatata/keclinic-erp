@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
   transpilePackages: ["@keclinic/db"],
   poweredByHeader: false,
+  // Patient photos are resized in the browser first; this leaves room for an X-ray at full quality.
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

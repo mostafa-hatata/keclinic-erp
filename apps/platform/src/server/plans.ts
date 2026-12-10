@@ -15,9 +15,14 @@ export const FEATURES = [
   "reports",
   "online_booking",
   "inventory",
+  /** AI summaries of the medical history. Off unless the clinic turns it on (costs per use). */
+  "ai_assistant",
   "crm",
 ] as const;
 export type Feature = (typeof FEATURES)[number];
+
+/** Features no plan turns on by itself: the clinic switches them on in settings (they cost per use). */
+export const OPT_IN_FEATURES = ["ai_assistant"] as const satisfies readonly Feature[];
 
 /** Modules a clinic on the flexible plan can switch on or off. The rest are always on. */
 export const OPTIONAL_MODULES = ["billing", "packages", "inventory", "reports", "crm"] as const satisfies readonly Feature[];
