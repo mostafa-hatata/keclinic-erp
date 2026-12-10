@@ -1,6 +1,10 @@
 import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
+import { cookies } from "next/headers";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
+import { KeChatPromo, PROMO_COOKIE } from "@/components/kechat-promo";
+import { kechat } from "@/server/integrations/config";
+import { connectionsFor } from "@/server/integrations/connections";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
 import { integrationsDict } from "@/lib/dict-integrations";
@@ -145,6 +149,13 @@ export default async function ClinicLayout({ children }: { children: React.React
     ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),
   ];
 
+  // Invite owners/admins to connect WhatsApp until they do; hidden for a week after closing it.
+  const showPromo =
+    f.has("appointments") &&
+    can(r, "settings", "update") &&
+    !(await cookies()).get(PROMO_COOKIE) &&
+    !(await connectionsFor(ctx.orgId, "kechat")).length;
+
   return (
     <AppShell
       locale={locale}
@@ -160,6 +171,7 @@ export default async function ClinicLayout({ children }: { children: React.React
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
     >
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
+      {showPromo && <KeChatPromo text={integrationsDict[locale].promo} live={kechat.live} href={kechat.live ? "/integrations/kechat/connect" : "/integrations/kechat"} dir={locale === "ar" ? "rtl" : "ltr"} />}
     </AppShell>
   );
 }
