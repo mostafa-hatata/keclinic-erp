@@ -8,24 +8,27 @@ import { defaultStatements, adminAc, ownerAc } from "better-auth/plugins/organiz
 export const statements = {
   ...defaultStatements,
   patient: ["read", "create", "update", "delete"],
-  appointment: ["read", "create", "update", "delete"],
+  /** read_all: every doctor's appointments; without it a doctor sees only their own */
+  appointment: ["read", "read_all", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
   billing: ["read", "collect", "manage"],
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  team: ["read", "manage"],
 } as const;
 
 export const ac = createAccessControl(statements);
 
 const all = {
   patient: ["read", "create", "update", "delete"],
-  appointment: ["read", "create", "update", "delete"],
+  appointment: ["read", "read_all", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
   billing: ["read", "collect", "manage"],
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  team: ["read", "manage"],
 } as const;
 
 export const roles = {
@@ -40,7 +43,7 @@ export const roles = {
   }),
   reception: ac.newRole({
     patient: ["read", "create", "update"],
-    appointment: ["read", "create", "update", "delete"],
+    appointment: ["read", "read_all", "create", "update", "delete"],
     service: ["read"],
     billing: ["read", "collect"],
     inventory: ["read"],
@@ -48,12 +51,13 @@ export const roles = {
   }),
   accountant: ac.newRole({
     patient: ["read"],
-    appointment: ["read"],
+    appointment: ["read", "read_all"],
     service: ["read"],
     billing: ["read", "collect", "manage"],
     inventory: ["read", "manage"],
     report: ["read"],
     settings: ["read"],
+    team: ["read"],
   }),
 };
 
@@ -71,4 +75,12 @@ export function can<R extends Resource>(roleField: string, resource: R, action: 
       if (!role) return false;
       return role.authorize({ [resource]: [action] } as never).success;
     });
+}
+
+/** Roles the owner can give from the team page. */
+export const ASSIGNABLE_ROLES = ["admin", "doctor", "reception", "accountant"] as const;
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
+export function hasRole(roleField: string, role: ClinicRole) {
+  return roleField.split(",").map((r) => r.trim()).includes(role);
 }

@@ -3,6 +3,10 @@ import {
   Boxes,
   CalendarDays,
   CalendarPlus,
+  ConciergeBell,
+  Globe,
+  Percent,
+  UsersRound,
   FilePlus2,
   HandCoins,
   LayoutDashboard,
@@ -36,5 +40,9 @@ export const navIcons = {
   newPatient: UserPlus,
   newInvoice: FilePlus2,
   newExpense: WalletMinimal,
+  reception: ConciergeBell,
+  team: UsersRound,
+  commissions: Percent,
+  booking: Globe,
 } as const;
 export type NavIcon = keyof typeof navIcons;
