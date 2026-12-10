@@ -407,6 +407,7 @@ export const en: Dict = {
       { id: "reports", label: "Reports & net profit" },
       { id: "team", label: "Team & commissions" },
     ],
+    readMore: "Further reading",
     faqTitle: "Quick questions",
     faq: {
       template: (n: string) => `What is set up for a ${n} clinic?`,

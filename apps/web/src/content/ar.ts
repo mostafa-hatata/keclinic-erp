@@ -409,6 +409,7 @@ export const ar = {
       { id: "reports", label: "تقارير وصافي ربح" },
       { id: "team", label: "فريق وعمولات" },
     ],
+    readMore: "اقرا كمان",
     faqTitle: "أسئلة سريعة",
     faq: {
       template: (n: string) => `إيه اللي بيتجهز لعيادة ${n}؟`,

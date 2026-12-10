@@ -26,5 +26,10 @@ import { post as p23 } from "./posts/pregnancy-follow-up-scheduling";
 import { post as p24 } from "./posts/physiotherapy-patient-dropout";
 import { post as p25 } from "./posts/dental-treatment-plan-follow-through";
 import { post as p26 } from "./posts/polyclinic-management-guide";
+import { post as p27 } from "./posts/dermatology-clinic-follow-up";
+import { post as p28 } from "./posts/eye-clinic-patient-flow";
+import { post as p29 } from "./posts/nutrition-clinic-client-retention";
+import { post as p30 } from "./posts/therapy-practice-privacy-scheduling";
+import { post as p31 } from "./posts/gp-clinic-daily-queue";
 
-export const allPosts = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26];
+export const allPosts = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30, p31];
