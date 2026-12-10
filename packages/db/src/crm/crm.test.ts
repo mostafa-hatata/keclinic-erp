@@ -96,7 +96,7 @@ describe("crm flow (integration)", { skip: !enabled }, () => {
     const { patientId } = await convertLead(db, { organizationId: orgId, leadId: a.id });
     const [p] = await db.select().from(patient).where(eq(patient.id, patientId));
     assert.equal(p!.phone, phone);
-    assert.match(p!.source!, /^meta_ads:/);
+    assert.equal(p!.source, "meta_ads");
 
     // Revenue from the converted patient counts for the campaign.
     const invId = newId("inv");
@@ -138,7 +138,8 @@ describe("crm flow (integration)", { skip: !enabled }, () => {
     await refreshRecalls(db, orgId);
     const recalls = await db.select({ r: crmRecall, key: crmRecallRule.key }).from(crmRecall).innerJoin(crmRecallRule, eq(crmRecallRule.id, crmRecall.ruleId)).where(eq(crmRecall.patientId, pid));
     const keys = recalls.map((x) => x.key).sort();
-    assert.deepEqual(keys, ["aesthetics.botox", "aesthetics.injectables_care"]);
+    // The aftercare check-in is skipped: the visit was months ago.
+    assert.deepEqual(keys, ["aesthetics.botox"]);
     const botoxRecall = recalls.find((x) => x.key === "aesthetics.botox")!.r;
     assert.equal(botoxRecall.status, "due");
     assert.ok(botoxRecall.dueAt < new Date());
