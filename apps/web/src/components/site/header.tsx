@@ -31,6 +31,7 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
   const links = [
     { href: href(l, "/features"), label: d.nav.features },
     { href: href(l, "/pricing"), label: d.nav.pricing },
+    { href: href(l, "/blog"), label: d.nav.blog },
     { href: href(l, "/egypt"), label: d.nav.egypt },
     { href: href(l, "/saudi"), label: d.nav.saudi },
     { href: href(l, "/contact"), label: d.nav.contact },

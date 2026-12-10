@@ -8,15 +8,18 @@ import { CtaBand } from "@/components/site/cta-band";
 import { Faq } from "@/components/site/faq";
 import { SectionHeading } from "@/components/site/section";
 import { Shell } from "@/components/site/shell";
+import { Everything } from "@/components/sections/everything";
+import { faqPage, organization, softwareApp, website } from "@/lib/schema";
 
 export function HomePage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   return (
-    <Shell d={d} path="/">
+    <Shell d={d} path="/" ld={[organization(), website(l), softwareApp(l, d.meta.description), faqPage(d.home.faq.items)]}>
       <Hero l={l} />
       <SpecialtyStrip d={d} />
       <Journey l={l} />
       <Bento d={d} />
+      <Everything d={d} />
       <Stats d={d} />
       <Calculator l={l} />
       <Markets d={d} />

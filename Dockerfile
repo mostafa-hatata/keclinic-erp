@@ -16,6 +16,8 @@ ARG NEXT_PUBLIC_APP_URL=https://app.keclinic.online
 ARG NEXT_PUBLIC_SITE_URL=https://keclinic.online
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 RUN pnpm --filter @keclinic/${APP} build
+# public/ is not part of the standalone output; make sure it exists so the COPY below works for both apps.
+RUN mkdir -p apps/${APP}/public
 RUN if [ "$APP" = "platform" ]; then pnpm --filter @keclinic/db bundle:migrate; else mkdir -p packages/db/dist packages/db/drizzle; fi
 
 FROM node:${NODE_VERSION} AS runner
@@ -27,6 +29,7 @@ WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app && apk add --no-cache wget
 COPY --from=build --chown=app:app /repo/apps/${APP}/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
+COPY --from=build --chown=app:app /repo/apps/${APP}/public ./apps/${APP}/public
 COPY --from=build --chown=app:app /repo/packages/db/dist/ ./migrate/
 COPY --from=build --chown=app:app /repo/packages/db/drizzle ./migrations
 COPY --chown=app:app docker/entrypoint.sh /entrypoint.sh

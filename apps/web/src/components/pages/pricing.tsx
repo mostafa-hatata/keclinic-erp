@@ -7,13 +7,15 @@ import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { SectionHeading } from "@/components/site/section";
 import { Shell } from "@/components/site/shell";
+import { faqPage, softwareApp } from "@/lib/schema";
+import type { Locale } from "@/lib/site";
 import { FreelancePlan } from "./freelance-plan";
 import { PricedPlans } from "./priced-plans";
 
 export function PricingPage({ d }: { d: Dict }) {
   const p = d.pricing;
   return (
-    <Shell d={d} path="/pricing">
+    <Shell d={d} path="/pricing" crumbs={[{ name: p.hero.eyebrow, path: "/pricing" }]} ld={[softwareApp(d.locale as Locale, p.meta.description), faqPage(p.faq)]}>
       <PageHero eyebrow={p.hero.eyebrow} title={p.hero.title} sub={p.hero.sub} />
       <section className="container-x -mt-10 pb-20">
         <PricedPlans p={p} locale={d.locale} signUp={appLinks.signUp} chainHref={waLink(d.common.waHello)} />
