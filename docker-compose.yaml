@@ -19,6 +19,10 @@ services:
     shm_size: 256mb
 
   platform:
+    # tini as PID 1 forwards SIGTERM, so the old container stops in about a second
+    # during a deploy instead of waiting out the 10s kill timeout.
+    init: true
+    stop_grace_period: 5s
     build:
       context: .
       dockerfile: Dockerfile
@@ -59,6 +63,10 @@ services:
       start_period: 40s
 
   web:
+    # tini as PID 1 forwards SIGTERM, so the old container stops in about a second
+    # during a deploy instead of waiting out the 10s kill timeout.
+    init: true
+    stop_grace_period: 5s
     build:
       context: .
       dockerfile: Dockerfile
@@ -78,6 +86,10 @@ services:
   # Nightly pg_dump: keeps 14 days on the server, and copies each dump to Cloudflare R2
   # when the R2_* variables are filled in Coolify. See docs/operations.md section 4.
   backup:
+    # tini as PID 1 forwards SIGTERM, so the old container stops in about a second
+    # during a deploy instead of waiting out the 10s kill timeout.
+    init: true
+    stop_grace_period: 5s
     build:
       context: .
       dockerfile: docker/backup.Dockerfile
