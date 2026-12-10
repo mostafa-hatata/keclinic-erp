@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/readex-pro";
+@import "./theme-dark.css";
+
+/* Dark mode: <html class="dark">, set from the "theme" cookie (see lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* KeClinic brand (amber/gold, from the KeFamily KeClinic page), shared with the marketing site.
@@ -20,8 +24,31 @@
   --color-muted: #6b6b76;
   --color-line: #ebe9e4;
   --color-canvas: #f8f7f4;
+  /** Cards, inputs, popovers. White by day, raised dark grey by night. */
+  --color-surface: #ffffff;
   --radius-card: 1.25rem;
 }
+
+/* Night palette. The coloured chips and text are remapped in theme-dark.css. */
+html.dark {
+  color-scheme: dark;
+  --color-ink: #ececf1;
+  --color-muted: #a1a1ad;
+  --color-line: #2b2b35;
+  --color-canvas: #0f0f14;
+  --color-surface: #17171e; /* keep in step with scripts/dark-theme.mjs */
+  --color-night: #08080b;
+  /* bg-black/5 hovers become a light veil */
+  --color-black: #ffffff;
+}
+/* Literal bg-white in pages means "a surface" */
+html.dark :is(.bg-white, .hover\:bg-white:hover) { background-color: var(--color-surface); }
+html.dark :is(.bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60) { background-color: color-mix(in oklab, var(--color-surface) 85%, transparent); }
+html.dark :is(.ring-white) { --tw-ring-color: var(--color-surface); }
+html.dark .to-white { --tw-gradient-to: var(--color-surface); }
+html.dark .btn-dark { background-color: #2b2b35; }
+html.dark .grid-pattern { background-image: linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px); }
+html.dark .dot-pattern { background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px); }
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
@@ -31,10 +58,10 @@
 }
 
 @utility card {
-  @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+  @apply rounded-[var(--radius-card)] border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)];
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition
+  @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none transition
       placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
 }
 @utility label {
@@ -54,7 +81,7 @@
   @apply btn text-ink/80 hover:bg-black/5;
 }
 @utility btn-outline {
-  @apply btn border border-line bg-white hover:bg-black/[0.03];
+  @apply btn border border-line bg-surface hover:bg-black/[0.03];
 }
 @utility badge {
   @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
@@ -101,7 +128,7 @@
   background-size: 16px 16px;
 }
 @utility glass {
-  @apply border border-white/60 bg-white/70 backdrop-blur-xl;
+  @apply border border-white/60 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-surface/70;
 }
 @utility kbd {
   @apply rounded-md border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-muted;
@@ -110,7 +137,7 @@
   @apply rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink;
 }
 @utility tab-on {
-  @apply tab bg-white text-ink shadow-sm;
+  @apply tab bg-surface text-ink shadow-sm;
 }
 
 .data-table tbody tr { @apply transition-colors hover:bg-brand-50/50; }
@@ -119,6 +146,7 @@
 .scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
 
 @media print {
+  html.dark { color-scheme: light; }
   aside, .no-print { display: none !important; }
   body { background: white; }
   main { max-width: none !important; padding: 0 !important; }

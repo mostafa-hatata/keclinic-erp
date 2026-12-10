@@ -10,6 +10,8 @@ import { crmDictionaries } from "@/lib/dict-crm";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
+import { accountDict } from "@/lib/dict-account";
+import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
@@ -18,7 +20,8 @@ import { FREE_LAUNCH } from "@/server/plans";
 import { requireClinic } from "@/server/tenant";
 
 export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
-  const [ctx, { t, m, f: front, locale }] = await Promise.all([requireClinic(), getI18n()]);
+  const [ctx, { t, m, f: front, locale }, theme] = await Promise.all([requireClinic(), getI18n(), getTheme()]);
+  const ad = accountDict[locale];
   const sd = shellDictionaries[locale];
   const fd = front;
   const f = ctx.features;
@@ -149,6 +152,8 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/resources", label: m.nav.resources, icon: "resources" },
         ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
         { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
+        { href: "/clinic", label: ctx.settings.kind === "solo" ? ad.clinic.titleSolo : ad.nav.clinic, icon: "clinic" },
+        ...(can(r, "settings", "update") ? [{ href: "/billing", label: ad.nav.billing, icon: "billing" as const }] : []),
         { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],
     },
@@ -189,6 +194,19 @@ export default async function ClinicLayout({ children }: { children: React.React
       quick={quick}
       langLabel={t.common.language}
       signOutLabel={t.common.signOut}
+      account={{
+        role: r.split(",").map((x) => ad.profile.roles[x.trim()] ?? x).join(locale === "ar" ? "، " : ", "),
+        languageTitle: ad.settings.language,
+        themeTitle: ad.settings.appearance,
+        links: [
+          { href: "/profile", label: ad.nav.profile, icon: "profile" },
+          { href: "/clinic", label: ctx.settings.kind === "solo" ? ad.clinic.titleSolo : ad.nav.clinic, icon: "clinic" },
+          ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
+          ...(can(r, "settings", "update") ? [{ href: "/billing", label: ad.nav.billing, icon: "billing" as const }] : []),
+        ],
+      }}
+      theme={theme}
+      themeLabels={ad.theme}
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
     >
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>

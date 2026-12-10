@@ -5,7 +5,7 @@
  * to "available" and give it a `connectHref`.
  */
 export type IntegrationStatus = "available" | "building" | "soon";
-export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing";
+export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing" | "insurance" | "clinical" | "accounting";
 export type Market = "EG" | "SA";
 
 export type Integration = {
@@ -31,11 +31,11 @@ export const integrations: Integration[] = [
   { key: "kemarq", name: "KeMarq", category: "marketing", markets: ["EG", "SA"], status: "soon", family: true, mono: "KM", tone: "bg-rose-500 text-white", site: "https://kemarq.net" },
 
   { key: "paymob", name: "Paymob", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "PM", tone: "bg-sky-600 text-white", site: "https://paymob.com" },
-  { key: "fawry", name: "Fawry", category: "payments", markets: ["EG"], status: "soon", mono: "FW", tone: "bg-yellow-400 text-sky-900", site: "https://fawry.com" },
+  { key: "fawry", name: "Fawry", category: "payments", markets: ["EG"], status: "soon", mono: "FW", tone: "solid bg-yellow-400 text-sky-900", site: "https://fawry.com" },
   { key: "instapay", name: "InstaPay", category: "payments", markets: ["EG"], status: "soon", mono: "IP", tone: "bg-purple-700 text-white", site: "https://www.instapay.eg" },
   { key: "moyasar", name: "Moyasar", category: "payments", markets: ["SA"], status: "soon", mono: "MY", tone: "bg-blue-700 text-white", site: "https://moyasar.com" },
   { key: "tap", name: "Tap Payments", category: "payments", markets: ["SA"], status: "soon", mono: "TP", tone: "bg-zinc-900 text-white", site: "https://tap.company" },
-  { key: "tabby", name: "Tabby", category: "payments", markets: ["SA"], status: "soon", mono: "TB", tone: "bg-emerald-300 text-zinc-900", site: "https://tabby.ai" },
+  { key: "tabby", name: "Tabby", category: "payments", markets: ["SA"], status: "soon", mono: "TB", tone: "solid bg-emerald-300 text-zinc-900", site: "https://tabby.ai" },
   { key: "valu", name: "valU", category: "payments", markets: ["EG"], status: "soon", mono: "VU", tone: "bg-teal-600 text-white", site: "https://valu.com.eg" },
 
   { key: "google-calendar", name: "Google Calendar", category: "calendar", markets: ["EG", "SA"], status: "soon", mono: "GC", tone: "bg-blue-500 text-white" },
@@ -47,9 +47,20 @@ export const integrations: Integration[] = [
 
   { key: "zatca", name: "ZATCA Fatoora", category: "invoicing", markets: ["SA"], status: "soon", mono: "ZT", tone: "bg-green-700 text-white" },
   { key: "eta", name: "ETA e-Receipt", category: "invoicing", markets: ["EG"], status: "soon", mono: "ET", tone: "bg-red-700 text-white" },
+
+  { key: "nphies", name: "NPHIES", category: "insurance", markets: ["SA"], status: "soon", mono: "NP", tone: "bg-cyan-700 text-white", site: "https://nphies.sa" },
+  { key: "egypt-tpa", name: "Insurance TPAs (Egypt)", category: "insurance", markets: ["EG"], status: "soon", mono: "TP", tone: "bg-sky-800 text-white" },
+  { key: "wasfaty", name: "Wasfaty", category: "clinical", markets: ["SA"], status: "soon", mono: "WF", tone: "bg-teal-700 text-white" },
+  { key: "labs", name: "Lab results (HL7 FHIR)", category: "clinical", markets: ["EG", "SA"], status: "soon", mono: "LB", tone: "bg-violet-600 text-white" },
+  { key: "google-meet", name: "Google Meet", category: "calendar", markets: ["EG", "SA"], status: "soon", mono: "GM", tone: "bg-green-600 text-white" },
+  { key: "vezeeta", name: "Vezeeta", category: "calendar", markets: ["EG", "SA"], status: "soon", mono: "VZ", tone: "bg-blue-800 text-white", site: "https://www.vezeeta.com" },
+  { key: "wafeq", name: "Wafeq", category: "accounting", markets: ["EG", "SA"], status: "soon", mono: "WQ", tone: "bg-emerald-700 text-white", site: "https://www.wafeq.com" },
+  { key: "zoho-books", name: "Zoho Books", category: "accounting", markets: ["EG", "SA"], status: "soon", mono: "ZB", tone: "bg-red-600 text-white", site: "https://www.zoho.com/books/" },
+  { key: "tamara", name: "Tamara", category: "payments", markets: ["SA"], status: "soon", mono: "TM", tone: "solid bg-orange-300 text-zinc-900", site: "https://tamara.co" },
+  { key: "geidea", name: "Geidea", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "GD", tone: "bg-indigo-900 text-white", site: "https://geidea.net" },
 ];
 
-export const categories: IntegrationCategory[] = ["messaging", "payments", "marketing", "calendar", "invoicing"];
+export const categories: IntegrationCategory[] = ["messaging", "payments", "marketing", "calendar", "insurance", "clinical", "accounting", "invoicing"];
 
 const rank: Record<IntegrationStatus, number> = { available: 0, building: 1, soon: 2 };
 
