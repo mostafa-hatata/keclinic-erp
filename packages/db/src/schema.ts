@@ -142,6 +142,22 @@ export const planEnum = pgEnum("plan", ["trial", "starter", "pro", "suspended"])
 /** clinic: a clinic or center with a team. solo: a freelance doctor's own practice (one doctor, many places). */
 export const practiceKindEnum = pgEnum("practice_kind", ["clinic", "solo"]);
 
+export type Weekday = "sat" | "sun" | "mon" | "tue" | "wed" | "thu" | "fri";
+export type ClinicProfile = {
+  address?: string;
+  mapsUrl?: string;
+  whatsapp?: string;
+  email?: string;
+  website?: string;
+  about?: string;
+  /** Egypt: tax registration number; Saudi: VAT number (15 digits). Printed on invoices. */
+  taxNumber?: string;
+  /** Commercial registration (السجل التجاري) */
+  crNumber?: string;
+  /** Opening hours per weekday, "HH:MM". A missing day means closed. */
+  hours?: Partial<Record<Weekday, { open: string; close: string }>>;
+};
+
 export const clinicSettings = pgTable("clinic_settings", {
   organizationId: text("organization_id")
     .primaryKey()
@@ -157,12 +173,34 @@ export const clinicSettings = pgTable("clinic_settings", {
   defaultLocale: text("default_locale").notNull().default("ar"),
   /** Public booking page at /book/<slug> is open to patients */
   onlineBooking: boolean("online_booking").notNull().default(false),
+  /** Public clinic profile: address, contact, about, tax ids and opening hours (see ClinicProfile). */
+  profile: jsonb("profile").$type<ClinicProfile>().notNull().default({}),
   plan: planEnum("plan").notNull().default("trial"),
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** A clinic's branch (location). Every clinic has its main address in clinic_settings; branches add more. */
+export const branch = pgTable(
+  "branch",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    city: text("city"),
+    address: text("address"),
+    phone: text("phone"),
+    mapsUrl: text("maps_url"),
+    isMain: boolean("is_main").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("branch_org_idx").on(t.organizationId)],
+);
 
 export const service = pgTable(
   "service",
