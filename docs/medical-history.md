@@ -20,5 +20,6 @@ Built with plain rules (`lib/medical/brief.ts`), free and instant: last visit, l
 - Off by default. Owner/admin turns it on in Settings; the super admin can also toggle it per clinic.
 - Needs `ANTHROPIC_API_KEY` in Coolify (platform service). Model `AI_MODEL` (default `claude-haiku-5-5`).
 - Runs only when a doctor presses the button. Cached per patient and language in `ai_summary`, keyed by a hash of the exact input: pressing again without changes costs nothing.
-- Cost guard: `AI_MONTHLY_LIMIT_PER_CLINIC` (default 300) per clinic per month, counted in `counter` (`ai:YYYY-MM`). Each summary is roughly 2-5k input tokens and under 1k output, about $0.001 with Haiku.
+- Cost guards: a spend cap per doctor per month (`AI_USD_CAP` in `lib/pricing.ts`: $0.14 in Egypt, $0.50 in Saudi Arabia, i.e. 5% of the add-on price so margin stays above 95%; override with `AI_USD_CAP_PER_DOCTOR`), tracked in micro-dollars in `counter` (`ai$:<userId>:YYYY-MM`), plus `AI_MONTHLY_LIMIT_PER_CLINIC` (default 300 summaries). Each summary is roughly 2-5k input tokens and under 1k output, about $0.001 with Haiku, so $0.14 is ~150 summaries.
+- Also set a monthly spend limit on the Claude Console as a hard stop.
 - Privacy: `lib/medical/ai-input.ts` is the only place that builds what is sent. No name, phone, email, birth date (age only) or photos. Disclosed in the privacy policy.

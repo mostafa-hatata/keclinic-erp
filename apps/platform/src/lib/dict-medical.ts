@@ -144,6 +144,8 @@ const ar = {
     turnOff: "اقفل المساعد",
     usage: (n: number, max: number) => `استخدمت ${n} من ${max} ملخص الشهر ده`,
     missingKey: "محتاج مفتاح API على السيرفر قبل ما يشتغل.",
+    perDoctor: "لكل دكتور في الشهر",
+    freeNow: "إضافة مجانية دلوقتي",
   },
   errors: {
     invalid: "راجع البيانات المكتوبة",
@@ -156,6 +158,7 @@ const ar = {
     ai_not_configured: "المساعد لسه مش متجهز على السيرفر",
     ai_empty: "الملف فاضي، سجّل حاجة الأول",
     ai_limit: "خلصت ملخصات الشهر ده",
+    ai_limit_doctor: "خلصت حصتك من ملخصات الذكاء الاصطناعي الشهر ده، وبترجع أول الشهر",
     ai_refused: "المساعد مقدرش يلخص الملف ده",
     ai_failed: "المساعد مردش، جرّب كمان شوية",
     default: "حصل خطأ، جرّب تاني",
@@ -307,6 +310,8 @@ const en: typeof ar = {
     turnOff: "Turn off",
     usage: (n: number, max: number) => `${n} of ${max} summaries used this month`,
     missingKey: "Needs an API key on the server before it can run.",
+    perDoctor: "per doctor / month",
+    freeNow: "Free add-on for now",
   },
   errors: {
     invalid: "Check the details you entered",
@@ -319,6 +324,7 @@ const en: typeof ar = {
     ai_not_configured: "The assistant is not set up on the server yet",
     ai_empty: "The record is empty, add something first",
     ai_limit: "This month's summaries are used up",
+    ai_limit_doctor: "Your AI summaries for this month are used up; they reset on the 1st",
     ai_refused: "The assistant could not summarize this record",
     ai_failed: "The assistant did not answer, try again shortly",
     default: "Something went wrong, try again",

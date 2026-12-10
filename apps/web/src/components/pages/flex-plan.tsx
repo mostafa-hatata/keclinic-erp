@@ -17,7 +17,9 @@ type Flex = {
 };
 
 /** Flexible plan card: the visitor ticks the add-ons their clinic needs. */
-export function FlexPlan({ f, href, locale }: { f: Flex; href: string; locale: string }) {
+type Pricing = { core: string; module: (key: string) => string; total: (keys: string[]) => string };
+
+export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; locale: string; pricing?: Pricing }) {
   const [on, setOn] = useState<Set<string>>(() => new Set(["billing"]));
   const toggle = (k: string) =>
     setOn((s) => {
@@ -32,6 +34,7 @@ export function FlexPlan({ f, href, locale }: { f: Flex; href: string; locale: s
       <h2 className="text-lg font-semibold">{f.name}</h2>
       <p className="mt-1 text-sm text-muted">{f.tagline}</p>
       <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{f.price}</p>
+      {pricing && <p className="mt-2 text-sm text-muted line-through decoration-muted/50">{pricing.core}</p>}
 
       <p className="mt-8 text-xs font-medium uppercase tracking-wide text-muted">{f.always}</p>
       <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
@@ -58,7 +61,8 @@ export function FlexPlan({ f, href, locale }: { f: Flex; href: string; locale: s
                 sel ? "border-brand-400 bg-brand-50 text-ink" : "border-line hover:border-brand-300",
               )}
             >
-              {m.name}
+              <span className="flex-1">{m.name}</span>
+              {pricing && <span className="text-xs text-muted">{pricing.module(m.key)}</span>}
               <span className={cn("grid size-5 shrink-0 place-items-center rounded-full transition", sel ? "bg-brand-500 text-white" : "border border-line text-muted")}>
                 {sel ? <Check className="size-3" /> : <Plus className="size-3" />}
               </span>
@@ -66,6 +70,7 @@ export function FlexPlan({ f, href, locale }: { f: Flex; href: string; locale: s
           );
         })}
       </div>
+      {pricing && <p className="mt-4 text-sm font-medium text-muted line-through decoration-muted/50">{pricing.total([...on])}</p>}
       <p className="mt-4 text-xs text-muted">{f.note}</p>
       <a href={href} className="btn-dark mt-6 w-full">{f.cta}</a>
     </div>

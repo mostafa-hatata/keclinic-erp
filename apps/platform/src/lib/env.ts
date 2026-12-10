@@ -24,6 +24,11 @@ export const env = {
   aiModel: process.env.AI_MODEL || "claude-haiku-5-5",
   /** Max AI summaries a clinic can generate per calendar month (cost guard). */
   aiMonthlyLimit: Number(process.env.AI_MONTHLY_LIMIT_PER_CLINIC || 300),
+  /** Overrides the per-doctor monthly AI spend cap in USD (default by country in lib/pricing.ts). */
+  aiUsdCapPerDoctor: process.env.AI_USD_CAP_PER_DOCTOR ? Number(process.env.AI_USD_CAP_PER_DOCTOR) : undefined,
+  /** Model prices in USD per million tokens, used to track spend (defaults: Claude Haiku 5.5). */
+  aiPriceInPerMTok: Number(process.env.AI_PRICE_IN_PER_MTOK || 0.1),
+  aiPriceOutPerMTok: Number(process.env.AI_PRICE_OUT_PER_MTOK || 0.5),
   superAdminEmails: (process.env.SUPER_ADMIN_EMAILS ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
