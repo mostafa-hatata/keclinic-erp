@@ -57,6 +57,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-line pb-5">
               <div>
                 <p className="text-xs text-muted">{ctx.clinicName}</p>
+                {(ctx.settings.profile?.address || ctx.settings.phone) && (
+                  <p className="text-[11px] text-muted">{[ctx.settings.profile?.address, ctx.settings.phone].filter(Boolean).join(" · ")}</p>
+                )}
+                {ctx.settings.profile?.taxNumber && (
+                  <p className="text-[11px] text-muted">{ctx.settings.country === "SA" ? "VAT" : locale === "ar" ? "رقم التسجيل الضريبي" : "Tax reg."}: <span dir="ltr">{ctx.settings.profile.taxNumber}</span>{ctx.settings.profile.crNumber && <> · {locale === "ar" ? "س.ت" : "CR"}: <span dir="ltr">{ctx.settings.profile.crNumber}</span></>}</p>
+                )}
                 <Link href={`/patients/${patient.id}`} className="mt-1 block text-lg font-semibold hover:text-brand-700">{patient.fullName}</Link>
                 <p className="text-sm text-muted" dir="ltr">{patient.phone}</p>
               </div>

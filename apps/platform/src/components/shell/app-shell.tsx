@@ -3,12 +3,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, Boxes, CalendarClock, ChevronsLeft, ChevronsRight, Lock, Menu, MessageCircle, MoreHorizontal, Plus, Receipt, Search, Sparkles, X } from "lucide-react";
+import { Bell, Boxes, CalendarClock, ChevronsLeft, ChevronsRight, Lock, Menu, MessageCircle, MoreHorizontal, Plus, Receipt, Search, Sparkles, ChevronsUpDown, X } from "lucide-react";
 import { shellDictionaries } from "@/lib/dict-shell";
 import type { Locale } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/logo";
 import { LangToggle } from "@/components/lang-toggle";
+import { ThemeSegment } from "@/components/theme-toggle";
+import type { Theme } from "@/lib/theme-shared";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SidebarNav, isActive, type NavGroup } from "@/components/sidebar-nav";
 import { CommandPalette, type Command } from "./command-palette";
@@ -55,6 +57,9 @@ export function AppShell({
   quick,
   langLabel,
   signOutLabel,
+  account,
+  theme,
+  themeLabels,
   helpHref,
   children,
 }: {
@@ -68,6 +73,9 @@ export function AppShell({
   quick: QuickAction[];
   langLabel: string;
   signOutLabel: string;
+  account: AccountMenuProps["account"];
+  theme: Theme;
+  themeLabels: Record<Theme, string> & { toggle: string };
   helpHref: string;
   children: React.ReactNode;
 }) {
@@ -152,7 +160,7 @@ export function AppShell({
             <div className="mt-3">
               <div className="flex items-center justify-between text-[11px] text-white/60">
                 <span className="inline-flex items-center gap-1"><Sparkles className="size-3 text-brand-300" />{s.trialLeft(new Intl.NumberFormat(rtl ? "ar-EG" : "en-US").format(trialDaysLeft))}</span>
-                <Link href="/settings" className="font-medium text-brand-300 hover:text-brand-200">{s.upgrade}</Link>
+                <Link href="/billing" className="font-medium text-brand-300 hover:text-brand-200">{s.upgrade}</Link>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full rounded-full bg-gradient-to-r from-brand-300 to-brand-400" style={{ width: `${Math.max(6, (trialDaysLeft / 14) * 100)}%` }} />
@@ -173,6 +181,7 @@ export function AppShell({
           <MessageCircle className="size-4 text-emerald-400" />
           {(!collapsed || mobile) && s.help}
         </a>
+        <AccountMenu user={user} account={account} theme={theme} themeLabels={themeLabels} langLabel={langLabel} signOutLabel={signOutLabel} compact={collapsed && !mobile} />
         {!mobile && (
           <button type="button" onClick={toggle} title={collapsed ? s.expand : s.collapse} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white", collapsed && "justify-center px-0")}>
             <Collapse className="size-4" />
@@ -274,7 +283,6 @@ export function AppShell({
                 </div>
               )}
 
-              <UserMenu user={user} langLabel={langLabel} signOutLabel={signOutLabel} />
             </div>
           </div>
         </header>
@@ -309,26 +317,78 @@ function Tab({ item, on }: { item: NavGroup["items"][number]; on: boolean }) {
   );
 }
 
-function UserMenu({ user, langLabel, signOutLabel }: { user: { name: string; email: string; image?: string | null }; langLabel: string; signOutLabel: string }) {
+type AccountMenuProps = {
+  user: { name: string; email: string; image?: string | null };
+  account: { role: string; links: { href: string; label: string; icon: "profile" | "clinic" | "team" | "billing" }[]; languageTitle: string; themeTitle: string };
+  theme: Theme;
+  themeLabels: Record<Theme, string>;
+  langLabel: string;
+  signOutLabel: string;
+  compact: boolean;
+};
+
+/** The signed-in person at the foot of the sidebar; opens upward with their account, clinic, language, theme and sign-out. */
+function AccountMenu({ user, account, theme, themeLabels, langLabel, signOutLabel, compact }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const path = usePathname();
   useClickAway(ref, () => setOpen(false));
+  useEffect(() => setOpen(false), [path]);
   const initials = user.name.split(/\s+/).map((p) => p.charAt(0)).slice(0, 2).join("");
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="grid size-10 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-stone-700 to-night text-xs font-bold text-brand-200 ring-2 ring-white">
-        {user.image ? <img src={user.image} alt="" className="size-full object-cover" referrerPolicy="no-referrer" /> : initials}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            className="absolute bottom-full start-0 z-50 mb-2 w-64 rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-2xl shadow-night/30"
+          >
+            {account.links.map((l) => {
+              const Icon = navIcons[l.icon];
+              return (
+                <Link key={l.href} href={l.href} className={cn("flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition hover:bg-black/5", isActive(path, l.href) && "bg-black/5 font-medium")}>
+                  <Icon className="size-4 text-muted" />
+                  {l.label}
+                </Link>
+              );
+            })}
+            <div className="my-1.5 border-t border-line" />
+            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{account.languageTitle}</p>
+            <LangToggle label={langLabel} />
+            <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{account.themeTitle}</p>
+            <div className="px-1.5 pb-1">
+              <ThemeSegment initial={theme} labels={themeLabels} />
+            </div>
+            <div className="my-1.5 border-t border-line" />
+            <div className="[&_button]:text-red-600 [&_button]:text-sm">
+              <SignOutButton label={signOutLabel} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        title={compact ? user.name : undefined}
+        className={cn("flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] p-2 text-start transition hover:bg-white/[0.08]", compact && "justify-center border-0 bg-transparent p-1")}
+      >
+        <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-brand-200 to-brand-400 text-xs font-bold text-night">
+          {user.image ? <img src={user.image} alt="" className="size-full object-cover" referrerPolicy="no-referrer" /> : initials}
+        </span>
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-white">{user.name}</span>
+              <span className="block truncate text-[11px] text-white/50">{account.role}</span>
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-white/40" />
+          </>
+        )}
       </button>
-      <Popover open={open} className="end-0 w-64">
-        <div className="border-b border-line px-3 pb-3 pt-2">
-          <p className="truncate text-sm font-semibold">{user.name}</p>
-          <p className="truncate text-xs text-muted">{user.email}</p>
-        </div>
-        <div className="pt-1">
-          <LangToggle label={langLabel} />
-          <SignOutButton label={signOutLabel} />
-        </div>
-      </Popover>
     </div>
   );
 }

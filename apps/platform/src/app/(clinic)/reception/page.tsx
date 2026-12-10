@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, Vault } from "lucide-react";
 import { db, getOpenCashSession, schema } from "@keclinic/db";
 import { Section } from "@/components/ui/page-header";
@@ -14,6 +14,9 @@ import { lookupProviders, lookupServices } from "@/server/lookups";
 import { requireFeature, requirePermission } from "@/server/tenant";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { PayForm } from "./pay-form";
+import { ActionForm } from "@/components/action-form";
+import { careDictionaries } from "@/lib/dict-care";
+import { recordVitals } from "@/server/actions/care";
 import { QuickVisit } from "./quick-visit";
 
 export const metadata = { title: "Front desk" };
@@ -28,7 +31,7 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
   const { start, end } = dayRange(todayIn(tz), tz);
   const showBilling = ctx.features.has("billing") && can(ctx.role, "billing", "collect");
 
-  const [rows, providers, services, cash] = await Promise.all([
+  const [rows, providers, services, cash, offToday] = await Promise.all([
     db
       .select({
         id: schema.appointment.id,
@@ -44,6 +47,10 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
         patientId: schema.patient.id,
         patient: schema.patient.fullName,
         phone: schema.patient.phone,
+        tags: schema.patient.tags,
+        alert: schema.patient.alert,
+        hasVitals: sql<boolean>`exists(select 1 from medical_entry v where v.appointment_id = "appointment"."id" and v.kind = 'vitals' and v.voided_at is null)`,
+        intakeOpen: sql<boolean>`exists(select 1 from intake_form f where f.patient_id = "patient"."id" and f.reviewed_at is null)`,
         serviceAr: schema.service.nameAr,
         serviceEn: schema.service.nameEn,
         invTotal: sql<string | null>`(select i.total from invoice i where i.appointment_id = "appointment"."id" and i.status <> 'void' limit 1)`,
@@ -64,7 +71,13 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
     lookupProviders(ctx.orgId),
     lookupServices(ctx.orgId, locale),
     showBilling ? getOpenCashSession(db, ctx.orgId) : Promise.resolve(null),
+    db
+      .select({ userId: schema.doctorTimeOff.userId })
+      .from(schema.doctorTimeOff)
+      .where(and(eq(schema.doctorTimeOff.organizationId, ctx.orgId), lte(schema.doctorTimeOff.startsOn, todayIn(tz)), gte(schema.doctorTimeOff.endsOn, todayIn(tz)))),
   ]);
+  const cd = careDictionaries[locale];
+  const vitalsOk = can(ctx.role, "medical", "write");
 
   const d = f.desk;
   const now = Date.now();
@@ -106,6 +119,13 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span className="flex items-center gap-2"><Vault className="size-4" />{d.cashClosed}</span>
           <Link href="/finance/cash" className="btn-outline bg-white py-1 text-xs">{d.openCash}</Link>
+        </div>
+      )}
+
+      {offToday.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+          {offToday.map((o) => prov(o.userId)?.name).filter(Boolean).join("، ")} {cd.timeOff.todayOff}
+          <Link href="/time-off" className="ms-auto text-xs font-medium underline">{cd.nav.timeOff}</Link>
         </div>
       )}
 
@@ -170,7 +190,26 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                       {col.key === "inside" && <span className="badge bg-violet-50 text-violet-700">{mins(r.startedAt)}′</span>}
                       {late && <span className="badge bg-red-50 text-red-700">{d.late}</span>}
                       {r.patientPackageId && <span className="badge gap-1 bg-brand-50 text-brand-700"><Package className="size-3" />{d.noCharge}</span>}
+                      {r.intakeOpen && <span className="badge bg-sky-50 text-sky-800">{cd.intake.badge}</span>}
+                      {r.hasVitals && <span className="badge bg-emerald-50 text-emerald-700">{cd.vitals.title} ✓</span>}
+                      {r.tags.map((tag) => <span key={tag} className="badge bg-zinc-100 text-zinc-700">{tag}</span>)}
                     </div>
+                    {r.alert && <p className="rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-800">⚠ {r.alert}</p>}
+                    {vitalsOk && !r.hasVitals && (col.key === "waiting" || col.key === "inside") && (
+                      <details className="rounded-lg bg-zinc-50 p-2 text-xs">
+                        <summary className="cursor-pointer font-medium text-brand-700">{cd.vitals.record}</summary>
+                        <ActionForm action={recordVitals} submitLabel={cd.save} pendingLabel={cd.saving} errors={cd.errors} className="mt-2 grid grid-cols-3 gap-1.5">
+                          <input type="hidden" name="appointmentId" value={r.id} />
+                          <input name="bp" placeholder={`${cd.vitals.bp} 120/80`} className="input col-span-2 px-2 py-1 text-xs" dir="ltr" aria-label={cd.vitals.bp} />
+                          <input name="pulse" inputMode="numeric" placeholder={cd.vitals.pulse} className="input px-2 py-1 text-xs" aria-label={cd.vitals.pulse} />
+                          <input name="temp" inputMode="decimal" placeholder={cd.vitals.temp} className="input px-2 py-1 text-xs" aria-label={cd.vitals.temp} />
+                          <input name="weight" inputMode="decimal" placeholder={cd.vitals.weight} className="input px-2 py-1 text-xs" aria-label={cd.vitals.weight} />
+                          <input name="spo2" inputMode="numeric" placeholder={cd.vitals.spo2} className="input px-2 py-1 text-xs" aria-label={cd.vitals.spo2} />
+                          <input name="sugar" inputMode="numeric" placeholder={cd.vitals.sugar} className="input px-2 py-1 text-xs" aria-label={cd.vitals.sugar} />
+                          <input name="height" inputMode="numeric" placeholder={cd.vitals.height} className="input px-2 py-1 text-xs" aria-label={cd.vitals.height} />
+                        </ActionForm>
+                      </details>
+                    )}
                     {can(ctx.role, "appointment", "update") && (
                       <div className="flex flex-wrap gap-1.5">
                         {r.status === "booked" && <Btn id={r.id} status="confirmed" label={d.confirm} />}

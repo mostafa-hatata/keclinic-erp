@@ -1,10 +1,11 @@
 /** Texts for the front desk, team, commissions, online booking and patient portal. */
 const ar = {
   nav: { reception: "الاستقبال", myDay: "يومي", team: "الفريق", commissions: "عمولات الدكاترة", booking: "صفحة الحجز" },
-  roles: { owner: "صاحب العيادة", admin: "مدير", doctor: "دكتور", reception: "استقبال", accountant: "محاسب" } as Record<string, string>,
+  roles: { owner: "صاحب العيادة", admin: "مدير", doctor: "دكتور", nurse: "تمريض / مساعد", reception: "استقبال", accountant: "محاسب" } as Record<string, string>,
   roleHints: {
     admin: "كل حاجة ما عدا تغيير صاحب العيادة",
     doctor: "يشوف مواعيده هو بس ومرضاه، من غير فلوس",
+    nurse: "يجهّز المريض: العلامات الحيوية والاستمارة، ويشوف الملف الطبي، من غير فلوس",
     reception: "الحجز والوصول والطابور والتحصيل",
     accountant: "الفواتير والخزنة والمصروفات والتقارير والمخزون",
   } as Record<string, string>,
@@ -169,10 +170,11 @@ export type FrontDict = typeof ar;
 
 const en: FrontDict = {
   nav: { reception: "Front desk", myDay: "My day", team: "Team", commissions: "Doctor commissions", booking: "Booking page" },
-  roles: { owner: "Owner", admin: "Manager", doctor: "Doctor", reception: "Reception", accountant: "Accountant" },
+  roles: { owner: "Owner", admin: "Manager", doctor: "Doctor", nurse: "Nurse / assistant", reception: "Reception", accountant: "Accountant" },
   roleHints: {
     admin: "Everything except changing the owner",
     doctor: "Sees only their own appointments and patients, no money",
+    nurse: "Prepares patients: vitals and intake, sees the medical record, no money",
     reception: "Bookings, check-in, queue and payments",
     accountant: "Invoices, cash drawer, expenses, reports and stock",
   },
