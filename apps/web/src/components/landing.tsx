@@ -266,7 +266,13 @@ export function Landing({ c }: { c: Content }) {
         </div>
       </section>
 
-      <footer className="border-t border-black/5 py-8 text-center text-sm text-black/40">{c.footer} {new Date().getFullYear()}</footer>
+      <footer className="border-t border-black/5 py-8 text-center text-sm text-black/40">
+        {c.footer} {new Date().getFullYear()}
+        <span className="mx-2">·</span>
+        <a href="/privacy" className="hover:text-brand-700">{rtl ? "الخصوصية" : "Privacy"}</a>
+        <span className="mx-2">·</span>
+        <a href="/terms" className="hover:text-brand-700">{rtl ? "الشروط" : "Terms"}</a>
+      </footer>
     </div>
   );
 }
