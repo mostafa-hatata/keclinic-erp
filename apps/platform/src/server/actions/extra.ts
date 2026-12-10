@@ -62,12 +62,21 @@ async function ownMember(orgId: string, userId: string | null) {
   return !!m;
 }
 
+/** Postgres unique violation, also when the driver error is wrapped by drizzle (as `cause`). */
+function isUniqueViolation(e: unknown): boolean {
+  for (let c: unknown = e, i = 0; c && i < 3; c = (c as { cause?: unknown }).cause, i++) {
+    const x = c as { code?: string; message?: string };
+    if (x.code === "23505" || /unique|duplicate key/i.test(x.message ?? "")) return true;
+  }
+  return false;
+}
+
 async function run(fn: () => Promise<unknown>, paths: string[]): Promise<ActionResult> {
   try {
     await fn();
   } catch (e) {
     if (e instanceof DomainError) return fail(e.code);
-    if (e instanceof Error && /unique|duplicate key/i.test(e.message)) return fail("duplicate");
+    if (isUniqueViolation(e)) return fail("duplicate");
     throw e;
   }
   for (const p of paths) revalidatePath(p);
