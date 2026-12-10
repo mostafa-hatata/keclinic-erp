@@ -314,17 +314,17 @@ export const features = [
     isNew: true,
     ar: {
       eyebrow: "التكاملات",
-      title: "متجر تكاملات: واتساب، تتبع الإعلانات، الدفع والفواتير",
+      title: "متجر تكاملات: واتساب، إعلانات، دفع، تأمين ومحاسبة",
       body: "صفحة تكاملات جوه النظام بتوضح كل تكامل وحالته بصراحة. أول تكاملين بيتبنوا دلوقتي مع عيلة KeFamily: حجز وتذكيرات واتساب مع KeChat، وتتبع الحجوزات للإعلانات مع KePixel.",
       bullets: [],
-      soon: ["KeChat: حجز وتأكيد وتذكير ومتابعة على واتساب", "KePixel: إرسال الحجوزات الحقيقية لميتا وجوجل وتيك توك", "بوابات دفع: Paymob وFawry وMoyasar وTap وTabby وvalU", "زاتكا (فاتورة) والإيصال الإلكتروني المصري", "جوجل كالندر وتقييمات جوجل"],
+      soon: ["KeChat: حجز وتأكيد وتذكير ومتابعة على واتساب", "KePixel: إرسال الحجوزات الحقيقية لميتا وجوجل وتيك توك", "بوابات دفع وتقسيط: Paymob وFawry وGeidea وMoyasar وTap وTabby وTamara وvalU", "التأمين الطبي: نفيس في السعودية وشركات إدارة التأمين في مصر", "روشتات وصفتي ونتايج المعامل (HL7 FHIR)", "فيزيتا وكشف أونلاين بجوجل ميت", "المحاسبة: وافق وزوهو بوكس", "زاتكا (فاتورة) والإيصال الإلكتروني المصري", "جوجل كالندر وتقييمات جوجل"],
     },
     en: {
       eyebrow: "Integrations",
-      title: "An integrations hub: WhatsApp, ad tracking, payments and e-invoicing",
+      title: "An integrations hub: WhatsApp, ads, payments, insurance and accounting",
       body: "An integrations page inside the app shows every integration and its honest status. The first two are being built now with the KeFamily: WhatsApp booking and reminders with KeChat, and booking tracking for ads with KePixel.",
       bullets: [],
-      soon: ["KeChat: WhatsApp booking, confirmation, reminders and follow-up", "KePixel: send real bookings to Meta, Google and TikTok", "Payment gateways: Paymob, Fawry, Moyasar, Tap, Tabby, valU", "ZATCA (Fatoora) and the Egyptian e-receipt", "Google Calendar and Google reviews"],
+      soon: ["KeChat: WhatsApp booking, confirmation, reminders and follow-up", "KePixel: send real bookings to Meta, Google and TikTok", "Payments and instalments: Paymob, Fawry, Geidea, Moyasar, Tap, Tabby, Tamara, valU", "Health insurance: NPHIES in Saudi Arabia and TPAs in Egypt", "Wasfaty prescriptions and lab results (HL7 FHIR)", "Vezeeta and online consultations with Google Meet", "Accounting: Wafeq and Zoho Books", "ZATCA (Fatoora) and the Egyptian e-receipt", "Google Calendar and Google reviews"],
     },
   },
 ] as const satisfies readonly Feature[];

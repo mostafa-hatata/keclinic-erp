@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-10",
+    features: ["integrations"],
+    ar: {
+      title: "١٠ تكاملات جديدة في المتجر (قريباً)",
+      body: "متجر التكاملات جوه النظام بقى فيه التأمين الطبي والروشتات والمعامل والمحاسبة، وكلها عليها «قريباً» لحد ما تشتغل فعلاً.",
+      points: ["نفيس وشركات إدارة التأمين في مصر", "وصفتي ونتايج المعامل HL7 FHIR", "فيزيتا وجوجل ميت", "وافق وزوهو بوكس", "تمارا وجيديا"],
+    },
+    en: {
+      title: "10 new integrations in the hub (coming soon)",
+      body: "The in-app integrations hub now covers health insurance, prescriptions and labs, and accounting, all marked coming soon until they actually work.",
+      points: ["NPHIES and Egypt insurance TPAs", "Wasfaty and HL7 FHIR lab results", "Vezeeta and Google Meet", "Wafeq and Zoho Books", "Tamara and Geidea"],
+    },
+  },
+  {
+    date: "2026-12-10",
     features: ["freelance"],
     ar: {
       title: "حسابات للدكاترة الفري لانس",
