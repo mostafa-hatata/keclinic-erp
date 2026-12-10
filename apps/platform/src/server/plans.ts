@@ -17,6 +17,7 @@ export const FEATURES = [
   "inventory",
   /** AI summaries of the medical history. Off unless the clinic turns it on (costs per use). */
   "ai_assistant",
+  "crm",
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
@@ -24,7 +25,7 @@ export type Feature = (typeof FEATURES)[number];
 export const OPT_IN_FEATURES = ["ai_assistant"] as const satisfies readonly Feature[];
 
 /** Modules a clinic on the flexible plan can switch on or off. The rest are always on. */
-export const OPTIONAL_MODULES = ["billing", "packages", "inventory", "reports"] as const satisfies readonly Feature[];
+export const OPTIONAL_MODULES = ["billing", "packages", "inventory", "reports", "crm"] as const satisfies readonly Feature[];
 export type OptionalModule = (typeof OPTIONAL_MODULES)[number];
 /** clinic_feature row that marks a clinic as being on the flexible plan (ignored by resolveFeatures). */
 export const FLEX_KEY = "plan_flex";
@@ -41,10 +42,10 @@ export const FREE_LAUNCH = true;
 
 export const PLAN_FEATURES: Record<Plan, Feature[]> = {
   trial: FREE_LAUNCH
-    ? ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "whatsapp_reminders", "online_booking"]
-    : ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory"],
+    ? ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "crm", "whatsapp_reminders", "online_booking"]
+    : ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "crm"],
   starter: ["appointments", "patients", "services", "team", "billing", "packages"],
-  pro: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "whatsapp_reminders", "online_booking"],
+  pro: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "crm", "whatsapp_reminders", "online_booking"],
   suspended: [],
 };
 

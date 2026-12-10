@@ -15,6 +15,8 @@ export function isActive(path: string, href: string) {
 /** Dark sidebar navigation with an animated amber indicator (Animate UI highlight pattern). */
 export function SidebarNav({ groups, collapsed = false, onNavigate }: { groups: NavGroup[]; collapsed?: boolean; onNavigate?: () => void }) {
   const path = usePathname();
+  // Only the most specific matching item is active (/crm/leads should not also light up /crm).
+  const best = groups.flatMap((g) => g.items.map((i) => i.href)).filter((h) => isActive(path, h)).sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="flex flex-col gap-5">
       {groups.map((g, gi) => (
@@ -24,7 +26,7 @@ export function SidebarNav({ groups, collapsed = false, onNavigate }: { groups: 
           )}
           {g.items.map(({ href, label, icon, badge }) => {
             const Icon = navIcons[icon];
-            const on = isActive(path, href);
+            const on = href === best;
             return (
               <Link
                 key={href}

@@ -724,3 +724,7 @@ export const aiSummary = pgTable(
   },
   (t) => [uniqueIndex("ai_summary_patient_locale_uq").on(t.patientId, t.locale)],
 );
+
+/* ================================================================ crm */
+
+export * from "./schema-crm";
