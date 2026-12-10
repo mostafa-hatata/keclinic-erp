@@ -1,6 +1,6 @@
 # Local development database (and an optional full stack).
-#   docker compose up -d db            -> Postgres on localhost:5432
-#   docker compose --profile full up   -> also builds and runs both apps
+#   docker compose -f docker-compose.dev.yml up -d db            -> Postgres on localhost:5432
+#   docker compose -f docker-compose.dev.yml --profile full up   -> also builds and runs both apps
 services:
   db:
     image: postgres:17-alpine

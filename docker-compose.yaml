@@ -1,4 +1,4 @@
-# Production stack for Coolify (Build Pack: Docker Compose, file: /docker-compose.coolify.yml).
+# Production stack for Coolify (Build Pack: Docker Compose, file: /docker-compose.yaml (the default)).
 # Coolify generates every secret below (SERVICE_PASSWORD_*) on first deploy: nobody types them.
 # Domains are set per service in Coolify: platform -> app + admin, web -> apex + www.
 services:
