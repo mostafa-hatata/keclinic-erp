@@ -38,10 +38,19 @@ import {
   ShieldPlus,
   TicketPercent,
   Gift,
+  CalendarOff,
+  MessageSquareHeart,
+  History,
+  Building2,
+  WalletCards,
+  UserRound,
 } from "lucide-react";
 
 export const navIcons = {
   dashboard: LayoutDashboard,
+  timeOff: CalendarOff,
+  feedback: MessageSquareHeart,
+  activity: History,
   appointments: CalendarDays,
   patients: Users,
   invoices: Receipt,
@@ -81,5 +90,8 @@ export const navIcons = {
   insurance: ShieldPlus,
   promos: TicketPercent,
   loyalty: Gift,
+  clinic: Building2,
+  billing: WalletCards,
+  profile: UserRound,
 } as const;
 export type NavIcon = keyof typeof navIcons;

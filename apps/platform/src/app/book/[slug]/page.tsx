@@ -9,6 +9,8 @@ import { bookOnline } from "@/server/actions/public";
 import { bookableWorkplaces, daySlots, onlineDoctors, onlineServices, publicClinic } from "@/server/booking";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { waLink } from "@/lib/freelance";
+import { accountDict } from "@/lib/dict-account";
+import { hoursLines } from "@/lib/clinic-profile";
 import { BookForm } from "./book-form";
 
 export const metadata = { title: "Book", robots: { index: false, follow: false } };
@@ -80,11 +82,38 @@ export default async function BookPage({ params, searchParams }: { params: Promi
     </div>
   );
 
+  // the clinic's own details (clinic page): about, address, map and opening hours
+  const prof = clinic.settings.profile ?? {};
+  const ad = accountDict[locale];
+  const lines = prof.hours && Object.keys(prof.hours).length ? hoursLines(prof.hours, ad.days, locale, ad.clinic.closed) : [];
+  const info =
+    prof.about || prof.address || lines.length ? (
+      <section className="card space-y-3 p-5 text-sm">
+        {prof.about && <p className="text-muted">{prof.about}</p>}
+        {(prof.address || prof.mapsUrl) && (
+          <p className="flex items-start gap-2">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" />
+            <span>
+              {prof.address}
+              {prof.mapsUrl && <a href={prof.mapsUrl} target="_blank" rel="noopener noreferrer" className="ms-2 text-brand-700 hover:underline">{ad.clinic.map}</a>}
+            </span>
+          </p>
+        )}
+        {lines.length > 0 && (
+          <div className="flex items-start gap-2">
+            <Clock className="mt-0.5 size-4 shrink-0 text-brand-600" />
+            <ul className="space-y-0.5">{lines.map((l) => <li key={l.days}><span className="font-medium">{l.days}</span>: <span className="text-muted">{l.text}</span></li>)}</ul>
+          </div>
+        )}
+      </section>
+    ) : null;
+
   // step 1: service
   if (!service) {
     return shell(
       <>
         <h1 className="text-2xl font-bold">{b.title}</h1>
+        {info}
         <section className="card space-y-3 p-5">
           <Step n={1} title={b.step1} />
           <ul className="grid gap-2 sm:grid-cols-2">

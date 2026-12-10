@@ -16,6 +16,7 @@ import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { MedicalRecord } from "@/components/medical/medical-record";
 import { RecordShareCard } from "@/components/freelance/record-share-card";
 import { PatientExtras } from "@/components/extra/patient-extras";
+import { PatientCareCard } from "@/components/care/patient-care-card";
 import { requirePermission } from "@/server/tenant";
 import { sharePortal } from "@/server/actions/desk";
 
@@ -85,6 +86,12 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
             {showBilling && can(ctx.role, "billing", "collect") && <Link href={`/finance/invoices/new?patient=${p.id}`} className="btn-primary"><Receipt className="size-4" />{pt.newInvoice}</Link>}
           </div>
         </div>
+        {(p.alert || p.tags.length > 0) && (
+          <div className="relative mx-6 mb-4 flex flex-wrap items-center gap-2">
+            {p.alert && <span className="rounded-xl bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-800 ring-1 ring-red-200">⚠ {p.alert}</span>}
+            {p.tags.map((tag) => <span key={tag} className="badge bg-brand-50 text-brand-800 ring-1 ring-brand-100">{tag}</span>)}
+          </div>
+        )}
         {p.notes && <p className="relative mx-6 mb-6 rounded-xl bg-amber-50/80 p-3 text-sm text-amber-900">{p.notes}</p>}
       </section>
 
@@ -95,6 +102,7 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
         <StatCard label={pt.noShows} value={stats?.noShows ?? 0} locale={locale} icon={CalendarX2} tone={(stats?.noShows ?? 0) > 1 ? "bad" : "info"} />
       </div>
 
+      <PatientCareCard ctx={ctx} patient={p} locale={locale} />
       {can(ctx.role, "medical", "read") && <MedicalRecord ctx={ctx} patientId={p.id} locale={locale} />}
       {can(ctx.role, "medical", "read") && <RecordShareCard ctx={ctx} patientId={p.id} />}
       {ctx.features.has("crm") && can(ctx.role, "crm", "read") && <PatientCrmCard patientId={p.id} phone={p.phone} name={p.fullName} />}
