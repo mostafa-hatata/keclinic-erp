@@ -15,6 +15,8 @@ export const statements = {
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  /** Medical history, photos and AI summaries: clinical staff only, never reception or accounts. */
+  medical: ["read", "write"],
   team: ["read", "manage"],
   crm: ["read", "manage"],
 } as const;
@@ -29,6 +31,7 @@ const all = {
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  medical: ["read", "write"],
   team: ["read", "manage"],
   crm: ["read", "manage"],
 } as const;
@@ -42,6 +45,7 @@ export const roles = {
     service: ["read"],
     inventory: ["read"],
     settings: ["read"],
+    medical: ["read", "write"],
     crm: ["read"],
   }),
   reception: ac.newRole({

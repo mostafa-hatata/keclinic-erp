@@ -24,8 +24,13 @@ test("suspended has nothing", () => {
 });
 
 test("free launch opens every feature to free clinics", async () => {
-  const { FREE_LAUNCH, FEATURES } = await import("./plans");
+  const { FREE_LAUNCH, FEATURES, OPT_IN_FEATURES } = await import("./plans");
   if (!FREE_LAUNCH) return;
   const f = resolveFeatures("trial", []);
-  for (const k of FEATURES) assert.ok(f.has(k), k);
+  for (const k of FEATURES) if (!(OPT_IN_FEATURES as readonly string[]).includes(k)) assert.ok(f.has(k), k);
+});
+
+test("the AI assistant is off until the clinic turns it on", () => {
+  assert.equal(resolveFeatures("pro", []).has("ai_assistant"), false);
+  assert.equal(resolveFeatures("trial", [{ feature: "ai_assistant", enabled: true }]).has("ai_assistant"), true);
 });
