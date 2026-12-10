@@ -1,21 +1,9 @@
-import { Legal } from "@/components/legal";
+import { ar as d } from "@/content/ar";
+import { pageMeta } from "@/lib/meta";
+import { LegalPage } from "@/components/pages/legal";
+import { legal } from "@/content/legal";
 
-export const metadata = { title: "شروط الاستخدام · كي كلينك" };
-
-export default function Terms() {
-  return (
-    <Legal
-      title="شروط الاستخدام"
-      updated="آخر تحديث: ١٠ ديسمبر ٢٠٢٦"
-      back={{ href: "/", label: "← الرئيسية" }}
-      sections={[
-        { h: "الخدمة", p: "كي كلينك بيقدّم نظام إدارة عيادات كخدمة سحابية باشتراك، مع فترة تجربة مجانية." },
-        { h: "الحساب", p: "صاحب الحساب مسؤول عن الحفاظ على بيانات دخوله وعن الأعضاء اللي بيضيفهم لعيادته وصلاحياتهم." },
-        { h: "بيانات العيادة", p: "البيانات اللي العيادة بتدخلها ملك العيادة، والعيادة مسؤولة عن صحتها وعن الحصول على موافقة مرضاها حسب القوانين المحلية." },
-        { h: "الاستخدام المقبول", p: "ممنوع استخدام الخدمة في أي نشاط مخالف للقانون أو محاولة الوصول لبيانات عيادات تانية." },
-        { h: "الاشتراك والإيقاف", p: "لو التجربة أو الاشتراك انتهى، الحساب بيتوقف مؤقتاً والبيانات بتفضل محفوظة لحد ما يتجدد أو صاحب العيادة يطلب حذفها." },
-        { h: "التعديلات", p: "ممكن نحدّث الشروط دي، وهننشر النسخة الجديدة على الصفحة دي." },
-      ]}
-    />
-  );
+export const metadata = pageMeta(d, "/terms", { title: `${legal.ar.terms.title} · KeClinic`, description: legal.ar.terms.intro });
+export default function Page() {
+  return <LegalPage d={d} kind="terms" />;
 }

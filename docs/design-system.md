@@ -18,6 +18,15 @@ The owner shared six sources. How each one is used:
 4. **Website can be bold, dashboard stays calm**: heavy effects (particles, 3D, marquee) on the marketing site only.
 5. **Accessible**: 44px touch targets, visible focus, contrast AA, works on a phone.
 
-## Brand starting point (to confirm with KeFamily brand)
-- Fonts: IBM Plex Sans Arabic (Arabic), Inter (Latin).
-- Colours: to be taken from KeFamily's brand; until then a neutral base with one accent colour.
+## Brand (decided 10 Dec 2026, from the KeFamily KeClinic page and the sister sites)
+- **Colour**: KeClinic's amber/gold (`#a16207 → #f59e0b` gradient on kefamily.online/companies/keclinic). Primary buttons are golden with dark text (`#1a1400`), like KeFamily's. Dark "night" surfaces (`#0b0b10`) for heroes and the app sidebar, as on KePixel, KeChat and KeMarq.
+- **Font**: Readex Pro (Arabic + Latin), the font of kefamily.online and kemarq.net. Self-hosted with `@fontsource-variable/readex-pro`, so builds need no network.
+- **Mark**: a calendar-plus in the amber gradient; the wordmark is always Latin "KeClinic" (light "Ke", bold "Clinic"), like the sister products.
+- **Website pattern** (from the sister sites): dark hero with grid and glow, pill eyebrow badges, tight bold headlines, product illustrations drawn in HTML with "numbers are examples" captions, marquees, bento grids, floating WhatsApp button, AR/EN switch.
+- **App pattern**: dark collapsible sidebar with amber active marker, top bar with ⌘K command palette, alerts and a "New" menu, bottom tab bar on phones, getting-started checklist on the dashboard until the clinic is set up.
+
+## Where each library is used now
+- Magic UI (MIT, adapted in `apps/web/src/components/magic`): marquee, animated beam, border beam, blur fade, number ticker, word rotate, orbiting circles, spotlight (magic) card, browser frame.
+- Animate UI (MIT + Commons Clause, patterns only): animated active highlight in the sidebar and command palette, dialog motion. The npm package needs motion 14 and Radix, so its patterns were rebuilt on our motion 15 instead of installing it.
+- Uiverse / Uilora: not used yet; nothing missing that they'd add.
+- Website prices live in one place: `PRICES` in `apps/web/src/lib/site.ts` (null shows "launch price").

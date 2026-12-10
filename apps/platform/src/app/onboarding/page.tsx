@@ -18,7 +18,7 @@ export default async function OnboardingPage() {
     count: sp.services.length,
   }));
   return (
-    <AuthShell brand={t.brand} lang={t.common.language}>
+    <AuthShell brand={t.brand} lang={t.common.language} panel={false}>
       <Wizard t={t.onboarding} common={t.common} specialties={specialties} />
     </AuthShell>
   );

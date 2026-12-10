@@ -1,0 +1,84 @@
+import Link from "next/link";
+import type { Dict } from "@/content/ar";
+import { appLinks, DEMO_URL, href, waLink, type Locale } from "@/lib/site";
+import { Logo } from "./logo";
+
+export function Footer({ d }: { d: Dict }) {
+  const l = d.locale as Locale;
+  const cols = [
+    {
+      title: d.footer.product,
+      links: [
+        { href: href(l, "/features"), label: d.nav.features },
+        { href: href(l, "/specialties"), label: d.nav.specialties },
+        { href: href(l, "/specialties/aesthetics"), label: d.nav.specialtiesMenu[0]!.title },
+        { href: href(l, "/specialties/dental"), label: d.nav.specialtiesMenu[1]!.title },
+        { href: href(l, "/pricing"), label: d.nav.pricing },
+      ],
+    },
+    {
+      title: d.nav.markets,
+      links: [
+        { href: href(l, "/egypt"), label: d.nav.egypt },
+        { href: href(l, "/saudi"), label: d.nav.saudi },
+        { href: href(l, "/contact"), label: d.nav.contact },
+        { href: DEMO_URL, label: d.nav.demo, external: true },
+        { href: waLink(d.common.waHello), label: d.common.whatsapp, external: true },
+      ],
+    },
+    {
+      title: d.footer.company,
+      links: [
+        { href: "https://kefamily.online", label: "KeFamily", external: true },
+        { href: "https://kechat.online", label: "KeChat", external: true },
+        { href: "https://kepixel.online", label: "KePixel", external: true },
+        { href: "https://kemarq.net", label: "KeMarq", external: true },
+      ],
+    },
+    {
+      title: d.footer.legal,
+      links: [
+        { href: href(l, "/privacy"), label: d.footer.privacy },
+        { href: href(l, "/terms"), label: d.footer.terms },
+        { href: appLinks.signIn, label: d.nav.signIn, external: true },
+      ],
+    },
+  ];
+  return (
+    <footer className="relative overflow-hidden bg-ink text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 max-w-3xl rounded-full bg-brand-500/10 blur-3xl" />
+      <div className="container-x relative grid gap-10 py-16 md:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div>
+          <Logo dark />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{d.footer.tagline}</p>
+          <a href="https://kefamily.online" target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10">
+            <span className="size-1.5 rounded-full bg-brand-400" />
+            {d.footer.family}
+          </a>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/40">{c.title}</p>
+            <ul className="space-y-2 text-sm">
+              {c.links.map((x) => (
+                <li key={x.href + x.label}>
+                  {"external" in x && x.external ? (
+                    <a href={x.href} target="_blank" rel="noopener" className="text-white/70 transition hover:text-white">{x.label}</a>
+                  ) : (
+                    <Link href={x.href} className="text-white/70 transition hover:text-white">{x.label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="container-x flex flex-wrap items-center justify-between gap-3 py-6 text-xs text-white/40">
+          <p>{d.footer.rights}</p>
+          <p dir="ltr">keclinic.online</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

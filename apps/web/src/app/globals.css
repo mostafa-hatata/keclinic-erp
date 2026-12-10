@@ -1,30 +1,128 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
 
+/* KeClinic brand: the amber/gold of the KeFamily KeClinic page, on warm neutrals.
+   Dark "ink" sections follow the sister sites (KePixel, KeChat, KeMarq). */
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
-  --color-brand-50: oklch(0.97 0.02 175);
-  --color-brand-100: oklch(0.94 0.04 175);
-  --color-brand-200: oklch(0.88 0.08 175);
-  --color-brand-500: oklch(0.64 0.12 175);
-  --color-brand-600: oklch(0.56 0.12 175);
-  --color-brand-700: oklch(0.48 0.1 175);
-  --color-brand-900: oklch(0.3 0.06 175);
-  --color-canvas: oklch(0.985 0.004 175);
+  --font-sans: "Readex Pro Variable", "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-200: #fde68a;
+  --color-brand-300: #fcd34d;
+  --color-brand-400: #fbbf24;
+  --color-brand-500: #f59e0b;
+  --color-brand-600: #d97706;
+  --color-brand-700: #b45309;
+  --color-brand-800: #92400e;
+  --color-brand-900: #78350f;
+  --color-ink: #0b0b10;
+  --color-ink-2: #12121a;
+  --color-canvas: #fafaf9;
+  --color-muted: #6b6b76;
+  --color-line: #ebe9e4;
+
+  --animate-marquee: marquee var(--duration, 40s) linear infinite;
+  --animate-shine: shine 4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  --animate-beam: beam var(--beam-duration, 9s) linear infinite;
+  --animate-orbit: orbit var(--orbit-duration, 30s) linear infinite;
+  --animate-glow: glow 8s ease-in-out infinite alternate;
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap, 1rem))); } }
+  @keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
+  @keyframes beam { to { offset-distance: 100%; } }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateY(calc(var(--radius) * 1px)) rotate(0deg); }
+    to { transform: rotate(360deg) translateY(calc(var(--radius) * 1px)) rotate(-360deg); }
+  }
+  @keyframes glow { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(4%, -5%, 0) scale(1.1); } }
 }
 
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-ink; font-feature-settings: "ss01"; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-brand-200 text-ink; }
+}
 
-body { @apply bg-canvas text-[oklch(0.24_0.02_250)] antialiased; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@utility container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-6; }
 
-@keyframes aurora { 0% { transform: translate3d(0,0,0) rotate(0deg); } 100% { transform: translate3d(5%,-6%,0) rotate(14deg); } }
-@keyframes beam { to { offset-distance: 100%; } }
-@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.aurora { animation: aurora 16s ease-in-out infinite alternate; }
-.beam { animation: beam var(--beam-duration, 9s) linear infinite; }
-.shimmer-text {
-  background: linear-gradient(110deg, var(--color-brand-700) 35%, var(--color-brand-200) 50%, var(--color-brand-700) 65%);
-  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shine 3s linear infinite;
+@utility brand-gradient-text {
+  background: linear-gradient(100deg, #a16207, #f59e0b 50%, #a16207);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: var(--animate-shine);
+}
+@utility light-gradient-text {
+  background: linear-gradient(100deg, #fde68a, #f59e0b 45%, #fff7d6 70%, #fde68a);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: var(--animate-shine);
+}
+@utility grid-bg {
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility grid-bg-light {
+  background-image: linear-gradient(to right, rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+@utility dots-bg {
+  background-image: radial-gradient(rgb(0 0 0 / 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+@utility mask-fade-y { mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent); }
+@utility mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+@utility mask-radial { mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-200 active:scale-[0.98];
+}
+@utility btn-brand {
+  @apply btn bg-gradient-to-b from-brand-300 to-brand-500 text-[#1a1400] shadow-[0_8px_24px_-8px_rgb(245_158_11/0.7),inset_0_1px_0_rgb(255_255_255/0.5)] hover:brightness-105;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-white shadow-lg shadow-black/10 hover:bg-ink-2;
+}
+@utility btn-ghost-dark {
+  @apply btn border border-white/15 bg-white/5 text-white backdrop-blur hover:bg-white/10;
+}
+@utility btn-outline {
+  @apply btn border border-line bg-white text-ink hover:bg-stone-50;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800;
+}
+@utility eyebrow-dark {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200 backdrop-blur;
+}
+@utility h-display {
+  @apply text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.6rem];
+}
+@utility h-section {
+  @apply text-3xl leading-[1.12] font-semibold tracking-[-0.03em] text-balance sm:text-4xl lg:text-[2.75rem];
+}
+@utility card {
+  @apply rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+}
+@utility card-dark {
+  @apply rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink/75;
+}
+@utility soon {
+  @apply inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700;
+}
+
+html[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

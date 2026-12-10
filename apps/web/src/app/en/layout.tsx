@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { baseMeta } from "@/lib/meta";
 import "../globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://keclinic.online"),
-  title: "KeClinic · Clinic management software",
-  description: "Appointments, patient records, services and your whole team in one simple system. Free for 14 days.",
-  alternates: { canonical: "/en", languages: { ar: "/", en: "/en" } },
-};
+export const metadata: Metadata = baseMeta;
+export const viewport: Viewport = { themeColor: "#0b0b10" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

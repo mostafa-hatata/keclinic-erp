@@ -1,0 +1,8 @@
+import { en as d } from "@/content/en";
+import { pageMeta } from "@/lib/meta";
+import { ContactPage } from "@/components/pages/contact-page";
+
+export const metadata = pageMeta(d, "/contact", d.contact.meta);
+export default function Page() {
+  return <ContactPage d={d} />;
+}
