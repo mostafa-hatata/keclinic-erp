@@ -31,15 +31,12 @@ import {
   MapPinned,
   FolderLock,
   Coins,
-<<<<<<< HEAD
   CalendarOff,
   MessageSquareHeart,
   History,
-=======
   Building2,
   WalletCards,
   UserRound,
->>>>>>> origin/main
 } from "lucide-react";
 
 export const navIcons = {
