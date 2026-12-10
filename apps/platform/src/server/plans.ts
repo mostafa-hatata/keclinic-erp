@@ -18,17 +18,33 @@ export const FEATURES = [
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
+/** Modules a clinic on the flexible plan can switch on or off. The rest are always on. */
+export const OPTIONAL_MODULES = ["billing", "packages", "inventory", "reports"] as const satisfies readonly Feature[];
+export type OptionalModule = (typeof OPTIONAL_MODULES)[number];
+/** clinic_feature row that marks a clinic as being on the flexible plan (ignored by resolveFeatures). */
+export const FLEX_KEY = "plan_flex";
+export type PlanType = "fixed" | "flex";
+
 export type Plan = "trial" | "starter" | "pro" | "suspended";
 
+/**
+ * Free launch: while true, every clinic on the free plan ("trial") gets every
+ * feature and the Pro member limit, and the trial never expires. Clinics the
+ * admin suspends stay suspended. Set to false when paid plans start.
+ */
+export const FREE_LAUNCH = true;
+
 export const PLAN_FEATURES: Record<Plan, Feature[]> = {
-  trial: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory"],
+  trial: FREE_LAUNCH
+    ? ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "whatsapp_reminders", "online_booking"]
+    : ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory"],
   starter: ["appointments", "patients", "services", "team", "billing", "packages"],
   pro: ["appointments", "patients", "services", "team", "billing", "packages", "reports", "inventory", "whatsapp_reminders", "online_booking"],
   suspended: [],
 };
 
 export const PLAN_LIMITS: Record<Plan, { members: number }> = {
-  trial: { members: 5 },
+  trial: { members: FREE_LAUNCH ? 25 : 5 },
   starter: { members: 5 },
   pro: { members: 25 },
   suspended: { members: 0 },

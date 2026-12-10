@@ -22,3 +22,10 @@ test("overrides add and remove features", () => {
 test("suspended has nothing", () => {
   assert.equal(resolveFeatures("suspended", [{ feature: "patients", enabled: true }]).size, 1);
 });
+
+test("free launch opens every feature to free clinics", async () => {
+  const { FREE_LAUNCH, FEATURES } = await import("./plans");
+  if (!FREE_LAUNCH) return;
+  const f = resolveFeatures("trial", []);
+  for (const k of FEATURES) assert.ok(f.has(k), k);
+});

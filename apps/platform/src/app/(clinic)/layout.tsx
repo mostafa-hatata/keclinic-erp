@@ -5,6 +5,7 @@ import type { NavGroup } from "@/components/sidebar-nav";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
+import { FREE_LAUNCH } from "@/server/plans";
 import { requireClinic } from "@/server/tenant";
 
 export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export default async function ClinicLayout({ children }: { children: React.React
   const f = ctx.features;
   const r = ctx.role;
   const daysLeft =
-    ctx.plan === "trial" && ctx.settings.trialEndsAt
+    !FREE_LAUNCH && ctx.plan === "trial" && ctx.settings.trialEndsAt
       ? Math.max(0, Math.ceil((ctx.settings.trialEndsAt.getTime() - Date.now()) / 86_400_000))
       : null;
 

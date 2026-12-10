@@ -5,6 +5,7 @@ import { z } from "zod";
 import { DomainError, changeAppointmentStatus, db, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
+import { FLEX_KEY, OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -242,6 +243,33 @@ export async function updateClinic(_: ActionResult | null, form: FormData): Prom
       .where(eq(schema.clinicSettings.organizationId, ctx.orgId));
   });
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "clinic.updated", entity: "organization", entityId: ctx.orgId });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------ plan type */
+
+/**
+ * Fixed plan: every module on (removes the clinic's own module switches).
+ * Flexible plan: only the optional modules the owner ticked stay on.
+ */
+export async function setPlanType(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const ctx = await requirePermission("settings", "update");
+  const type = form.get("type") === "flex" ? "flex" : "fixed";
+  const picked = new Set(form.getAll("module").map(String));
+  await db.transaction(async (tx) => {
+    const rows = [
+      { organizationId: ctx.orgId, feature: FLEX_KEY, enabled: type === "flex" },
+      ...OPTIONAL_MODULES.map((m) => ({ organizationId: ctx.orgId, feature: m, enabled: type === "fixed" || picked.has(m) })),
+    ];
+    for (const r of rows) {
+      await tx
+        .insert(schema.clinicFeature)
+        .values(r)
+        .onConflictDoUpdate({ target: [schema.clinicFeature.organizationId, schema.clinicFeature.feature], set: { enabled: r.enabled } });
+    }
+  });
+  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "plan.type", entity: "organization", entityId: ctx.orgId, data: { type, modules: [...picked] } });
   revalidatePath("/", "layout");
   return { ok: true };
 }

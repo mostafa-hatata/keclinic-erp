@@ -3,7 +3,9 @@ import { ActionForm } from "@/components/action-form";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { addSpecialty, updateClinic } from "@/server/actions/clinic";
+import { OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
+import { PlanPicker } from "./plan-picker";
 
 export const metadata = { title: "Settings" };
 
@@ -31,10 +33,17 @@ export default async function SettingsPage() {
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-2 font-semibold">{s.plan}</h2>
-        <p className="text-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="font-semibold">{s.plan}</h2>
           <span className="badge bg-brand-50 text-brand-700">{s.plans[ctx.plan]}</span>
-        </p>
+        </div>
+        <PlanPicker
+          type={ctx.planType}
+          enabled={OPTIONAL_MODULES.filter((m) => ctx.features.has(m))}
+          modules={OPTIONAL_MODULES}
+          editable={editable}
+          labels={{ ...s.planPick, save: t.common.save, saving: t.common.loading, saved: s.saved, error: t.common.error }}
+        />
       </section>
 
       {editable && missing.length > 0 && (
