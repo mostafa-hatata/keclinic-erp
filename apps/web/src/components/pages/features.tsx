@@ -1,75 +1,67 @@
-import { Check, Database, FileClock, KeyRound, LockKeyhole } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Database, FileClock, KeyRound, LockKeyhole } from "lucide-react";
 import type { Dict } from "@/content/ar";
+import { featureGroups, featurePages } from "@/content/feature-pages";
 import { featureCopy } from "@/content/features";
-import type { Locale } from "@/lib/site";
-import { cn } from "@/lib/cn";
+import { href, type Locale } from "@/lib/site";
 import { BlurFade } from "@/components/magic/blur-fade";
-import { BrowserFrame } from "@/components/magic/browser-frame";
-import { ModuleMock } from "@/components/mock/mocks";
+import { SpotlightCard } from "@/components/magic/spotlight-card";
 import { CtaBand } from "@/components/site/cta-band";
+import { featureIcons } from "@/components/site/feature-icons";
 import { PageHero } from "@/components/site/page-hero";
 import { SectionHeading } from "@/components/site/section";
 import { Shell } from "@/components/site/shell";
 
 const secIcons = [LockKeyhole, Database, KeyRound, FileClock];
 
+/** /features: every module grouped like the menu, each card opening its own page. */
 export function FeaturesPage({ d }: { d: Dict }) {
+  const l = d.locale as Locale;
   const f = d.features;
-  const modules = featureCopy(d.locale as Locale);
+  const list = featureCopy(l);
+  const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
   return (
     <Shell d={d} path="/features" crumbs={[{ name: f.hero.eyebrow, path: "/features" }]}>
       <PageHero eyebrow={f.hero.eyebrow} title={f.hero.title} sub={f.hero.sub}>
         <nav aria-label={f.toc} className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-2">
-          {modules.map((m) => (
-            <a key={m.id} href={`#${m.id}`} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/75 transition hover:bg-white/10 hover:text-white">
-              {m.eyebrow}
+          {featureGroups.map((g) => (
+            <a key={g.key} href={`#${g.key}`} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/75 transition hover:bg-white/10 hover:text-white">
+              {g[l].name}
             </a>
           ))}
         </nav>
       </PageHero>
-      <div className="container-x space-y-24 py-24 sm:space-y-32">
-        {modules.map((m, i) => {
-          return (
-            <section key={m.id} id={m.id} className="grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className={cn(i % 2 === 1 && "lg:order-2")}>
-                <BlurFade>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="eyebrow">{m.eyebrow}</span>
-                    {m.status === "soon" ? <span className="soon">{d.common.soon}</span> : m.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
-                  </span>
-                </BlurFade>
-                <BlurFade delay={0.05}>
-                  <h2 className="h-section mt-4 text-3xl sm:text-4xl lg:text-4xl">{m.title}</h2>
-                </BlurFade>
-                <BlurFade delay={0.1}>
-                  <p className="mt-4 leading-relaxed text-muted sm:text-lg">{m.body}</p>
-                  <ul className="mt-6 space-y-2.5">
-                    {m.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Check className="size-3" /></span>
-                        {b}
-                      </li>
-                    ))}
-                    {m.soon.map((b) => (
-                      <li key={b} className="flex items-start gap-2.5 text-sm text-muted">
-                        <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-600"><Check className="size-3" /></span>
-                        {b} <span className="soon">{d.common.soon}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </BlurFade>
-              </div>
-              <BlurFade delay={0.1} y={30}>
-                <div className="relative">
-                  <div aria-hidden className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-brand-100 via-white to-violet-50 blur-xl" />
-                  <BrowserFrame className="relative mx-auto max-w-lg">
-                    <ModuleMock id={m.id} m={d.mock} l={d.locale as Locale} />
-                  </BrowserFrame>
-                </div>
-              </BlurFade>
-            </section>
-          );
-        })}
+      <div className="container-x space-y-20 py-20 sm:space-y-24">
+        {featureGroups.map((g) => (
+          <section key={g.key} id={g.key} className="scroll-mt-28">
+            <SectionHeading eyebrow={g[l].body} title={g[l].name} />
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              {list.filter((x) => featurePages[x.id].group === g.key).map((m, i) => {
+                const Icon = featureIcons[m.id];
+                return (
+                  <BlurFade key={m.id} delay={(i % 2) * 0.05}>
+                    {/* id keeps old /features#<id> links working */}
+                    <SpotlightCard className="h-full">
+                      <Link id={m.id} href={href(l, `/features/${m.id}`)} className="group flex h-full scroll-mt-28 flex-col p-7">
+                        <span className="flex items-center gap-3">
+                          <span className={m.status === "soon" ? "grid size-11 place-items-center rounded-xl bg-violet-50 text-violet-700" : "grid size-11 place-items-center rounded-xl bg-brand-100 text-brand-800"}><Icon className="size-5" /></span>
+                          <span className="font-semibold">{m.eyebrow}</span>
+                          {m.status === "soon" ? <span className="soon">{d.common.soon}</span> : m.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
+                        </span>
+                        <h3 className="mt-5 text-xl font-semibold leading-snug tracking-tight">{m.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">{m.body}</p>
+                        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700 group-hover:text-brand-800">
+                          {d.common.learnMore}
+                          <Arrow className="size-4 transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+                        </span>
+                      </Link>
+                    </SpotlightCard>
+                  </BlurFade>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
       <section className="relative overflow-hidden bg-ink py-24 text-white">
         <div aria-hidden className="grid-bg mask-radial absolute inset-0" />

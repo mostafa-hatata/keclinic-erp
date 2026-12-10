@@ -36,7 +36,7 @@ export const post: Post = {
 
 ## كي كلينك وزاتكا
 
-النهارده كي كلينك بيطلع فواتير بضريبة ١٥٪ تلقائياً للعيادات في السعودية ([الفواتير](/features#billing))، والربط مع منصة فاتورة للمرحلة التانية [على خطتنا](/features#integrations) وعليه "قريباً". مش هنقولك إنه جاهز قبل ما يكون جاهز فعلاً. شوف [صفحة عيادات السعودية](/saudi).`,
+النهارده كي كلينك بيطلع فواتير بضريبة ١٥٪ تلقائياً للعيادات في السعودية ([الفواتير](/features/billing))، والربط مع منصة فاتورة للمرحلة التانية [على خطتنا](/features/integrations) وعليه "قريباً". مش هنقولك إنه جاهز قبل ما يكون جاهز فعلاً. شوف [صفحة عيادات السعودية](/saudi).`,
     faq: [
       { q: "عيادتي صغيرة، هل الموجة ٢٥ بتشملني؟", a: "لو إيراداتك الخاضعة للضريبة عدّت ١٨٧٬٥٠٠ ريال في أي سنة من ٢٠٢٢ لـ٢٠٢٥، غالباً أيوه. اتأكد مع محاسبك ومن إشعار الهيئة." },
       { q: "إيه آخر موعد للربط في الموجة ٢٥؟", a: "حسب إعلان الهيئة، ١ فبراير ٢٠٢٧." },
@@ -75,7 +75,7 @@ These details change, so check ZATCA's healthcare sector guideline.
 
 ## KeClinic and ZATCA
 
-Today KeClinic issues invoices with 15% VAT applied automatically for clinics in Saudi Arabia ([invoices](/en/features#billing)), and Fatoora phase 2 integration is [on our roadmap](/en/features#integrations), marked "soon". We won't tell you it's ready before it is. See the [Saudi clinics page](/en/saudi).`,
+Today KeClinic issues invoices with 15% VAT applied automatically for clinics in Saudi Arabia ([invoices](/en/features/billing)), and Fatoora phase 2 integration is [on our roadmap](/en/features/integrations), marked "soon". We won't tell you it's ready before it is. See the [Saudi clinics page](/en/saudi).`,
     faq: [
       { q: "My clinic is small. Does wave 25 include me?", a: "If your VAT-subject revenue exceeded SAR 187,500 in any year from 2022 to 2025, most likely yes. Confirm with your accountant and ZATCA's notice." },
       { q: "What is the wave 25 integration deadline?", a: "According to ZATCA's announcement, 1 February 2027." },

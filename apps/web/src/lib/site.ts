@@ -27,7 +27,7 @@ export function altHref(locale: Locale, path = "/") {
 }
 
 /** Static pages that exist in both languages (blog pages are added from the blog registry). */
-export const PAGES = ["/", "/features", "/specialties", "/specialties/aesthetics", "/specialties/dental", "/pricing", "/egypt", "/saudi", "/contact", "/changelog", "/blog", "/privacy", "/terms"] as const;
+export const PAGES = ["/", "/features", "/specialties", "/pricing", "/egypt", "/saudi", "/contact", "/integrations", "/faq", "/changelog", "/blog", "/privacy", "/terms"] as const;
 
 /** Social card for a page: pre-rendered PNGs in public/og (see scripts/og-images.ts). */
 export function ogImage(locale: Locale, path = "/") {

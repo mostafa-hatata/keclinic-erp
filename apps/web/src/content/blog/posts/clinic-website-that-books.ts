@@ -43,7 +43,7 @@ export const post: Post = {
 ## مين يعمل إيه؟
 
 - [KeMarq](https://kemarq.net) بيصمم ويبني مواقع العيادات والمحتوى بتاعها.
-- [صفحة الحجز أونلاين في كي كلينك](/features#booking) تتحط في أي موقع، وبتعرض الأوقات الفاضية بس وبتسجل مصدر الحجز.
+- [صفحة الحجز أونلاين في كي كلينك](/features/booking) تتحط في أي موقع، وبتعرض الأوقات الفاضية بس وبتسجل مصدر الحجز.
 - [KePixel](https://kepixel.online) بيتتبع الحجوزات من السيرفر لمنصات الإعلان.`,
     faq: [
       { q: "محتاج موقع لو عندي إنستجرام؟", a: "إنستجرام بيجيب ناس بتعرفك، والموقع بيجيب ناس بتدوّر على جوجل على خدمة في منطقتك. الاتنين بيكمّلوا بعض." },
@@ -88,7 +88,7 @@ Know where a visitor came from and whether they booked, using campaign-tagged li
 ## Who does what?
 
 - [KeMarq](https://kemarq.net) designs and builds clinic websites and their content.
-- [KeClinic's online booking page](/en/features#booking) fits into any website, shows only free slots and records where each booking came from.
+- [KeClinic's online booking page](/en/features/booking) fits into any website, shows only free slots and records where each booking came from.
 - [KePixel](https://kepixel.online) tracks bookings server-side for ad platforms.`,
     faq: [
       { q: "Do I need a website if I have Instagram?", a: "Instagram reaches people who already know you; a website reaches people searching Google for a service near them. They complement each other." },

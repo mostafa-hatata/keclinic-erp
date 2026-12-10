@@ -16,6 +16,8 @@ import { ar } from "../src/content/ar";
 import { en } from "../src/content/en";
 import { legal } from "../src/content/legal";
 import { categories, categoryKeys, posts } from "../src/content/blog";
+import { featureCopy } from "../src/content/features";
+import { specialtyList } from "../src/content/specialties";
 import { ogImage, PAGES } from "../src/lib/site";
 
 const require = createRequire(import.meta.url);
@@ -36,18 +38,20 @@ function pageCards(): Card[] {
       "/": [d.home.hero.badge, d.meta.title.split(" · ")[1] ?? d.meta.title],
       "/features": [d.features.hero.eyebrow, d.features.hero.title],
       "/specialties": [d.specialtiesPage.hero.eyebrow, d.specialtiesPage.hero.title],
-      "/specialties/aesthetics": [d.aesthetics.eyebrow, d.aesthetics.title],
-      "/specialties/dental": [d.dental.eyebrow, d.dental.title],
       "/pricing": [d.pricing.hero.eyebrow, d.pricing.hero.title],
       "/egypt": [d.market.eg.eyebrow, d.market.eg.title],
       "/saudi": [d.market.sa.eyebrow, d.market.sa.title],
       "/contact": [d.contact.eyebrow, d.contact.title],
+      "/integrations": [d.integrationsPage.eyebrow, d.integrationsPage.title],
+      "/faq": [d.faqPage.eyebrow, d.faqPage.title],
       "/changelog": [d.changelog.eyebrow, d.changelog.title],
       "/blog": [d.blog.eyebrow, d.blog.title],
       "/privacy": [d.footer.legal, lg.privacy.title],
       "/terms": [d.footer.legal, lg.terms.title],
     };
     for (const p of PAGES) out.push({ l, path: p, eyebrow: map[p][0], title: map[p][1], foot: d.common.trialNote });
+    for (const sp of specialtyList) out.push({ l, path: `/specialties/${sp.slug}`, eyebrow: sp[l].eyebrow, title: sp[l].title, foot: d.common.trialNote });
+    for (const f of featureCopy(l)) out.push({ l, path: `/features/${f.id}`, eyebrow: `${d.features.hero.eyebrow} · ${f.eyebrow}`, title: f.title, foot: d.common.trialNote });
     for (const k of categoryKeys) out.push({ l, path: `/blog/category/${k}`, eyebrow: d.blog.eyebrow, title: categories[k][l].name, foot: categories[k][l].description });
     for (const p of posts) out.push({ l, path: `/blog/${p.slug}`, eyebrow: `${d.blog.eyebrow} · ${categories[p.category][l].name}`, title: p[l].title, foot: d.footer.tagline });
   }

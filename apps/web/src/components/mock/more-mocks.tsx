@@ -20,7 +20,7 @@ const t = {
     walkIn: "كشف بدون ميعاد",
     tv: "شاشة الانتظار",
     bookTitle: "احجز في عيادة د. هالة",
-    bookSvc: "بوتوكس · ٣٠ دقيقة",
+    bookSvc: "كشف أطفال · ٢٠ دقيقة",
     bookDays: ["السبت", "الأحد", "الاتنين"],
     bookSlots: ["٥:٠٠", "٥:٣٠", "٦:٣٠", "٧:٠٠"],
     bookCta: "أكّد الحجز",
@@ -33,7 +33,7 @@ const t = {
     brief: "قبل ما تدخل",
     briefLines: ["آخر زيارة: من ٣ أسابيع (حشو ٣٦)", "مستحق: عصب ٤٦ (خطة مفتوحة)", "حساسية: بنسلين"],
     aiTitle: "ملخص ذكي",
-    aiBody: "مريضة ٣٢ سنة، بوتوكس جبهة ٢٠ وحدة من ٤ شهور، ميعاد الإعادة جه. ليزر ٣ من ٦. مفيش حساسية مسجلة.",
+    aiBody: "مريضة ٣٢ سنة، ضغط مرتفع على علاج من سنتين، آخر قياس ١٣٠/٨٥. حساسية بنسلين. متابعة السكر التراكمي ميعادها جه.",
     aiNote: "من غير اسم أو تليفون",
     crmCols: [
       { k: "جديد", n: 8 },
@@ -43,11 +43,11 @@ const t = {
     crmLead: "سلمى · من إعلان إنستجرام",
     crmTask: "كلّمها بكرة ١١ ص",
     recall: "ميعاد رجوعهم جه",
-    recallItems: ["بوتوكس · ٧ مرضى", "تنظيف أسنان · ١٢ مريض"],
+    recallItems: ["تطعيمات أطفال · ٩ مرضى", "تنظيف أسنان · ١٢ مريض"],
     roi: "عائد الحملات",
     roiRows: [
       { k: "ramadan_offer", v: "٢٢ مريض · ٤٨٬٠٠٠" },
-      { k: "laser_dec", v: "٩ مرضى · ٢١٬٥٠٠" },
+      { k: "checkup_dec", v: "٩ مرضى · ٢١٬٥٠٠" },
     ],
     places: "أماكن الشغل",
     placeRows: [
@@ -76,7 +76,7 @@ const t = {
     walkIn: "Walk-in",
     tv: "Waiting-room TV",
     bookTitle: "Book with Dr. Hala's clinic",
-    bookSvc: "Botox · 30 min",
+    bookSvc: "Pediatric visit · 20 min",
     bookDays: ["Sat", "Sun", "Mon"],
     bookSlots: ["5:00", "5:30", "6:30", "7:00"],
     bookCta: "Confirm booking",
@@ -89,7 +89,7 @@ const t = {
     brief: "Before you go in",
     briefLines: ["Last visit: 3 weeks ago (filling 36)", "Due: root canal 46 (open plan)", "Allergy: penicillin"],
     aiTitle: "AI summary",
-    aiBody: "32-year-old, forehead Botox 20 units 4 months ago, now due again. Laser 3 of 6. No recorded allergies.",
+    aiBody: "32-year-old, hypertension on treatment for 2 years, last reading 130/85. Penicillin allergy. HbA1c follow-up is due.",
     aiNote: "No name or phone sent",
     crmCols: [
       { k: "New", n: 8 },
@@ -99,11 +99,11 @@ const t = {
     crmLead: "Salma · from an Instagram ad",
     crmTask: "Call tomorrow 11 am",
     recall: "Due back",
-    recallItems: ["Botox · 7 patients", "Dental cleaning · 12 patients"],
+    recallItems: ["Child vaccines · 9 patients", "Dental cleaning · 12 patients"],
     roi: "Campaign return",
     roiRows: [
       { k: "ramadan_offer", v: "22 patients · 48,000" },
-      { k: "laser_dec", v: "9 patients · 21,500" },
+      { k: "checkup_dec", v: "9 patients · 21,500" },
     ],
     places: "Workplaces",
     placeRows: [

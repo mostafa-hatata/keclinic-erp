@@ -2,42 +2,56 @@ import Link from "next/link";
 import type { Dict } from "@/content/ar";
 import { appLinks, DEMO_URL, href, waLink, type Locale } from "@/lib/site";
 import { categories, categoryKeys } from "@/content/blog";
+import { featureCopy, type FeatureId } from "@/content/features";
+import { specialties } from "@/content/specialties";
 import { Logo } from "./logo";
 
 export function Footer({ d }: { d: Dict }) {
   const l = d.locale as Locale;
+  const feats = featureCopy(l);
+  const pick = (id: FeatureId) => {
+    const f = feats.find((x) => x.id === id)!;
+    return { href: href(l, `/features/${id}`), label: f.eyebrow };
+  };
   const cols = [
     {
       title: d.footer.product,
       links: [
-        { href: href(l, "/features"), label: d.nav.features },
-        { href: href(l, "/specialties"), label: d.nav.specialties },
-        { href: href(l, "/specialties/aesthetics"), label: d.nav.specialtiesMenu[0]!.title },
-        { href: href(l, "/specialties/dental"), label: d.nav.specialtiesMenu[1]!.title },
+        { href: href(l, "/features"), label: d.menu.allFeatures },
+        pick("calendar"),
+        pick("billing"),
+        pick("medical"),
+        pick("packages"),
+        pick("reports"),
         { href: href(l, "/pricing"), label: d.nav.pricing },
-        { href: href(l, "/changelog"), label: d.nav.changelog },
       ],
     },
     {
-      title: d.nav.markets,
+      title: d.menu.solutions,
       links: [
+        ...(["dental", "pediatrics", "obgyn", "dermatology", "physiotherapy", "polyclinic"] as const).map((k) => ({ href: href(l, `/specialties/${k}`), label: specialties[k][l].name })),
+        { href: href(l, "/specialties"), label: d.nav.allSpecialties },
+        { href: href(l, "/features/freelance"), label: d.menu.freelance },
         { href: href(l, "/egypt"), label: d.nav.egypt },
         { href: href(l, "/saudi"), label: d.nav.saudi },
-        { href: href(l, "/contact"), label: d.nav.contact },
-        { href: DEMO_URL, label: d.nav.demo, external: true },
-        { href: waLink(d.common.waHello), label: d.common.whatsapp, external: true },
       ],
     },
     {
-      title: d.nav.blog,
+      title: d.menu.resources,
       links: [
-        { href: href(l, "/blog"), label: d.blog.all },
+        { href: href(l, "/blog"), label: d.nav.blog },
         ...categoryKeys.map((k) => ({ href: href(l, `/blog/category/${k}`), label: categories[k][l].name })),
+        { href: href(l, "/changelog"), label: d.nav.changelog },
+        { href: href(l, "/integrations"), label: d.menu.integrations },
+        { href: href(l, "/faq"), label: d.menu.faq },
       ],
     },
     {
       title: d.footer.company,
       links: [
+        { href: href(l, "/contact"), label: d.nav.contact },
+        { href: DEMO_URL, label: d.nav.demo, external: true },
+        { href: waLink(d.common.waHello), label: d.common.whatsapp, external: true },
         { href: "https://kefamily.online", label: "KeFamily", external: true },
         { href: "https://kechat.online", label: "KeChat", external: true },
         { href: "https://kepixel.online", label: "KePixel", external: true },
@@ -50,14 +64,15 @@ export function Footer({ d }: { d: Dict }) {
         { href: href(l, "/privacy"), label: d.footer.privacy },
         { href: href(l, "/terms"), label: d.footer.terms },
         { href: appLinks.signIn, label: d.nav.signIn, external: true },
+        { href: appLinks.signUp, label: d.nav.start, external: true },
       ],
     },
   ];
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 max-w-3xl rounded-full bg-brand-500/10 blur-3xl" />
-      <div className="container-x relative grid gap-10 py-16 md:grid-cols-3 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
-        <div>
+      <div className="container-x relative grid gap-10 py-16 grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
+        <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo dark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{d.footer.tagline}</p>
           <a href="https://kefamily.online" target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10">

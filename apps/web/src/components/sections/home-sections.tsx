@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Sparkles, Smile, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { otherClinics, specialtyList } from "@/content/specialties";
+import { specialtyIcons } from "@/components/site/specialty-icons";
 import type { Dict } from "@/content/ar";
 import { href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -11,7 +13,8 @@ import { CalendarMock, DrawerMock, InvoiceMock, PackageMock, ReportMock, StockMo
 import { SectionHeading } from "@/components/site/section";
 
 export function SpecialtyStrip({ d }: { d: Dict }) {
-  const all = [d.home.specialties.aesthetics.title, d.home.specialties.dental.title, ...d.home.specialties.others];
+  const l = d.locale as Locale;
+  const all = [...specialtyList.map((x) => x[l].name), ...otherClinics[l]];
   return (
     <section className="border-b border-line bg-white py-8">
       <p className="mb-5 text-center text-sm text-muted">{d.home.strip}</p>
@@ -64,7 +67,7 @@ export function Bento({ d }: { d: Dict }) {
               <div className="p-8">
                 <h3 className="text-2xl font-semibold tracking-tight">{it.reports!.title}</h3>
                 <p className="mt-2 max-w-md leading-relaxed text-muted">{it.reports!.body}</p>
-                <Link href={href(d.locale as Locale, "/features#reports")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
+                <Link href={href(d.locale as Locale, "/features/reports")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
                   {d.common.learnMore}
                   {d.dir === "rtl" ? <ArrowLeft className="size-4" /> : <ArrowRight className="size-4" />}
                 </Link>
@@ -102,41 +105,33 @@ export function Specialties({ d }: { d: Dict }) {
   const s = d.home.specialties;
   const l = d.locale as Locale;
   const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
-  const big = [
-    { slug: "aesthetics", icon: Sparkles, data: s.aesthetics, grad: "from-rose-100 via-amber-50 to-white", ring: "bg-rose-500/10 text-rose-600" },
-    { slug: "dental", icon: Smile, data: s.dental, grad: "from-sky-100 via-cyan-50 to-white", ring: "bg-sky-500/10 text-sky-600" },
-  ];
   return (
     <section className="py-24 sm:py-28">
       <div className="container-x">
-        <SectionHeading eyebrow={s.eyebrow} title={s.title} sub={s.sub} />
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {big.map((b, i) => (
-            <BlurFade key={b.slug} delay={i * 0.06}>
-              <Link href={href(l, `/specialties/${b.slug}`)} className="group block h-full">
-                <SpotlightCard className={cn("h-full bg-gradient-to-br p-8", b.grad)}>
-                  <span className={cn("grid size-12 place-items-center rounded-2xl", b.ring)}><b.icon className="size-6" /></span>
-                  <h3 className="mt-6 text-2xl font-semibold tracking-tight">{b.data.title}</h3>
-                  <p className="mt-2 max-w-md leading-relaxed text-muted">{b.data.body}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {b.data.tags.map((t) => <span key={t} className="chip">{t}</span>)}
-                  </div>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    {d.common.learnMore}
-                    <Arrow className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-                  </span>
-                </SpotlightCard>
-              </Link>
-            </BlurFade>
-          ))}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading eyebrow={s.eyebrow} title={s.title} sub={s.sub} />
+          <Link href={href(l, "/specialties")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
+            {s.cta}
+            <Arrow className="size-4" />
+          </Link>
         </div>
-        <BlurFade delay={0.1}>
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="me-2 text-sm text-muted">{s.more}</span>
-            {s.others.map((o) => <span key={o} className="chip px-3.5 py-1.5 text-sm">{o}</span>)}
-            <Link href={href(l, "/specialties")} className="ms-auto text-sm font-semibold text-brand-700 hover:text-brand-800">{s.cta}</Link>
-          </div>
-        </BlurFade>
+        <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {specialtyList.map((x, i) => {
+            const Icon = specialtyIcons[x.slug];
+            const c = x[l];
+            return (
+              <BlurFade key={x.slug} delay={(i % 4) * 0.04} className={cn(x.slug === "polyclinic" && "col-span-2 md:col-span-1 lg:col-span-2")}>
+                <Link href={href(l, `/specialties/${x.slug}`)} className="group block h-full">
+                  <SpotlightCard className={cn("h-full p-5", x.slug === "polyclinic" && "bg-gradient-to-br from-brand-50 to-white")}>
+                    <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition group-hover:bg-brand-600 group-hover:text-white"><Icon className="size-5" /></span>
+                    <h3 className="mt-4 font-semibold">{c.name}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{c.short}</p>
+                  </SpotlightCard>
+                </Link>
+              </BlurFade>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

@@ -158,14 +158,14 @@ export const features = [
     ar: {
       eyebrow: "الباكدجات",
       title: "باكدجات جلسات بالمتبقي",
-      body: "بيع ٦ جلسات ليزر أو ٤ هيدرافيشيال مرة واحدة، والجلسة بتتخصم أوتوماتيك لما الزيارة تخلص. المريض والاستقبال عارفين فاضل كام.",
+      body: "بيع ١٠ جلسات علاج طبيعي أو ٦ جلسات ليزر أو ٤ متابعات تغذية مرة واحدة، والجلسة بتتخصم أوتوماتيك لما الزيارة تخلص. المريض والاستقبال عارفين فاضل كام.",
       bullets: ["أي عدد جلسات لأي خدمة", "خصم تلقائي مع كل زيارة", "تقرير الجلسات المدفوعة اللي لسه متاخدتش", "المريض يشوف المتبقي من بوابته"],
       soon: ["تذكير واتساب بميعاد الجلسة الجاية"],
     },
     en: {
       eyebrow: "Packages",
       title: "Session packages with what's left",
-      body: "Sell 6 laser sessions or 4 HydraFacials at once, and a session is used automatically when the visit is done. Patient and reception always know what's left.",
+      body: "Sell 10 physio sessions, 6 laser sessions or 4 nutrition follow-ups at once, and a session is used automatically when the visit is done. Patient and reception always know what's left.",
       bullets: ["Any number of sessions for any service", "Used automatically with each visit", "Report of paid sessions not yet taken", "Patients see what's left in their portal"],
       soon: ["WhatsApp reminder for the next session"],
     },

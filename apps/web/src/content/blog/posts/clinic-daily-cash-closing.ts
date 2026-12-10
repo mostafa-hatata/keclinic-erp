@@ -39,7 +39,7 @@ export const post: Post = {
 
 ## إزاي تعمله في كي كلينك
 
-في [خزنة كي كلينك](/features#cash) بتفتح الوردية برصيد، وكل دفعة كاش من الفواتير ومصروف بيتسجل عليها أوتوماتيك. وقت القفل تكتب المعدود، والنظام بيحسب الفرق ويسجله باسم اللي قفل، مع ملخص التحصيل حسب كل طريقة دفع. وكل ده بيوصل لـ[تقرير صافي الربح](/blog/clinic-net-profit-calculation).`,
+في [خزنة كي كلينك](/features/cash) بتفتح الوردية برصيد، وكل دفعة كاش من الفواتير ومصروف بيتسجل عليها أوتوماتيك. وقت القفل تكتب المعدود، والنظام بيحسب الفرق ويسجله باسم اللي قفل، مع ملخص التحصيل حسب كل طريقة دفع. وكل ده بيوصل لـ[تقرير صافي الربح](/blog/clinic-net-profit-calculation).`,
     faq: [
       { q: "لازم أقفل الخزنة كل يوم؟", a: "أيوه، أو مع كل تغيير وردية. كل ما الفترة أقصر، كل ما سهل تعرف العجز جه منين." },
       { q: "أعمل إيه لو فيه زيادة في الدرج؟", a: "سجلها زي العجز بالظبط. الزيادة غالباً معناها دفعة اتحصلت ومتسجلتش على فاتورة، وده معناه إن فيه مريض باين عليه فلوس وهو دافع." },
@@ -80,7 +80,7 @@ Expected cash = **opening float + cash received − expenses paid in cash**. Tha
 
 ## How to do it in KeClinic
 
-In the [KeClinic cash drawer](/en/features#cash) you open the shift with a float, and every cash payment from invoices and every expense is recorded against it automatically. At closing you enter the counted amount; KeClinic calculates the difference, logs it against whoever closed, and summarises collections by payment method. It all flows into your [net profit report](/en/blog/clinic-net-profit-calculation).`,
+In the [KeClinic cash drawer](/en/features/cash) you open the shift with a float, and every cash payment from invoices and every expense is recorded against it automatically. At closing you enter the counted amount; KeClinic calculates the difference, logs it against whoever closed, and summarises collections by payment method. It all flows into your [net profit report](/en/blog/clinic-net-profit-calculation).`,
     faq: [
       { q: "Do I really need to close every day?", a: "Yes, or at every shift change. The shorter the period, the easier it is to find where a shortage came from." },
       { q: "What if there's extra cash in the drawer?", a: "Record it exactly like a shortage. An overage usually means a payment was collected but never put on an invoice, so a patient appears to owe money they already paid." },

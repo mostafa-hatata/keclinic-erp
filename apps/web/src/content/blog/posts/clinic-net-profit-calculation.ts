@@ -46,7 +46,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-[التقارير](/features#reports) بتطلعلك الإيراد حسب الدكتور والخدمة والمصدر، والمصروفات وصافي الربح، والتحصيل حسب طريقة الدفع. و[المخزون](/features#inventory) بيخصم الخامات من كل جلسة، و[العمولات](/features#team) بتتحسب لوحدها. اقرأ كمان: [قفل الخزنة اليومي](/blog/clinic-daily-cash-closing) و[نظام عمولات الدكاترة](/blog/doctor-commission-models).`,
+[التقارير](/features/reports) بتطلعلك الإيراد حسب الدكتور والخدمة والمصدر، والمصروفات وصافي الربح، والتحصيل حسب طريقة الدفع. و[المخزون](/features/inventory) بيخصم الخامات من كل جلسة، و[العمولات](/features/team) بتتحسب لوحدها. اقرأ كمان: [قفل الخزنة اليومي](/blog/clinic-daily-cash-closing) و[نظام عمولات الدكاترة](/blog/doctor-commission-models).`,
     faq: [
       { q: "أحسب الإيراد بالفواتير ولا بالمحصّل؟", a: "للربح الفعلي استخدم المحصّل. الفواتير مهمة عشان تعرف الديون، بس الفلوس اللي لسه مدخلتش مش ربح." },
       { q: "إيه نسبة الربح الكويسة للعيادة؟", a: "بتختلف كتير حسب التخصص والإيجار ونظام العمولات. الأهم تقارن نفسك بنفسك كل شهر وتعرف أنهي خدمة ودكتور ومصدر بيرفعوا الربح." },
@@ -94,7 +94,7 @@ Hospitality, transport, small repairs. Small on their own, thousands over a mont
 
 ## In KeClinic
 
-[Reports](/en/features#reports) show revenue by doctor, service and source, expenses and net profit, and collections by payment method. [Stock](/en/features#inventory) deducts consumables from every session, and [commissions](/en/features#team) are calculated for you. Read next: [daily cash closing](/en/blog/clinic-daily-cash-closing) and [doctor commission models](/en/blog/doctor-commission-models).`,
+[Reports](/en/features/reports) show revenue by doctor, service and source, expenses and net profit, and collections by payment method. [Stock](/en/features/inventory) deducts consumables from every session, and [commissions](/en/features/team) are calculated for you. Read next: [daily cash closing](/en/blog/clinic-daily-cash-closing) and [doctor commission models](/en/blog/doctor-commission-models).`,
     faq: [
       { q: "Should I count revenue by invoices or by cash collected?", a: "Use cash collected for real profit. Invoices tell you what patients owe, but money that hasn't arrived isn't profit." },
       { q: "What's a good profit margin for a clinic?", a: "It varies a lot with specialty, rent and commission model. Compare yourself month to month and learn which services, doctors and sources lift profit." },

@@ -41,7 +41,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-[الباكدجات في كي كلينك](/features#packages) بتتباع بأي عدد جلسات لأي خدمة، والجلسة بتتخصم أوتوماتيك لما الزيارة تخلص، وفيه تقرير للجلسات المدفوعة اللي لسه متاخدتش. والمريضة بتشوف المتبقي بنفسها من [بوابة المريض](/features#booking). شوف كمان [صفحة عيادات التجميل](/specialties/aesthetics).`,
+[الباكدجات في كي كلينك](/features/packages) بتتباع بأي عدد جلسات لأي خدمة، والجلسة بتتخصم أوتوماتيك لما الزيارة تخلص، وفيه تقرير للجلسات المدفوعة اللي لسه متاخدتش. والمريضة بتشوف المتبقي بنفسها من [بوابة المريض](/features/booking). شوف كمان صفحة [عيادات العلاج الطبيعي](/specialties/physiotherapy) و[عيادات التجميل](/specialties/aesthetics).`,
     faq: [
       { q: "أعمل خصم كام على الباكدج؟", a: "الشائع بين ١٠ و٢٥٪، بس احسبه من تكلفة الجلسة عندك: لازم يفضل فيه هامش واضح بعد الخامات والعمولة." },
       { q: "الباكدج يفضل صالح لحد إمتى؟", a: "حدد مدة مكتوبة على الفاتورة، زي ٦ أو ٩ شهور من أول جلسة، عشان متتفاجئش بمطالبات بعد سنين." },
@@ -84,7 +84,7 @@ Laser sessions need a steady interval for results. A reminder after 4-6 weeks (a
 
 ## In KeClinic
 
-[KeClinic packages](/en/features#packages) can hold any number of sessions for any service, a session is used automatically when the visit is done, and there's a report of prepaid sessions not yet taken. Patients see what's left in their [patient portal](/en/features#booking). See also the [aesthetic clinics page](/en/specialties/aesthetics).`,
+[KeClinic packages](/en/features/packages) can hold any number of sessions for any service, a session is used automatically when the visit is done, and there's a report of prepaid sessions not yet taken. Patients see what's left in their [patient portal](/en/features/booking). See also the [physiotherapy](/en/specialties/physiotherapy) and [aesthetic clinic](/en/specialties/aesthetics) pages.`,
     faq: [
       { q: "How much discount should a package have?", a: "Commonly 10-25%, but work it out from your own session cost: there must be a clear margin left after consumables and commission." },
       { q: "How long should a package stay valid?", a: "Set a written validity on the invoice, such as 6 or 9 months from the first session, so you aren't surprised by claims years later." },
