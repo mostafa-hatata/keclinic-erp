@@ -1,6 +1,8 @@
-import { Landing } from "@/components/landing";
-import { content } from "@/content";
+import { ar as d } from "@/content/ar";
+import { pageMeta } from "@/lib/meta";
+import { HomePage } from "@/components/pages/home";
 
+export const metadata = pageMeta(d, "/");
 export default function Page() {
-  return <Landing c={content.ar} />;
+  return <HomePage d={d} />;
 }

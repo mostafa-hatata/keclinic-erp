@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
+import { href, PAGES, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://keclinic.online";
-  return [
-    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/en`, changeFrequency: "weekly", priority: 0.8 },
-  ];
+  return PAGES.flatMap((p) =>
+    (["ar", "en"] as const).map((l) => ({
+      url: `${SITE_URL}${href(l, p)}`,
+      changeFrequency: "weekly" as const,
+      priority: p === "/" ? (l === "ar" ? 1 : 0.9) : 0.7,
+      alternates: { languages: { ar: `${SITE_URL}${href("ar", p)}`, en: `${SITE_URL}${href("en", p)}` } },
+    })),
+  );
 }
