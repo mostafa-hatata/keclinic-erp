@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, lt, notInArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, ne, notInArray } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 import { DEFAULT_HOURS, freeSlots, weekdayOf, type Interval } from "@/lib/slots";
 import { dayRange, minutesInZone, todayIn } from "@/lib/time";
@@ -40,7 +40,7 @@ export async function onlineDoctors(orgId: string) {
  * Free start minutes per doctor on a day, from their working hours (or the default
  * week) minus their booked visits. Today hides the next 60 minutes.
  */
-export async function daySlots(orgId: string, timeZone: string, date: string, duration: number, doctorIds: string[]) {
+export async function daySlots(orgId: string, timeZone: string, date: string, duration: number, doctorIds: string[], excludeAppointmentId?: string) {
   const out = new Map<string, number[]>();
   if (doctorIds.length === 0) return out;
   const { start, end } = dayRange(date, timeZone);
@@ -59,6 +59,7 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
           notInArray(schema.appointment.status, ["cancelled", "no_show"]),
           lt(schema.appointment.startsAt, end),
           gte(schema.appointment.endsAt, start),
+          excludeAppointmentId ? ne(schema.appointment.id, excludeAppointmentId) : undefined,
         ),
       ),
   ]);

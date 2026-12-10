@@ -42,6 +42,11 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       # AI assistant (patient history summaries). Empty = module stays off for everyone.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      INTEGRATIONS_KEY: ${INTEGRATIONS_KEY:-}
+      KECHAT_CLIENT_ID: ${KECHAT_CLIENT_ID:-}
+      KECHAT_CLIENT_SECRET: ${KECHAT_CLIENT_SECRET:-}
+      KEPIXEL_CLIENT_ID: ${KEPIXEL_CLIENT_ID:-}
+      KEPIXEL_CLIENT_SECRET: ${KEPIXEL_CLIENT_SECRET:-}
       AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
       AI_MONTHLY_LIMIT_PER_CLINIC: ${AI_MONTHLY_LIMIT_PER_CLINIC:-300}
       NEXT_PUBLIC_SITE_URL: https://keclinic.online

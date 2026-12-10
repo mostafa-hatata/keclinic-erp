@@ -6,6 +6,8 @@ import { integrationsDict } from "@/lib/dict-integrations";
 import { getI18n } from "@/lib/i18n";
 import { categories, listIntegrations, type IntegrationCategory, type IntegrationStatus, type Market } from "@/lib/integrations";
 import { cn } from "@/lib/utils";
+import { kechat, kepixel } from "@/server/integrations/config";
+import { connectionsFor } from "@/server/integrations/connections";
 import { requireClinic } from "@/server/tenant";
 
 export const metadata = { title: "Integrations" };
@@ -22,7 +24,9 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   const d = integrationsDict[locale];
   const market: Market | "all" = sp.m === "all" ? "all" : sp.m === "EG" || sp.m === "SA" ? sp.m : (ctx.settings.country as Market);
   const category: IntegrationCategory | "all" = categories.includes(sp.c as IntegrationCategory) ? (sp.c as IntegrationCategory) : "all";
-  const list = listIntegrations({ market, category });
+  const live = [...(kechat.live ? ["kechat"] : []), ...(kepixel.live ? ["kepixel"] : [])];
+  const list = listIntegrations({ market, category, live });
+  const connected = new Set((live.length ? await connectionsFor(ctx.orgId) : []).filter((c) => c.status === "active").map((c) => c.provider));
   const href = (p: { m?: string; c?: string }) => {
     const q = new URLSearchParams({ m: p.m ?? market, ...(p.c ?? category) !== "all" ? { c: p.c ?? category } : {} });
     return `/integrations?${q}`;
@@ -56,7 +60,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
                   <p className="text-xs text-muted">{d.cats[i.category]}{i.family && <> · <span className="text-brand-700">{d.family}</span></>}</p>
                 </div>
               </div>
-              <span className={cn("badge shrink-0", statusTone[i.status])}>{d.status[i.status]}</span>
+              <span className={cn("badge shrink-0", statusTone[connected.has(i.key) ? "available" : i.status])}>{connected.has(i.key) ? d.connected : d.status[i.status]}</span>
             </div>
             <p className="mt-3 flex-1 text-sm text-muted">{d.desc[i.key]}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">

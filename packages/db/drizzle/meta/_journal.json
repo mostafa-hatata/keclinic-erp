@@ -36,6 +36,20 @@
       "when": 1796908901557,
       "tag": "0004_medical_history",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796909765028,
+      "tag": "0005_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796909765585,
+      "tag": "0006_integration_triggers",
+      "breakpoints": true
     }
   ]
 }

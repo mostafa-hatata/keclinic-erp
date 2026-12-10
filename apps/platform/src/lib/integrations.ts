@@ -27,7 +27,7 @@ export type Integration = {
 
 export const integrations: Integration[] = [
   { key: "kechat", name: "KeChat", category: "messaging", markets: ["EG", "SA"], status: "building", family: true, mono: "KC", tone: "bg-emerald-500 text-white", site: "https://kechat.online", detailHref: "/integrations/kechat" },
-  { key: "kepixel", name: "KePixel", category: "marketing", markets: ["EG", "SA"], status: "building", family: true, mono: "KP", tone: "bg-indigo-600 text-white", site: "https://kepixel.online" },
+  { key: "kepixel", name: "KePixel", category: "marketing", markets: ["EG", "SA"], status: "building", family: true, mono: "KP", tone: "bg-indigo-600 text-white", site: "https://kepixel.online", detailHref: "/integrations/kepixel" },
   { key: "kemarq", name: "KeMarq", category: "marketing", markets: ["EG", "SA"], status: "soon", family: true, mono: "KM", tone: "bg-rose-500 text-white", site: "https://kemarq.net" },
 
   { key: "paymob", name: "Paymob", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "PM", tone: "bg-sky-600 text-white", site: "https://paymob.com" },
@@ -53,10 +53,14 @@ export const categories: IntegrationCategory[] = ["messaging", "payments", "mark
 
 const rank: Record<IntegrationStatus, number> = { available: 0, building: 1, soon: 2 };
 
-/** Integrations for one market (or all), family first, then by status. */
-export function listIntegrations(opts: { market?: Market | "all"; category?: IntegrationCategory | "all" } = {}): Integration[] {
-  const { market = "all", category = "all" } = opts;
+/**
+ * Integrations for one market (or all), family first, then by status.
+ * `live` lists keys whose partner credentials are configured: those show as available.
+ */
+export function listIntegrations(opts: { market?: Market | "all"; category?: IntegrationCategory | "all"; live?: string[] } = {}): Integration[] {
+  const { market = "all", category = "all", live = [] } = opts;
   return integrations
+    .map((i) => (live.includes(i.key) ? { ...i, status: "available" as const } : i))
     .filter((i) => (market === "all" || i.markets.includes(market)) && (category === "all" || i.category === category))
     .sort((a, b) => Number(!!b.family) - Number(!!a.family) || rank[a.status] - rank[b.status]);
 }

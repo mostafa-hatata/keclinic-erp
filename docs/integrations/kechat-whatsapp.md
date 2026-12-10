@@ -1,6 +1,6 @@
 # WhatsApp booking with KeChat
 
-Status: proposal, not built. Owner on our side: KeClinic. Partner: KeChat (Kepixel Solutions, LLC).
+Status: KeChat agreed to Option A (see reply in the thread). KeClinic's side is built: public API (`api-v1.md`), OAuth connect, signed webhooks both ways, outbox worker. It switches on when `KECHAT_CLIENT_ID` / `KECHAT_CLIENT_SECRET` are set.
 
 ## What KeChat already has (from kechat.online, Dec 2026)
 
