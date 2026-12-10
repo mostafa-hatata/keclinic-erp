@@ -1,0 +1,185 @@
+import "server-only";
+import { and, eq, inArray, lt, lte, sql } from "drizzle-orm";
+import { db, markMessage, pendingMessages, schema } from "@keclinic/db";
+import { nextAttempt, toKePixelEvent } from "@/lib/kepixel-map";
+import { e164 } from "@/lib/integration-sign";
+import { todayIn } from "@/lib/time";
+import { kechat, kepixel } from "./config";
+import { DEFAULT_MESSAGES, updateConnection, type Connection, type KeChatSettings, type KePixelSettings } from "./connections";
+import { decrypt, signBody } from "./crypto";
+import { refreshKeChat, sendKeChatMessage } from "./kechat";
+import { pullKePixelSpend, sendKePixelBatch } from "./kepixel";
+import { PartnerError } from "./oauth";
+import { kepixelInput, webhookData } from "./payloads";
+
+/**
+ * Runs every minute inside the app (see instrumentation.ts). Each step claims its rows
+ * first, so two app instances never send the same thing twice.
+ *  1. KeChat: send our signed appointment/invoice webhooks, and queued CRM WhatsApp messages.
+ *  2. KePixel: send events in batches of up to 100, and pull campaign spend once a day.
+ *  3. Check pending KeChat workspaces (number not linked yet) every 5 minutes.
+ */
+type Ev = typeof schema.integrationEvent.$inferSelect;
+
+async function claimEvents(connectionId: string, limit: number): Promise<Ev[]> {
+  const rows = await db.execute(sql`
+    update integration_event set next_attempt_at = now() + interval '5 minutes'
+    where id in (
+      select id from integration_event
+      where connection_id = ${connectionId} and status in ('pending', 'failed') and next_attempt_at <= now()
+      order by created_at limit ${limit} for update skip locked
+    ) returning id`);
+  const ids = (rows as unknown as { id: string }[]).map((r) => r.id);
+  if (!ids.length) return [];
+  return db.select().from(schema.integrationEvent).where(inArray(schema.integrationEvent.id, ids)).orderBy(schema.integrationEvent.createdAt);
+}
+
+const done = (id: string, status: "sent" | "skipped") => db.update(schema.integrationEvent).set({ status, sentAt: new Date(), lastError: null }).where(eq(schema.integrationEvent.id, id));
+
+async function failed(ev: Ev, error: string, retryAfterSec?: number) {
+  const attempts = ev.attempts + 1;
+  const next = retryAfterSec ? new Date(Date.now() + retryAfterSec * 1000) : nextAttempt(attempts);
+  await db
+    .update(schema.integrationEvent)
+    .set({ attempts, status: next ? "failed" : "dead", nextAttemptAt: next ?? new Date(), lastError: error.slice(0, 500) })
+    .where(eq(schema.integrationEvent.id, ev.id));
+}
+
+async function activeConnections() {
+  return db
+    .select({ c: schema.integrationConnection, country: schema.clinicSettings.country, tz: schema.clinicSettings.timezone })
+    .from(schema.integrationConnection)
+    .innerJoin(schema.clinicSettings, eq(schema.clinicSettings.organizationId, schema.integrationConnection.organizationId))
+    .where(inArray(schema.integrationConnection.status, ["active", "pending"]));
+}
+
+/* ------------------------------------------------------------------ KeChat */
+
+async function keChatWebhooks(c: Connection) {
+  const events = await claimEvents(c.id, 50);
+  if (!events.length) return;
+  const s = c.settings as KeChatSettings;
+  const secret = decrypt(c.outboundSecretEnc);
+  for (const ev of events) {
+    // KeChat is the source of leads; and until KeChat gives us its webhook URL there is nobody to send to.
+    if (ev.type === "lead.created" || !c.outboundUrl || !secret) {
+      await done(ev.id, "skipped");
+      continue;
+    }
+    const data = await webhookData(ev.organizationId, ev.type, ev.entityId);
+    if (!data) {
+      await done(ev.id, "skipped");
+      continue;
+    }
+    const doctorId = (data as { doctor?: { id: string } | null }).doctor?.id;
+    if (s.doctorIds?.length && doctorId && !s.doctorIds.includes(doctorId)) {
+      await done(ev.id, "skipped");
+      continue;
+    }
+    const body = JSON.stringify({ id: ev.id, type: ev.type, created_at: ev.createdAt.toISOString(), clinic_id: ev.organizationId, connection_id: c.id, notify: { ...DEFAULT_MESSAGES, ...s.messages }, data });
+    const ts = Math.floor(Date.now() / 1000);
+    try {
+      const res = await fetch(c.outboundUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-KeClinic-Event-Id": ev.id, "X-KeClinic-Event": ev.type, "X-KeClinic-Timestamp": String(ts), "X-KeClinic-Signature": signBody(secret, ts, body) },
+        body,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) await done(ev.id, "sent");
+      else await failed(ev, `http_${res.status}`, Number(res.headers.get("retry-after")) || undefined);
+    } catch (e) {
+      await failed(ev, (e as Error).message);
+    }
+  }
+}
+
+async function keChatMessages(c: Connection, country: "EG" | "SA") {
+  const msgs = (await pendingMessages(db, 25, c.organizationId)).filter((m) => m.channel === "whatsapp");
+  for (const m of msgs) {
+    // No claim needed: the message id is the Idempotency-Key, so KeChat drops a repeat send.
+    try {
+      const r = await sendKeChatMessage(c, { to: e164(m.toPhone, country), text: m.body, reference: m.id });
+      await markMessage(db, m.id, "sent", { providerMessageId: r.id });
+    } catch (e) {
+      const err = e as PartnerError;
+      if (err.code === "rate_limited" || err.code === "daily_limit" || err.status >= 500 || !err.status) {
+        await db.update(schema.crmMessage).set({ error: `${err.code}: retrying` }).where(eq(schema.crmMessage.id, m.id));
+        return;  // stop this workspace for now; the next tick retries
+      }
+      if (err.code === "no_number" || err.code === "number_not_connected") {
+        await updateConnection(c.id, { status: "pending", lastError: err.code });
+        return;
+      }
+      await markMessage(db, m.id, "failed", { error: `${err.code}: ${err.message}`.slice(0, 300) });
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- KePixel */
+
+async function kePixelEvents(c: Connection, country: "EG" | "SA") {
+  const events = await claimEvents(c.id, 100);
+  if (!events.length) return;
+  const consent = Boolean((c.settings as KePixelSettings).adConsent);
+  const batch: { ev: Ev; body: NonNullable<ReturnType<typeof toKePixelEvent>> }[] = [];
+  for (const ev of events) {
+    const input = await kepixelInput(ev, country, consent);
+    const body = input && toKePixelEvent(input);
+    if (body) batch.push({ ev, body });
+    else await done(ev.id, "skipped");
+  }
+  if (!batch.length) return;
+  try {
+    const r = await sendKePixelBatch(c, batch.map((b) => b.body));
+    const rejected = new Map(r.rejected.map((x) => [x.event_id, `${x.error ?? "rejected"}: ${x.message ?? ""}`]));
+    for (const { ev } of batch) {
+      if (rejected.has(ev.id)) await db.update(schema.integrationEvent).set({ status: "dead", attempts: ev.attempts + 1, lastError: rejected.get(ev.id)!.slice(0, 500) }).where(eq(schema.integrationEvent.id, ev.id));
+      else await done(ev.id, "sent");
+    }
+  } catch (e) {
+    const err = e as PartnerError;
+    if (err.status === 401 || err.status === 403) await updateConnection(c.id, { status: "error", lastError: `${err.code}: ${err.message}` });
+    for (const { ev } of batch) await failed(ev, `${err.code}: ${err.message}`, err.retryAfter);
+  }
+}
+
+/* -------------------------------------------------------------------- tick */
+
+let running = false;
+let lastPendingCheck = 0;
+
+export async function integrationsTick() {
+  if (running) return;
+  running = true;
+  try {
+    const conns = await activeConnections();
+    const checkPending = Date.now() - lastPendingCheck > 5 * 60_000;
+    if (checkPending) lastPendingCheck = Date.now();
+    for (const { c, country, tz } of conns) {
+      try {
+        if (c.provider === "kechat" && kechat.live) {
+          if (c.status === "pending") {
+            if (checkPending) await refreshKeChat(c);
+            continue;
+          }
+          await keChatWebhooks(c);
+          await keChatMessages(c, country);
+        } else if (c.provider === "kepixel" && kepixel.live && c.status === "active") {
+          await kePixelEvents(c, country);
+          const last = (c.settings as KePixelSettings).lastSpendPullAt;
+          if (!last || Date.now() - Date.parse(last) > 20 * 3_600_000) await pullKePixelSpend(c, todayIn(tz)).catch((e) => updateConnection(c.id, { lastError: `spend: ${(e as Error).message}` }));
+        }
+      } catch (e) {
+        console.error(`[integrations] ${c.provider} ${c.id}`, e);
+        await updateConnection(c.id, { lastError: (e as Error).message.slice(0, 300) }).catch(() => null);
+      }
+    }
+    // housekeeping, cheap
+    if (Math.random() < 0.02) {
+      await db.delete(schema.integrationInbound).where(lt(schema.integrationInbound.receivedAt, new Date(Date.now() - 30 * 86_400_000)));
+      await db.delete(schema.integrationEvent).where(and(inArray(schema.integrationEvent.status, ["sent", "skipped"]), lte(schema.integrationEvent.createdAt, new Date(Date.now() - 90 * 86_400_000))));
+    }
+  } finally {
+    running = false;
+  }
+}

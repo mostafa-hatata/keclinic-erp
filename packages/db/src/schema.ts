@@ -777,3 +777,7 @@ export const aiSummary = pgTable(
 /* ================================================================ crm */
 
 export * from "./schema-crm";
+
+/* ======================================================== integrations */
+
+export * from "./schema-integrations";

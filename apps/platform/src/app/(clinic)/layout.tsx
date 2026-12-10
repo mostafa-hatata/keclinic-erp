@@ -3,6 +3,7 @@ import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
+import { integrationsDict } from "@/lib/dict-integrations";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
@@ -122,6 +123,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
         { href: "/resources", label: m.nav.resources, icon: "resources" },
         ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
+        { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
         { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],
     },
