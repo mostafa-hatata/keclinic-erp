@@ -48,7 +48,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-[شاشة الاستقبال في كي كلينك](/features#reception) بتجمع كل ده: مواعيد النهارده، تسجيل الوصول برقم، walk-in، حجز سريع وتحصيل، و[شاشة انتظار للتليفزيون](/features#reception) بتنادي الرقم. والمتابعات اليومية بتطلعلك من [CRM](/features#crm).`,
+[شاشة الاستقبال في كي كلينك](/features/reception) بتجمع كل ده: مواعيد النهارده، تسجيل الوصول برقم، walk-in، حجز سريع وتحصيل، و[شاشة انتظار للتليفزيون](/features/reception) بتنادي الرقم. والمتابعات اليومية بتطلعلك من [CRM](/features/crm).`,
     faq: [
       { q: "أنادي المريض باسمه ولا برقم؟", a: "الرقم أفضل في الصالة عشان خصوصية المرضى، خصوصاً في التجميل والنساء والنفسي." },
       { q: "إمتى أحجز الميعاد الجاي؟", a: "قبل ما المريض يمشي من العيادة. نسبة اللي بيرجعوا بتزيد جداً لما الميعاد الجاي يتحجز في نفس الزيارة." },
@@ -98,7 +98,7 @@ export const post: Post = {
 
 ## In KeClinic
 
-The [KeClinic front desk screen](/en/features#reception) brings it all together: today's appointments, check-in with a number, walk-ins, quick booking and payment, plus a [waiting-room TV display](/en/features#reception) that calls the next number. Daily follow-ups come from the [CRM](/en/features#crm).`,
+The [KeClinic front desk screen](/en/features/reception) brings it all together: today's appointments, check-in with a number, walk-ins, quick booking and payment, plus a [waiting-room TV display](/en/features/reception) that calls the next number. Daily follow-ups come from the [CRM](/en/features/crm).`,
     faq: [
       { q: "Should I call patients by name or number?", a: "A number is better in the waiting room for privacy, especially in aesthetics, gynaecology and psychology." },
       { q: "When should the next appointment be booked?", a: "Before the patient leaves. Return rates rise sharply when the next visit is booked during the current one." },

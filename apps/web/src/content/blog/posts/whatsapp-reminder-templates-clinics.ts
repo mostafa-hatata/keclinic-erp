@@ -56,7 +56,7 @@ export const post: Post = {
 
 ## تبعتهم أوتوماتيك إزاي؟
 
-[KeChat](https://kechat.online) بيدعم القوالب والفلوز والتذكيرات على رقمك. ولما يكتمل تكامله مع كي كلينك، الرسايل دي هتطلع لوحدها من [المواعيد](/features#calendar) و[قواعد الرجوع](/features#crm) من غير ما الاستقبال يكتب حاجة.`,
+[KeChat](https://kechat.online) بيدعم القوالب والفلوز والتذكيرات على رقمك. ولما يكتمل تكامله مع كي كلينك، الرسايل دي هتطلع لوحدها من [المواعيد](/features/calendar) و[قواعد الرجوع](/features/crm) من غير ما الاستقبال يكتب حاجة.`,
     faq: [
       { q: "لازم القوالب تتوافق من ميتا؟", a: "على الـ API الرسمي، الرسايل اللي العيادة بتبدأها برا نافذة الـ٢٤ ساعة لازم تكون قوالب متوافق عليها. الردود جوه المحادثة المفتوحة مش محتاجة." },
       { q: "أكتب السعر في رسالة التذكير؟", a: "مش ضروري. خلي التذكير بسيط: الوقت والدكتور والعنوان وخطوة التأكيد." },
@@ -113,7 +113,7 @@ export const post: Post = {
 
 ## Sending them automatically
 
-[KeChat](https://kechat.online) supports templates, flows and reminders on your own number. Once its KeClinic integration is complete, these messages will go out on their own from [appointments](/en/features#calendar) and [recall rules](/en/features#crm) without reception typing anything.`,
+[KeChat](https://kechat.online) supports templates, flows and reminders on your own number. Once its KeClinic integration is complete, these messages will go out on their own from [appointments](/en/features/calendar) and [recall rules](/en/features/crm) without reception typing anything.`,
     faq: [
       { q: "Do templates need Meta's approval?", a: "On the official API, messages the clinic starts outside the 24-hour window must be approved templates. Replies inside an open conversation don't." },
       { q: "Should reminders include the price?", a: "Not necessary. Keep reminders simple: time, doctor, address and the confirm step." },

@@ -43,9 +43,9 @@ export const post: Post = {
 
 - [KeChat](https://kechat.online) بيستقبل المحادثة على رقمك ويحجز.
 - [KePixel](https://kepixel.online) بيبعت النتيجة لمنصات الإعلان من السيرفر.
-- [كي كلينك](/features#crm) بيسجل الليد والحجز والفاتورة ويحسب عائد كل حملة.
+- [كي كلينك](/features/crm) بيسجل الليد والحجز والفاتورة ويحسب عائد كل حملة.
 
-التكاملات بين التلاتة [بتتبني دلوقتي](/features#integrations). لحد ما تخلص، سجّل الحملة يدوي على الليد في كي كلينك، وهتلاقي العائد في تقرير الحملات.`,
+التكاملات بين التلاتة [بتتبني دلوقتي](/features/integrations). لحد ما تخلص، سجّل الحملة يدوي على الليد في كي كلينك، وهتلاقي العائد في تقرير الحملات.`,
     faq: [
       { q: "إعلانات الرسايل أحسن ولا إعلانات الحجز من الموقع؟", a: "الاتنين بيشتغلوا. الرسايل أسهل للمريض، والحجز المباشر أسهل في القياس. المهم تقيس الاتنين لحد تكلفة المريض اللي دفع." },
       { q: "لو الاستقبال بيرد من موبايل عادي، أعرف الحملة إزاي؟", a: "اكتب رسالة مبدئية مختلفة لكل إعلان، والاستقبال يسجل الحملة على الليد من أول رسالة." },
@@ -89,9 +89,9 @@ Send "booking" and "purchase" with its value to Meta from the server, so the ad 
 
 - [KeChat](https://kechat.online) receives the conversation on your number and books.
 - [KePixel](https://kepixel.online) sends the result to ad platforms from the server.
-- [KeClinic](/en/features#crm) records the lead, booking and invoice and works out each campaign's return.
+- [KeClinic](/en/features/crm) records the lead, booking and invoice and works out each campaign's return.
 
-The integrations between the three are [being built now](/en/features#integrations). Until they're done, tag the campaign on the lead in KeClinic by hand and you'll see the return in the campaigns report.`,
+The integrations between the three are [being built now](/en/features/integrations). Until they're done, tag the campaign on the lead in KeClinic by hand and you'll see the return in the campaigns report.`,
     faq: [
       { q: "Message ads or website booking ads?", a: "Both work. Messages are easier for patients; direct booking is easier to measure. Measure both down to the cost per paying patient." },
       { q: "If reception replies from an ordinary phone, how do I know the campaign?", a: "Use a different pre-filled message per ad, and have reception tag the campaign on the lead from the first message." },

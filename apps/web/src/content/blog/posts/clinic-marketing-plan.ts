@@ -47,7 +47,7 @@ export const post: Post = {
 
 ## محتاج فريق؟
 
-[KeMarq](https://kemarq.net) فريق واحد بيعمل الاستراتيجية والمحتوى والتصميم والمواقع والإعلانات والتقارير، ومسؤول عن النتيجة. ومع [كي كلينك](/features#crm) تقدر تشوف بنفسك كل حملة جابت كام مريض وكام فلوس، فالنقاش مع أي فريق تسويق يبقى على أرقام حقيقية.`,
+[KeMarq](https://kemarq.net) فريق واحد بيعمل الاستراتيجية والمحتوى والتصميم والمواقع والإعلانات والتقارير، ومسؤول عن النتيجة. ومع [كي كلينك](/features/crm) تقدر تشوف بنفسك كل حملة جابت كام مريض وكام فلوس، فالنقاش مع أي فريق تسويق يبقى على أرقام حقيقية.`,
     faq: [
       { q: "أبدأ بإعلانات ولا محتوى؟", a: "ابدأ بالأساس (جوجل، لينك حجز، رد سريع، تسجيل المصدر)، وبعدين محتوى، وبعدين إعلانات. الإعلان على عيادة مش جاهزة بيحرق فلوس." },
       { q: "ميزانية الإعلانات المناسبة كام؟", a: "ابدأ صغير على خدمة واحدة، وقيس تكلفة المريض اللي دفع. زوّد بس على الحملة اللي تكلفة المريض فيها أقل بوضوح من هامش ربحك." },
@@ -94,7 +94,7 @@ Ready ideas in [30 content ideas for clinics](/en/blog/clinic-content-ideas).
 
 ## Need a team?
 
-[KeMarq](https://kemarq.net) is one team for strategy, content, design, websites, ads and reporting, accountable for the result. With [KeClinic](/en/features#crm) you can see for yourself how many patients and how much revenue each campaign brought, so any conversation with a marketing team is about real numbers.`,
+[KeMarq](https://kemarq.net) is one team for strategy, content, design, websites, ads and reporting, accountable for the result. With [KeClinic](/en/features/crm) you can see for yourself how many patients and how much revenue each campaign brought, so any conversation with a marketing team is about real numbers.`,
     faq: [
       { q: "Ads or content first?", a: "The basics first (Google, booking link, fast replies, source tracking), then content, then ads. Advertising a clinic that isn't ready burns money." },
       { q: "What's the right ad budget?", a: "Start small on one service and measure cost per paying patient. Scale only campaigns where that cost is clearly below your margin." },

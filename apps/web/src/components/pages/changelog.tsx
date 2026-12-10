@@ -37,7 +37,7 @@ export function ChangelogPage({ d }: { d: Dict }) {
                 {e.features.map((id) => {
                   const Icon = featureIcons[id];
                   return (
-                    <Link key={id} href={href(l, `/features#${id}`)} className="chip hover:border-brand-300 hover:bg-brand-50">
+                    <Link key={id} href={href(l, `/features/${id}`)} className="chip hover:border-brand-300 hover:bg-brand-50">
                       <Icon className="size-3.5" />
                       {names[id]}
                     </Link>

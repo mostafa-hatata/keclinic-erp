@@ -8,6 +8,7 @@ import { DEMO_URL, waLink } from "@/lib/site";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { BorderBeam } from "@/components/magic/border-beam";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
+import { otherClinics, specialtyList } from "@/content/specialties";
 
 export function ContactBody({ l }: { l: Locale }) {
   const d = getDict(l);
@@ -15,7 +16,7 @@ export function ContactBody({ l }: { l: Locale }) {
   const [f, setF] = useState<Record<string, string>>({});
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const field = "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-black/30 focus:border-brand-400 focus:ring-4 focus:ring-brand-100";
-  const specs = d.specialtiesPage.list.map((s) => s.name);
+  const specs = [...specialtyList.map((s) => s[l].name), ...otherClinics[l]];
   return (
     <section className="container-x -mt-12 grid gap-6 pb-24 lg:grid-cols-[1.3fr_1fr]">
       <BlurFade>

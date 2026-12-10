@@ -25,7 +25,7 @@ export function Everything({ d }: { d: Dict }) {
             const Icon = featureIcons[f.id];
             return (
               <BlurFade key={f.id} delay={(i % 3) * 0.04}>
-                <Link href={href(l, `/features#${f.id}`)} className="card group flex h-full items-start gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <Link href={href(l, `/features/${f.id}`)} className="card group flex h-full items-start gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
                   <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", f.status === "soon" ? "bg-violet-50 text-violet-700" : "bg-brand-100 text-brand-800")}>
                     <Icon className="size-5" />
                   </span>

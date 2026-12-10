@@ -66,7 +66,7 @@ export const post: Post = {
 
 ## محتاج حد يعمله؟
 
-[KeMarq](https://kemarq.net) بيعمل المحتوى والتصميم والتصوير والإعلانات للعيادات، ومسؤول عن النتيجة. ومن [CRM كي كلينك](/features#crm) تعرف كل نوع محتوى جاب كام مريض.`,
+[KeMarq](https://kemarq.net) بيعمل المحتوى والتصميم والتصوير والإعلانات للعيادات، ومسؤول عن النتيجة. ومن [CRM كي كلينك](/features/crm) تعرف كل نوع محتوى جاب كام مريض.`,
     faq: [
       { q: "أنشر كام مرة في الأسبوع؟", a: "٣ مرات منتظمين أحسن من ١٠ مرات وبعدين تختفي. الانتظام أهم من الكمية." },
       { q: "لازم الدكتور يظهر؟", a: "مش لازم، بس المحتوى اللي فيه الدكتور بيبني ثقة أسرع بكتير، والمرضى بيحبوا يعرفوا هيتعاملوا مع مين." },
@@ -133,7 +133,7 @@ export const post: Post = {
 
 ## Need someone to make it?
 
-[KeMarq](https://kemarq.net) produces content, design, shoots and ads for clinics, accountable for the result. With [KeClinic's CRM](/en/features#crm) you can see how many patients each type of content brought.`,
+[KeMarq](https://kemarq.net) produces content, design, shoots and ads for clinics, accountable for the result. With [KeClinic's CRM](/en/features/crm) you can see how many patients each type of content brought.`,
     faq: [
       { q: "How often should we post?", a: "Three regular posts a week beat ten and then silence. Consistency matters more than volume." },
       { q: "Does the doctor have to appear?", a: "Not necessarily, but content with the doctor builds trust much faster, and patients like to know who they'll see." },

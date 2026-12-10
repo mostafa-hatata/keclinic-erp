@@ -40,7 +40,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-في كي كلينك [كل دكتور ليه نسبة عمولة](/features#team) بتتحسب على الخدمات وجلسات الباكدجات أوتوماتيك، وكل دكتور بيشوف مواعيده هو بس. ولو الدكتور بيشتغل في أكتر من مكان، [حساب الدكتور الفري لانس](/features#freelance) بيجمع أرباحه من كل مكان في الشهر.`,
+في كي كلينك [كل دكتور ليه نسبة عمولة](/features/team) بتتحسب على الخدمات وجلسات الباكدجات أوتوماتيك، وكل دكتور بيشوف مواعيده هو بس. ولو الدكتور بيشتغل في أكتر من مكان، [حساب الدكتور الفري لانس](/features/freelance) بيجمع أرباحه من كل مكان في الشهر.`,
     faq: [
       { q: "العمولة تتحسب من الفاتورة ولا من المحصّل؟", a: "الأعدل للطرفين من المحصّل فعلاً، والعمولة على الفلوس اللي لسه متحصلتش تتأجل لحد ما المريض يدفع." },
       { q: "عمولة الباكدج تتحسب إمتى؟", a: "الأفضل مع كل جلسة بتتاخد، لأن ده الوقت اللي الدكتور بيشتغل فيه فعلاً، وبيمنع مشاكل لو المريض استرجع الباقي." },
@@ -82,7 +82,7 @@ Let the doctor see their appointments, sessions and commission as they go, not o
 
 ## In KeClinic
 
-In KeClinic [each doctor has a commission percentage](/en/features#team) calculated on services and package sessions automatically, and each doctor sees only their own appointments. Doctors who work in several places can use a [freelance doctor account](/en/features#freelance) that totals their earnings per place each month.`,
+In KeClinic [each doctor has a commission percentage](/en/features/team) calculated on services and package sessions automatically, and each doctor sees only their own appointments. Doctors who work in several places can use a [freelance doctor account](/en/features/freelance) that totals their earnings per place each month.`,
     faq: [
       { q: "Should commission be on invoiced or collected revenue?", a: "Collected is fairest to both sides; commission on money not yet received waits until the patient pays." },
       { q: "When is package commission due?", a: "Best with each session taken, since that's when the doctor actually works, and it avoids problems if the patient is refunded the rest." },

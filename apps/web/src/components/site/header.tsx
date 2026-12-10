@@ -1,104 +1,154 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Globe, Menu, Smile, Sparkles, X } from "lucide-react";
-import type { Dict } from "@/content/ar";
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  CircleHelp,
+  Globe,
+  History,
+  Landmark,
+  Menu,
+  MessageCircle,
+  Plug,
+  Stethoscope,
+  Sun,
+  X,
+} from "lucide-react";
 import { getDict } from "@/content";
+import { featureCopy } from "@/content/features";
+import { featureGroups, featurePages } from "@/content/feature-pages";
 import { altHref, appLinks, href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { featureIcons } from "./feature-icons";
+import { specialties, specialtyList } from "@/content/specialties";
 import { Logo } from "./logo";
+import { specialtyIcons } from "./specialty-icons";
 
-const specIcons = { aesthetics: Sparkles, dental: Smile } as const;
+type Item = { href: string; label: string; body?: string; icon: typeof Sun; badge?: string };
+type MenuKey = "features" | "solutions" | "resources";
 
 export function Header({ l, path, dark = false }: { l: Locale; path: string; dark?: boolean }) {
   const d = getDict(l);
+  const m = d.menu;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [spec, setSpec] = useState(false);
+  const [menu, setMenu] = useState<MenuKey | null>(null);
+  const [mobileSection, setMobileSection] = useState<MenuKey | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const current = usePathname();
+
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => setOpen(false), [current]);
+  useEffect(() => {
+    setOpen(false);
+    setMenu(null);
+  }, [current]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, []);
 
-  const solid = scrolled || open;
+  const enter = (k: MenuKey) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMenu(k);
+  };
+  const leave = () => {
+    closeTimer.current = setTimeout(() => setMenu(null), 120);
+  };
+
+  const solid = scrolled || open || menu !== null;
   const onDark = dark && !solid;
-  const links = [
-    { href: href(l, "/features"), label: d.nav.features },
-    { href: href(l, "/pricing"), label: d.nav.pricing },
-    { href: href(l, "/blog"), label: d.nav.blog },
-    { href: href(l, "/egypt"), label: d.nav.egypt },
-    { href: href(l, "/saudi"), label: d.nav.saudi },
-    { href: href(l, "/contact"), label: d.nav.contact },
-  ];
   const active = (h: string) => current === h || (h !== "/" && h !== "/en" && current.startsWith(h + "/"));
+
+  const feats = featureCopy(l);
+  const groups = featureGroups.map((g) => ({
+    key: g.key,
+    name: g[l].name,
+    items: feats
+      .filter((f) => featurePages[f.id].group === g.key)
+      .map<Item>((f) => ({ href: href(l, `/features/${f.id}`), label: f.eyebrow, icon: featureIcons[f.id], badge: f.status === "soon" ? d.common.soon : f.isNew ? d.common.new : undefined })),
+  }));
+
+  const solutions: { title: string; items: Item[]; wide?: boolean }[] = [
+    {
+      title: m.bySpecialty,
+      wide: true,
+      items: [
+        ...specialtyList.filter((s) => s.slug !== "polyclinic").map<Item>((s) => ({ href: href(l, `/specialties/${s.slug}`), label: s[l].name, icon: specialtyIcons[s.slug] })),
+        { href: href(l, "/specialties"), label: d.nav.allSpecialties, icon: Stethoscope },
+      ],
+    },
+    {
+      title: m.byWho,
+      items: [
+        { href: href(l, "/specialties/polyclinic"), label: specialties.polyclinic[l].name, body: specialties.polyclinic[l].short, icon: specialtyIcons.polyclinic },
+        { href: href(l, "/features/freelance"), label: m.freelance, body: m.freelanceBody, icon: featureIcons.freelance },
+      ],
+    },
+    {
+      title: m.byMarket,
+      items: [
+        { href: href(l, "/egypt"), label: d.nav.egypt, body: m.eg, icon: Sun },
+        { href: href(l, "/saudi"), label: d.nav.saudi, body: m.sa, icon: Landmark },
+      ],
+    },
+  ];
+
+  const resources: Item[] = [
+    { href: href(l, "/blog"), label: d.nav.blog, body: m.blogBody, icon: BookOpen },
+    { href: href(l, "/changelog"), label: d.nav.changelog, body: m.changelogBody, icon: History },
+    { href: href(l, "/integrations"), label: m.integrations, body: m.integrationsBody, icon: Plug },
+    { href: href(l, "/faq"), label: m.faq, body: m.faqBody, icon: CircleHelp },
+    { href: href(l, "/contact"), label: d.nav.contact, body: m.contactBody, icon: MessageCircle },
+  ];
+
+  const topLink = cn("rounded-full px-3 py-2 transition", onDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-black/5 hover:text-ink");
+  const trigger = (k: MenuKey, label: string, base: string) => (
+    <button
+      type="button"
+      aria-expanded={menu === k}
+      aria-haspopup="true"
+      onClick={() => setMenu((x) => (x === k ? null : k))}
+      onFocus={() => enter(k)}
+      className={cn("inline-flex items-center gap-1", topLink, (menu === k || active(href(l, base))) && (onDark ? "text-white" : "text-ink"))}
+    >
+      {label}
+      <ChevronDown className={cn("size-3.5 transition", menu === k && "rotate-180")} />
+    </button>
+  );
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <div
+        onMouseLeave={leave}
         className={cn(
-          "mx-auto flex max-w-6xl items-center gap-2 rounded-2xl px-3 py-2 transition-all duration-300 sm:px-4",
-          solid ? "border border-black/5 bg-white/85 shadow-lg shadow-black/5 backdrop-blur-xl" : "border border-transparent",
+          "relative mx-auto flex max-w-6xl items-center gap-2 rounded-2xl px-3 py-2 transition-all duration-300 sm:px-4",
+          solid ? "border border-black/5 bg-white/90 shadow-lg shadow-black/5 backdrop-blur-xl" : "border border-transparent",
         )}
       >
         <Link href={href(l)} aria-label={d.brand} className="me-2 shrink-0">
           <Logo dark={onDark} />
         </Link>
 
-        <nav className={cn("hidden items-center gap-0.5 text-sm lg:flex", onDark ? "text-white/75" : "text-ink/70")}>
-          <Link href={href(l, "/features")} className={cn("rounded-full px-3 py-2 transition hover:text-current", onDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-black/5 hover:text-ink", active(href(l, "/features")) && (onDark ? "text-white" : "text-ink"))}>
-            {d.nav.features}
+        <nav aria-label={d.nav.menu} className={cn("hidden items-center gap-0.5 text-sm lg:flex", onDark ? "text-white/75" : "text-ink/70")}>
+          <div onMouseEnter={() => enter("features")}>{trigger("features", d.nav.features, "/features")}</div>
+          <div onMouseEnter={() => enter("solutions")}>{trigger("solutions", m.solutions, "/specialties")}</div>
+          <Link onMouseEnter={() => setMenu(null)} href={href(l, "/pricing")} className={cn(topLink, active(href(l, "/pricing")) && (onDark ? "text-white" : "font-medium text-ink"))}>
+            {d.nav.pricing}
           </Link>
-          <div className="relative" onMouseEnter={() => setSpec(true)} onMouseLeave={() => setSpec(false)}>
-            <button
-              type="button"
-              aria-expanded={spec}
-              onClick={() => setSpec((s) => !s)}
-              className={cn("inline-flex items-center gap-1 rounded-full px-3 py-2 transition", onDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-black/5 hover:text-ink")}
-            >
-              {d.nav.specialties}
-              <ChevronDown className={cn("size-3.5 transition", spec && "rotate-180")} />
-            </button>
-            <AnimatePresence>
-              {spec && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute start-0 top-full w-80 pt-2"
-                >
-                  <div className="rounded-2xl border border-black/5 bg-white p-2 text-ink shadow-2xl shadow-black/10">
-                    {d.nav.specialtiesMenu.map((s) => {
-                      const Icon = specIcons[s.slug as keyof typeof specIcons];
-                      return (
-                        <Link key={s.slug} href={href(l, `/specialties/${s.slug}`)} className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-brand-50">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700"><Icon className="size-4.5" /></span>
-                          <span>
-                            <span className="block text-sm font-semibold">{s.title}</span>
-                            <span className="block text-xs text-muted">{s.body}</span>
-                          </span>
-                        </Link>
-                      );
-                    })}
-                    <Link href={href(l, "/specialties")} className="mt-1 block rounded-xl bg-stone-50 px-3 py-2.5 text-center text-xs font-semibold text-brand-800 transition hover:bg-brand-50">
-                      {d.nav.allSpecialties}
-                    </Link>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          {links.slice(1).map((x) => (
-            <Link key={x.href} href={x.href} className={cn("rounded-full px-3 py-2 transition", onDark ? "hover:bg-white/10 hover:text-white" : "hover:bg-black/5 hover:text-ink", active(x.href) && (onDark ? "text-white" : "font-medium text-ink"))}>
-              {x.label}
-            </Link>
-          ))}
+          <div onMouseEnter={() => enter("resources")}>{trigger("resources", m.resources, "/blog")}</div>
+          <Link onMouseEnter={() => setMenu(null)} href={href(l, "/contact")} className={cn(topLink, active(href(l, "/contact")) && (onDark ? "text-white" : "font-medium text-ink"))}>
+            {d.nav.contact}
+          </Link>
         </nav>
 
         <div className="ms-auto flex items-center gap-1.5">
@@ -126,28 +176,159 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
+
+        <AnimatePresence>
+          {menu && (
+            <motion.div
+              key={menu}
+              onMouseEnter={() => enter(menu)}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.16 }}
+              className="absolute inset-x-0 top-full hidden pt-2 lg:block"
+            >
+              <div className="rounded-2xl border border-black/5 bg-white p-3 text-ink shadow-2xl shadow-black/10">
+                {menu === "features" && (
+                  <>
+                    <div className="grid grid-cols-4 gap-2">
+                      {groups.map((g) => (
+                        <div key={g.key} className="rounded-xl p-2">
+                          <p className="px-2 pb-2 text-[11px] font-semibold tracking-wide text-muted uppercase">{g.name}</p>
+                          {g.items.map((x) => (
+                            <MenuLink key={x.href} x={x} compact />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-4 py-3 text-sm">
+                      <Link href={href(l, "/features")} className="inline-flex items-center gap-1 font-semibold text-brand-800 hover:underline">
+                        {m.allFeatures}
+                        <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+                      </Link>
+                      <Link href={href(l, "/changelog")} className="inline-flex items-center gap-1.5 text-muted hover:text-ink">
+                        <History className="size-4" />
+                        {m.changelogBody}
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {menu === "solutions" && (
+                  <div className="grid grid-cols-4 gap-2">
+                    {solutions.map((s) => (
+                      <div key={s.title} className={cn("rounded-xl p-2", s.wide && "col-span-2")}>
+                        <p className="px-2 pb-2 text-[11px] font-semibold tracking-wide text-muted uppercase">{s.title}</p>
+                        <div className={cn(s.wide && "grid grid-cols-2")}>
+                          {s.items.map((x) => (
+                            <MenuLink key={x.href} x={x} compact={s.wide} />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {menu === "resources" && (
+                  <div className="grid grid-cols-3 gap-1">
+                    {resources.map((x) => (
+                      <MenuLink key={x.href} x={x} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.nav
+            aria-label={d.nav.menu}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-black/5 bg-white p-3 shadow-2xl shadow-black/10 lg:hidden"
+            className="mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-6xl overflow-y-auto rounded-2xl border border-black/5 bg-white p-3 shadow-2xl shadow-black/10 lg:hidden"
           >
-            {[{ href: href(l, "/features"), label: d.nav.features }, { href: href(l, "/specialties"), label: d.nav.specialties }, ...links.slice(1)].map((x) => (
-              <Link key={x.href} href={x.href} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-stone-50">
-                {x.label}
+            <MobileSection title={d.nav.features} open={mobileSection === "features"} onToggle={() => setMobileSection((s) => (s === "features" ? null : "features"))}>
+              {groups.map((g) => (
+                <div key={g.key} className="pb-2">
+                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold text-muted">{g.name}</p>
+                  <div className="grid grid-cols-2 gap-0.5">
+                    {g.items.map((x) => (
+                      <MenuLink key={x.href} x={x} compact />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <Link href={href(l, "/features")} className="mb-2 block rounded-xl bg-stone-50 px-3 py-2.5 text-center text-sm font-semibold text-brand-800">
+                {m.allFeatures}
               </Link>
-            ))}
+            </MobileSection>
+            <MobileSection title={m.solutions} open={mobileSection === "solutions"} onToggle={() => setMobileSection((s) => (s === "solutions" ? null : "solutions"))}>
+              {solutions.map((s) => (
+                <div key={s.title} className="pb-2">
+                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold text-muted">{s.title}</p>
+                  <div className="grid grid-cols-2 gap-0.5">
+                    {s.items.map((x) => (
+                      <MenuLink key={x.href} x={x} compact />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </MobileSection>
+            <Link href={href(l, "/pricing")} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-stone-50">
+              {d.nav.pricing}
+            </Link>
+            <MobileSection title={m.resources} open={mobileSection === "resources"} onToggle={() => setMobileSection((s) => (s === "resources" ? null : "resources"))}>
+              {resources.map((x) => (
+                <MenuLink key={x.href} x={x} />
+              ))}
+            </MobileSection>
+            <Link href={href(l, "/contact")} className="block rounded-xl px-4 py-3 text-sm font-medium hover:bg-stone-50">
+              {d.nav.contact}
+            </Link>
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
-              <Link href={altHref(l, path)} className="btn-outline"><Globe className="size-4" />{d.nav.lang}</Link>
-              <a href={appLinks.signIn} className="btn-outline">{d.nav.signIn}</a>
+              <Link href={altHref(l, path)} className="btn-outline">
+                <Globe className="size-4" />
+                {d.nav.lang}
+              </Link>
+              <a href={appLinks.signIn} className="btn-outline">
+                {d.nav.signIn}
+              </a>
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
     </header>
+  );
+}
+
+function MenuLink({ x, compact = false }: { x: Item; compact?: boolean }) {
+  const Icon = x.icon;
+  return (
+    <Link href={x.href} className={cn("group flex items-start gap-3 rounded-xl transition hover:bg-brand-50", compact ? "p-2" : "p-3")}>
+      <span className={cn("grid shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white", compact ? "size-7" : "size-9")}>
+        <Icon className={compact ? "size-3.5" : "size-4.5"} />
+      </span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold">
+          {x.label}
+          {x.badge && <span className="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800">{x.badge}</span>}
+        </span>
+        {x.body && <span className="block text-xs text-muted">{x.body}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function MobileSection({ title, open, onToggle, children }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium hover:bg-stone-50">
+        {title}
+        <ChevronDown className={cn("size-4 transition", open && "rotate-180")} />
+      </button>
+      {open && <div className="px-1 pb-1">{children}</div>}
+    </div>
   );
 }

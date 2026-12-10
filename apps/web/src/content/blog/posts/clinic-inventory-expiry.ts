@@ -37,7 +37,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-[مخزون كي كلينك](/features#inventory) فيه مخزن لكل تخصص، باتشات بتاريخ صلاحية، صرف الأقرب انتهاءً أولاً، تنبيه للنواقص والصلاحية، وأوامر شراء واستلام من الموردين. والخامات بتتخصم مع كل جلسة. اقرأ كمان: [حساب صافي الربح](/blog/clinic-net-profit-calculation).`,
+[مخزون كي كلينك](/features/inventory) فيه مخزن لكل تخصص، باتشات بتاريخ صلاحية، صرف الأقرب انتهاءً أولاً، تنبيه للنواقص والصلاحية، وأوامر شراء واستلام من الموردين. والخامات بتتخصم مع كل جلسة. اقرأ كمان: [حساب صافي الربح](/blog/clinic-net-profit-calculation).`,
     faq: [
       { q: "إيه الفرق بين FIFO وFEFO؟", a: "FIFO بيصرف الأقدم استلاماً، وFEFO بيصرف الأقرب في تاريخ الانتهاء. في الخامات الطبية FEFO أدق لأن الباتش الأحدث ممكن يكون صلاحيته أقصر." },
       { q: "لازم أسجل رقم الباتش؟", a: "يفضل جداً، خصوصاً للحقن والفيلر، عشان لو حصلت مشكلة في منتج تعرف أنهي مرضى خدوا منه." },
@@ -76,7 +76,7 @@ If the clinic does dental and aesthetics, give each its own store: dental materi
 
 ## In KeClinic
 
-[KeClinic stock](/en/features#inventory) has a store per specialty, batches with expiry dates, first-expiry-first-out, low-stock and expiry alerts, and purchase orders and receipts from suppliers. Consumables are deducted with every session. Read next: [calculating net profit](/en/blog/clinic-net-profit-calculation).`,
+[KeClinic stock](/en/features/inventory) has a store per specialty, batches with expiry dates, first-expiry-first-out, low-stock and expiry alerts, and purchase orders and receipts from suppliers. Consumables are deducted with every session. Read next: [calculating net profit](/en/blog/clinic-net-profit-calculation).`,
     faq: [
       { q: "What's the difference between FIFO and FEFO?", a: "FIFO uses the oldest received first; FEFO uses the one closest to expiry first. For medical consumables FEFO is more accurate, because a newer batch may expire sooner." },
       { q: "Do I need to record batch numbers?", a: "It's strongly recommended, especially for injectables and fillers, so that if a product has a problem you know which patients received it." },

@@ -39,7 +39,7 @@ export const post: Post = {
 
 ## كي كلينك بيجاوب إزاي؟
 
-[كي كلينك](/features) معمول لمصر والسعودية، بيمنع تعارض الأجهزة والغرف، فيه [استقبال وطابور](/features#reception)، [حجز أونلاين](/features#booking)، [خزنة](/features#cash)، [عمولات](/features#team)، [ملف طبي لكل تخصص](/features#medical) و[CRM](/features#crm). والفاتورة الإلكترونية جاية قريباً. وكله [مجاني دلوقتي](/pricing). شوف كمان: [عيادات مصر](/egypt) و[عيادات السعودية](/saudi).`,
+[كي كلينك](/features) معمول لمصر والسعودية، بيمنع تعارض الأجهزة والغرف، فيه [استقبال وطابور](/features/reception)، [حجز أونلاين](/features/booking)، [خزنة](/features/cash)، [عمولات](/features/team)، [ملف طبي لكل تخصص](/features/medical) و[CRM](/features/crm). والفاتورة الإلكترونية جاية قريباً. وكله [مجاني دلوقتي](/pricing). شوف كمان: [عيادات مصر](/egypt) و[عيادات السعودية](/saudi).`,
     faq: [
       { q: "برنامج سحابي ولا على جهاز العيادة؟", a: "السحابي بيشتغل من أي جهاز ومن غير سيرفر في العيادة، وبتاخد نسخة احتياطية يومية من غير ما تفكر. اتأكد بس إن البيانات منفصلة لكل عيادة ومشفرة." },
       { q: "أنقل بياناتي القديمة إزاي؟", a: "اطلب من الشركة تساعدك تنقل ملف المرضى والخدمات من Excel. أي برنامج جاد لازم يعرض ده." },
@@ -80,7 +80,7 @@ Trial the system for a week on a real day, with your receptionist and not only t
 
 ## How KeClinic answers
 
-[KeClinic](/en/features) is built for Egypt and Saudi Arabia, prevents device and room clashes, and has a [front desk and queue](/en/features#reception), [online booking](/en/features#booking), a [cash drawer](/en/features#cash), [commissions](/en/features#team), [medical records per specialty](/en/features#medical) and a [CRM](/en/features#crm). E-invoicing is coming soon. And it's all [free right now](/en/pricing). See also: [clinics in Egypt](/en/egypt) and [clinics in Saudi Arabia](/en/saudi).`,
+[KeClinic](/en/features) is built for Egypt and Saudi Arabia, prevents device and room clashes, and has a [front desk and queue](/en/features/reception), [online booking](/en/features/booking), a [cash drawer](/en/features/cash), [commissions](/en/features/team), [medical records per specialty](/en/features/medical) and a [CRM](/en/features/crm). E-invoicing is coming soon. And it's all [free right now](/en/pricing). See also: [clinics in Egypt](/en/egypt) and [clinics in Saudi Arabia](/en/saudi).`,
     faq: [
       { q: "Cloud or installed on a clinic computer?", a: "Cloud works from any device without a server in the clinic, and backups happen daily without you thinking about it. Just make sure each clinic's data is separate and encrypted." },
       { q: "How do I move my old data?", a: "Ask the vendor to help import patients and services from Excel. Any serious vendor should offer it." },

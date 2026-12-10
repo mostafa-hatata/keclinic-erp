@@ -40,7 +40,7 @@ export const post: Post = {
 
 ## من غير ما تكتب كود
 
-[KePixel](https://kepixel.online) بيعمل التتبع من السيرفر لميتا وجوجل وتيك توك وسناب، وبيظبط إزالة التكرار بين البكسل والسيرفر وجودة المطابقة. ولما تكامله مع كي كلينك يخلص ([بيتبني دلوقتي](/features#integrations))، الحجز والزيارة والفاتورة هيتبعتوا أوتوماتيك من [CRM كي كلينك](/features#crm) من غير أي بيانات طبية.
+[KePixel](https://kepixel.online) بيعمل التتبع من السيرفر لميتا وجوجل وتيك توك وسناب، وبيظبط إزالة التكرار بين البكسل والسيرفر وجودة المطابقة. ولما تكامله مع كي كلينك يخلص ([بيتبني دلوقتي](/features/integrations))، الحجز والزيارة والفاتورة هيتبعتوا أوتوماتيك من [CRM كي كلينك](/features/crm) من غير أي بيانات طبية.
 
 اقرأ كمان: [إعلاناتك جابت كام مريض بجد؟](/blog/clinic-ad-roi-per-patient)`,
     faq: [
@@ -83,7 +83,7 @@ This matters most in healthcare:
 
 ## Without writing code
 
-[KePixel](https://kepixel.online) handles server-side tracking for Meta, Google, TikTok and Snapchat, including pixel/server deduplication and match quality. Once its KeClinic integration is done ([being built now](/en/features#integrations)), bookings, visits and invoices will be sent automatically from [KeClinic's CRM](/en/features#crm) with no medical data.
+[KePixel](https://kepixel.online) handles server-side tracking for Meta, Google, TikTok and Snapchat, including pixel/server deduplication and match quality. Once its KeClinic integration is done ([being built now](/en/features/integrations)), bookings, visits and invoices will be sent automatically from [KeClinic's CRM](/en/features/crm) with no medical data.
 
 Read next: [how many real patients did your ads bring?](/en/blog/clinic-ad-roi-per-patient)`,
     faq: [

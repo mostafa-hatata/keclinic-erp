@@ -1,5 +1,8 @@
 import type { Dict } from "@/content/ar";
-import type { Locale } from "@/lib/site";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { href, type Locale } from "@/lib/site";
+import { BlogTeaser, PricingTeaser } from "@/components/sections/home-teasers";
 import { Hero } from "@/components/sections/hero";
 import { Journey } from "@/components/sections/journey";
 import { Calculator } from "@/components/sections/calculator";
@@ -21,14 +24,22 @@ export function HomePage({ d }: { d: Dict }) {
       <Bento d={d} />
       <Everything d={d} />
       <Stats d={d} />
-      <Calculator l={l} />
-      <Markets d={d} />
       <Specialties d={d} />
+      <Markets d={d} />
+      <Calculator l={l} />
       <Compare d={d} />
+      <PricingTeaser d={d} />
       <Steps d={d} />
       <Family d={d} />
+      <BlogTeaser d={d} />
       <section className="container-x grid gap-10 py-24 lg:grid-cols-[1fr_1.4fr]">
-        <SectionHeading title={d.home.faq.title} />
+        <div>
+          <SectionHeading title={d.home.faq.title} />
+          <Link href={href(l, "/faq")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
+            {d.faqPage.eyebrow}
+            <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+          </Link>
+        </div>
         <Faq items={d.home.faq.items} />
       </section>
       <CtaBand d={d} />
