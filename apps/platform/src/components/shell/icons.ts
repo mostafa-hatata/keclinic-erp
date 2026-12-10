@@ -31,6 +31,9 @@ import {
   MapPinned,
   FolderLock,
   Coins,
+  Building2,
+  WalletCards,
+  UserRound,
 } from "lucide-react";
 
 export const navIcons = {
@@ -67,5 +70,8 @@ export const navIcons = {
   earnings: Coins,
   places: MapPinned,
   shared: FolderLock,
+  clinic: Building2,
+  billing: WalletCards,
+  profile: UserRound,
 } as const;
 export type NavIcon = keyof typeof navIcons;

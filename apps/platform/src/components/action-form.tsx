@@ -9,6 +9,7 @@ export function ActionForm({
   errors,
   className,
   notices,
+  success,
   children,
 }: {
   action: (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
@@ -18,7 +19,9 @@ export function ActionForm({
   className?: string;
   /** Result codes that are news, not failures (shown in amber, e.g. "invite_sent") */
   notices?: string[];
-  children: React.ReactNode;
+  /** Shown next to the button after a successful submit */
+  success?: string;
+  children?: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
@@ -33,7 +36,8 @@ export function ActionForm({
           {errors[state.error] ?? errors.default}
         </p>
       )}
-      <div className="col-span-full flex justify-end">
+      <div className="col-span-full flex items-center justify-end gap-3">
+        {success && state?.ok && !pending && <span role="status" className="text-sm text-emerald-700">{success}</span>}
         <button className="btn-primary" disabled={pending}>{pending ? pendingLabel : submitLabel}</button>
       </div>
     </form>

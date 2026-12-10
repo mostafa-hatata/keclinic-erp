@@ -228,6 +228,13 @@ export async function addSpecialty(form: FormData): Promise<void> {
       .update(schema.clinicSettings)
       .set({ specialties: [...ctx.settings.specialties, key] })
       .where(eq(schema.clinicSettings.organizationId, ctx.orgId));
+    // added before and removed later: turn its paused services back on instead of copying them twice
+    const restored = await tx
+      .update(schema.service)
+      .set({ active: true })
+      .where(and(eq(schema.service.organizationId, ctx.orgId), eq(schema.service.specialty, key)))
+      .returning({ id: schema.service.id });
+    if (restored.length) return;
     const rows = servicesForSpecialties([key]).map((s) => ({
       id: newId("svc"),
       organizationId: ctx.orgId,
@@ -244,6 +251,7 @@ export async function addSpecialty(form: FormData): Promise<void> {
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "specialty.added", entity: "organization", entityId: ctx.orgId, data: { key } });
   revalidatePath("/services");
   revalidatePath("/settings");
+  revalidatePath("/clinic");
 }
 
 /* ------------------------------------------------------------ settings */
