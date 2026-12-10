@@ -1,7 +1,7 @@
 import { and, eq, gt, lt, ne, notInArray, or, sql } from "drizzle-orm";
 import type { DB } from "../client";
 import { appointment, patientPackage } from "../schema";
-import type { Conn } from "./common";
+import { nextNumber, type Conn } from "./common";
 import { consumeForService } from "./inventory";
 import { DomainError } from "./money";
 
@@ -44,7 +44,7 @@ export type AppointmentStatus = (typeof appointment.$inferSelect)["status"];
  */
 export async function changeAppointmentStatus(
   db: DB,
-  input: { organizationId: string; userId: string | null; appointmentId: string; status: AppointmentStatus; reason?: string | null },
+  input: { organizationId: string; userId: string | null; appointmentId: string; status: AppointmentStatus; reason?: string | null; timeZone?: string },
 ) {
   if ((input.status === "cancelled" || input.status === "no_show") && !input.reason?.trim()) throw new DomainError("reason_required");
   return db.transaction(async (tx) => {
@@ -74,9 +74,17 @@ export async function changeAppointmentStatus(
         shortages = await consumeForService(tx, { organizationId: input.organizationId, serviceId: a.serviceId, appointmentId: a.id, userId: input.userId });
       }
     }
+    const now = new Date();
+    const desk: Partial<typeof appointment.$inferInsert> = {};
+    // checking in (or jumping straight to the doctor) gives the patient a queue number for the day
+    if ((input.status === "arrived" || input.status === "in_session" || input.status === "completed") && !a.checkedInAt) {
+      desk.checkedInAt = now;
+      desk.queueNumber = await nextNumber(tx, input.organizationId, `queue:${dayKey(now, input.timeZone)}`);
+    }
+    if ((input.status === "in_session" || input.status === "completed") && !a.startedAt) desk.startedAt = now;
     await tx
       .update(appointment)
-      .set({ status: input.status, statusReason: input.reason?.trim() || null })
+      .set({ status: input.status, statusReason: input.reason?.trim() || null, ...desk })
       .where(eq(appointment.id, a.id));
     return { shortages };
   });
@@ -100,3 +108,8 @@ export async function usablePackages(db: Conn, organizationId: string, patientId
 }
 
 export const CANCEL_REASONS = ["patient_request", "schedule_conflict", "price", "sick", "travel", "no_reply", "other"] as const;
+
+/** "YYYY-MM-DD" of `at` in the clinic's zone (queue numbers restart every day). */
+export function dayKey(at: Date, timeZone = "UTC"): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}

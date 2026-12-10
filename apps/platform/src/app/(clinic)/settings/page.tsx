@@ -2,7 +2,11 @@ import { SPECIALTIES } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
-import { addSpecialty, updateClinic } from "@/server/actions/clinic";
+import { addSpecialty, setOnlineBooking, updateClinic } from "@/server/actions/clinic";
+import { db, schema } from "@keclinic/db";
+import { eq } from "drizzle-orm";
+import { Globe } from "lucide-react";
+import { env } from "@/lib/env";
 import { OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
 import { PlanPicker } from "./plan-picker";
@@ -10,10 +14,13 @@ import { PlanPicker } from "./plan-picker";
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const [ctx, { t, locale }] = await Promise.all([requirePermission("settings", "read"), getI18n()]);
+  const [ctx, { t, f, locale }] = await Promise.all([requirePermission("settings", "read"), getI18n()]);
   const s = t.settings;
   const editable = can(ctx.role, "settings", "update");
   const missing = SPECIALTIES.filter((sp) => !ctx.settings.specialties.includes(sp.key));
+  const [org] = await db.select({ slug: schema.organization.slug }).from(schema.organization).where(eq(schema.organization.id, ctx.orgId)).limit(1);
+  const bookingUrl = org?.slug ? `${env.appUrl}/book/${org.slug}` : null;
+  const ob = f.settings;
   const name = (sp: (typeof SPECIALTIES)[number]) => (locale === "ar" ? sp.nameAr : sp.nameEn);
 
   return (
@@ -45,6 +52,26 @@ export default async function SettingsPage() {
           labels={{ ...s.planPick, save: t.common.save, saving: t.common.loading, saved: s.saved, error: t.common.error }}
         />
       </section>
+
+      {ctx.features.has("online_booking") && bookingUrl && (
+        <section className="card space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-semibold"><Globe className="size-4 text-brand-600" />{ob.title}</h2>
+            <span className={ctx.settings.onlineBooking ? "badge bg-emerald-50 text-emerald-700" : "badge bg-zinc-100 text-zinc-600"}>{ctx.settings.onlineBooking ? ob.on : ob.off}</span>
+          </div>
+          <p className="text-sm text-muted">{ob.hint}</p>
+          <div>
+            <p className="label">{ob.link}</p>
+            <a href={bookingUrl} target="_blank" rel="noreferrer" className="block break-all rounded-lg bg-zinc-50 px-3 py-2 text-sm text-brand-700" dir="ltr">{bookingUrl}</a>
+          </div>
+          {editable && (
+            <form action={setOnlineBooking}>
+              <input type="hidden" name="on" value={String(!ctx.settings.onlineBooking)} />
+              <button className={ctx.settings.onlineBooking ? "btn-outline" : "btn-primary"}>{ctx.settings.onlineBooking ? ob.turnOff : ob.turnOn}</button>
+            </form>
+          )}
+        </section>
+      )}
 
       {editable && missing.length > 0 && (
         <section className="card p-5">

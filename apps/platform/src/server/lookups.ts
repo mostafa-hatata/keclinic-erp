@@ -47,13 +47,38 @@ export async function lookupPackages(orgId: string) {
   return rows.map((r) => ({ ...r, price: Number(r.price) }));
 }
 
+/**
+ * Doctors who take appointments (calendar columns, booking forms, online booking).
+ * A member is bookable when their team profile says so; members without a profile
+ * count when their role is doctor. A clinic that has set nobody up yet gets every member.
+ */
 export async function lookupProviders(orgId: string) {
-  return db
-    .select({ id: schema.user.id, name: schema.user.name, role: schema.member.role })
+  const rows = await db
+    .select({
+      id: schema.user.id,
+      name: schema.user.name,
+      role: schema.member.role,
+      title: schema.staffProfile.title,
+      color: schema.staffProfile.color,
+      bookable: schema.staffProfile.bookable,
+      bookableOnline: schema.staffProfile.bookableOnline,
+    })
     .from(schema.member)
     .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+    .leftJoin(schema.staffProfile, and(eq(schema.staffProfile.userId, schema.member.userId), eq(schema.staffProfile.organizationId, schema.member.organizationId)))
     .where(eq(schema.member.organizationId, orgId))
     .orderBy(asc(schema.user.name));
+  const docs = rows.filter((r) => r.bookable ?? r.role.split(",").map((x) => x.trim()).includes("doctor"));
+  return (docs.length ? docs : rows).map((r) => ({ ...r, bookableOnline: r.bookableOnline ?? true }));
+}
+
+/** Working hours per doctor and weekday, in minutes since midnight. */
+export async function lookupWorkingHours(orgId: string) {
+  return db
+    .select({ userId: schema.workingHours.userId, weekday: schema.workingHours.weekday, start: schema.workingHours.startMinute, end: schema.workingHours.endMinute })
+    .from(schema.workingHours)
+    .where(eq(schema.workingHours.organizationId, orgId))
+    .orderBy(asc(schema.workingHours.weekday), asc(schema.workingHours.startMinute));
 }
 
 export async function lookupResources(orgId: string) {
@@ -66,7 +91,7 @@ export async function lookupResources(orgId: string) {
 
 export async function lookupWarehouses(orgId: string) {
   return db
-    .select({ id: schema.warehouse.id, name: schema.warehouse.name, isDefault: schema.warehouse.isDefault })
+    .select({ id: schema.warehouse.id, name: schema.warehouse.name, isDefault: schema.warehouse.isDefault, specialty: schema.warehouse.specialty })
     .from(schema.warehouse)
     .where(eq(schema.warehouse.organizationId, orgId))
     .orderBy(sql`${schema.warehouse.isDefault} desc`, asc(schema.warehouse.name));

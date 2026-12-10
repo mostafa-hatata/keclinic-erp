@@ -8,19 +8,24 @@ import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { addDays, todayIn } from "@/lib/time";
 import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
-import { createProductAction, createWarehouseAction } from "@/server/actions/modules";
+import { createProductAction, createWarehouseAction, setWarehouseSpecialtyAction } from "@/server/actions/modules";
+import { SPECIALTIES } from "@keclinic/db";
 import { lookupWarehouses } from "@/server/lookups";
 import { requirePermission } from "@/server/tenant";
 
 export const metadata = { title: "Stock" };
 
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
-  const [ctx, { m, t, locale }, sp] = await Promise.all([requirePermission("inventory", "read"), getI18n(), searchParams]);
+  const [ctx, { m, t, f, locale }, sp] = await Promise.all([requirePermission("inventory", "read"), getI18n(), searchParams]);
   const s = m.stock;
   const cur = ctx.settings.currency;
   const tz = ctx.settings.timezone;
   const today = todayIn(tz);
   const soon = addDays(today, 60);
+  const spName = (k: string) => {
+    const sp = SPECIALTIES.find((x) => x.key === k);
+    return sp ? (locale === "ar" ? sp.nameAr : sp.nameEn) : k;
+  };
   const [levels, warehouses, expiring] = await Promise.all([
     stockLevels(db, ctx.orgId),
     lookupWarehouses(ctx.orgId),
@@ -164,11 +169,28 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             </section>
             <section className="card p-5">
               <h2 className="mb-3 flex items-center gap-2 font-semibold"><Warehouse className="size-4 text-brand-600" />{s.warehouses}</h2>
-              <ul className="mb-4 flex flex-wrap gap-2">
-                {warehouses.map((w) => <li key={w.id} className={cn("badge py-1", w.isDefault ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-800")}>{w.name}</li>)}
+              <p className="mb-3 text-xs text-muted">{f.stores.hint}</p>
+              <ul className="mb-4 space-y-2">
+                {warehouses.map((w) => (
+                  <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-2">
+                    <span className={cn("badge py-1", w.isDefault ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-800")}>{w.name}</span>
+                    <form action={setWarehouseSpecialtyAction} className="flex items-center gap-1">
+                      <input type="hidden" name="id" value={w.id} />
+                      <select name="specialty" defaultValue={w.specialty ?? ""} className="input w-auto py-1 text-xs" aria-label={f.stores.specialty}>
+                        <option value="">{f.stores.general}</option>
+                        {ctx.settings.specialties.map((k) => <option key={k} value={k}>{spName(k)}</option>)}
+                      </select>
+                      <button className="btn-ghost px-2 py-1 text-xs">{t.common.save}</button>
+                    </form>
+                  </li>
+                ))}
               </ul>
               <ActionForm action={createWarehouseAction} submitLabel={s.addWarehouse} pendingLabel={t.common.loading} errors={m.errors} className="grid gap-2">
                 <input name="name" className="input" placeholder={s.addWarehouse} required minLength={2} maxLength={80} />
+                <select name="specialty" defaultValue="" className="input" aria-label={f.stores.specialty}>
+                  <option value="">{f.stores.general}</option>
+                  {ctx.settings.specialties.map((k) => <option key={k} value={k}>{f.stores.specialty}: {spName(k)}</option>)}
+                </select>
               </ActionForm>
             </section>
           </div>
