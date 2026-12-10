@@ -4,7 +4,7 @@
  */
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, sql } from "../client";
 import { newId } from "../ids";
 import {
@@ -173,7 +173,7 @@ describe("modules (integration)", { skip: !enabled }, () => {
   });
 
   it("corrects what a completed visit used, warning when stock runs out and returning the rest", async () => {
-    const [done] = await db.select({ id: appointment.id }).from(appointment).where(eq(appointment.status, "completed")).limit(1);
+    const [done] = await db.select({ id: appointment.id }).from(appointment).where(and(eq(appointment.organizationId, orgId), eq(appointment.status, "completed"))).limit(1);
     const before = await visitMaterials(db, orgId, done!.id);
     assert.deepEqual(before.map((m) => [m.productId, m.used, m.short]), [[productId, 2, 0]]);
     // the doctor used 2 more gel than planned; only 1 is on hand
@@ -187,7 +187,7 @@ describe("modules (integration)", { skip: !enabled }, () => {
     assert.deepEqual((await visitMaterials(db, orgId, done!.id)).map((m) => [m.used, m.short]), [[1, 0]]);
     assert.equal((await stockLevels(db, orgId)).find((l) => l.productId === productId)?.onHand, 2);
     // only completed visits can be corrected
-    const [open] = await db.select({ id: appointment.id }).from(appointment).where(eq(appointment.status, "no_show")).limit(1);
+    const [open] = await db.select({ id: appointment.id }).from(appointment).where(and(eq(appointment.organizationId, orgId), eq(appointment.status, "no_show"))).limit(1);
     await assert.rejects(adjustVisitMaterials(db, { organizationId: orgId, appointmentId: open!.id, items: [{ productId, quantity: 1 }] }), /not_completed/);
   });
 
