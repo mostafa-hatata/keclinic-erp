@@ -17,3 +17,14 @@
 
 body { @apply bg-canvas text-[oklch(0.24_0.02_250)] antialiased; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@keyframes aurora { 0% { transform: translate3d(0,0,0) rotate(0deg); } 100% { transform: translate3d(5%,-6%,0) rotate(14deg); } }
+@keyframes beam { to { offset-distance: 100%; } }
+@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.aurora { animation: aurora 16s ease-in-out infinite alternate; }
+.beam { animation: beam var(--beam-duration, 9s) linear infinite; }
+.shimmer-text {
+  background: linear-gradient(110deg, var(--color-brand-700) 35%, var(--color-brand-200) 50%, var(--color-brand-700) 65%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 3s linear infinite;
+}
