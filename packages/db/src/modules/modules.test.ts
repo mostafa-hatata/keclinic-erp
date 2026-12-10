@@ -21,6 +21,7 @@ import {
 import {
   addExpense,
   addPayment,
+  adjustVisitMaterials,
   changeAppointmentStatus,
   closeCashSession,
   computeTotals,
@@ -31,6 +32,7 @@ import {
   patientBalance,
   receiveStock,
   stockLevels,
+  visitMaterials,
   voidInvoice,
 } from "./index";
 
@@ -168,6 +170,25 @@ describe("modules (integration)", { skip: !enabled }, () => {
     const c3 = await findConflicts(db, { organizationId: orgId, resourceId, startsAt: new Date(start.getTime() + 125 * 6e4), endsAt: new Date(start.getTime() + 140 * 6e4) });
     assert.equal(c1.length, 1);
     assert.equal(c3.length, 0);
+  });
+
+  it("corrects what a completed visit used, warning when stock runs out and returning the rest", async () => {
+    const [done] = await db.select({ id: appointment.id }).from(appointment).where(eq(appointment.status, "completed")).limit(1);
+    const before = await visitMaterials(db, orgId, done!.id);
+    assert.deepEqual(before.map((m) => [m.productId, m.used, m.short]), [[productId, 2, 0]]);
+    // the doctor used 2 more gel than planned; only 1 is on hand
+    const more = await adjustVisitMaterials(db, { organizationId: orgId, appointmentId: done!.id, items: [{ productId, quantity: 4 }] });
+    assert.deepEqual(more.shortages, [{ productId, shortage: 1 }]);
+    assert.deepEqual((await visitMaterials(db, orgId, done!.id)).map((m) => [m.used, m.short]), [[4, 1]]);
+    assert.equal((await stockLevels(db, orgId)).find((l) => l.productId === productId)?.onHand, -1);
+    // then it turns out only 1 was used: 3 go back and the shortage is cleared
+    const less = await adjustVisitMaterials(db, { organizationId: orgId, appointmentId: done!.id, items: [{ productId, quantity: 1 }] });
+    assert.deepEqual(less.shortages, []);
+    assert.deepEqual((await visitMaterials(db, orgId, done!.id)).map((m) => [m.used, m.short]), [[1, 0]]);
+    assert.equal((await stockLevels(db, orgId)).find((l) => l.productId === productId)?.onHand, 2);
+    // only completed visits can be corrected
+    const [open] = await db.select({ id: appointment.id }).from(appointment).where(eq(appointment.status, "no_show")).limit(1);
+    await assert.rejects(adjustVisitMaterials(db, { organizationId: orgId, appointmentId: open!.id, items: [{ productId, quantity: 1 }] }), /not_completed/);
   });
 
   it("builds a finance report", async () => {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
-import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, Vault } from "lucide-react";
+import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, TriangleAlert, Vault } from "lucide-react";
 import { db, getOpenCashSession, schema } from "@keclinic/db";
 import { Section } from "@/components/ui/page-header";
 import { PageHeader } from "@/components/ui/page-header";
@@ -48,6 +48,8 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
         serviceEn: schema.service.nameEn,
         invTotal: sql<string | null>`(select i.total from invoice i where i.appointment_id = "appointment"."id" and i.status <> 'void' limit 1)`,
         invPaid: sql<string | null>`(select i.paid from invoice i where i.appointment_id = "appointment"."id" and i.status <> 'void' limit 1)`,
+        // the visit took more materials than were in stock (net of anything returned)
+        stockShort: sql<boolean>`(select coalesce(-sum(sm.quantity) filter (where sm.note = 'shortage'), 0) > coalesce(sum(sm.quantity) filter (where sm.type = 'return'), 0) from stock_movement sm where sm.ref_type = 'appointment' and sm.ref_id = "appointment"."id")`,
       })
       .from(schema.appointment)
       .innerJoin(schema.patient, eq(schema.patient.id, schema.appointment.patientId))
@@ -170,6 +172,9 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                       {col.key === "inside" && <span className="badge bg-violet-50 text-violet-700">{mins(r.startedAt)}′</span>}
                       {late && <span className="badge bg-red-50 text-red-700">{d.late}</span>}
                       {r.patientPackageId && <span className="badge gap-1 bg-brand-50 text-brand-700"><Package className="size-3" />{d.noCharge}</span>}
+                      {r.stockShort && ctx.features.has("inventory") && (
+                        <Link href={`/appointments?d=${todayIn(tz)}&a=${r.id}`} className="badge gap-1 bg-red-50 text-red-700 hover:bg-red-100"><TriangleAlert className="size-3" />{m.stock.shortBadge}</Link>
+                      )}
                     </div>
                     {can(ctx.role, "appointment", "update") && (
                       <div className="flex flex-wrap gap-1.5">

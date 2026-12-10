@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import { CalendarDays, ChevronLeft, ChevronRight, Cpu, Package, Receipt, Stethoscope, UserRound, X } from "lucide-react";
-import { db, schema } from "@keclinic/db";
+import { db, schema, visitMaterials } from "@keclinic/db";
 import { StatusBadge } from "@/components/status-badge";
 import { PageHeader, Section } from "@/components/ui/page-header";
 import { getI18n } from "@/lib/i18n";
@@ -9,10 +9,12 @@ import { can } from "@/lib/permissions";
 import { addDays, dayRange, isDateString, layoutLanes, minutesInZone, todayIn, weekStart, zonedToUtc } from "@/lib/time";
 import { cn, formatMoney, formatTime } from "@/lib/utils";
 import { createAppointment, updateAppointmentStatus } from "@/server/actions/clinic";
+import { adjustVisitMaterialsAction } from "@/server/actions/modules";
 import { lookupPatients, lookupProviders, lookupResources, lookupServices } from "@/server/lookups";
 import { requireFeature, requirePermission } from "@/server/tenant";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { BookingForm } from "./booking-form";
+import { MaterialsForm } from "./materials-form";
 import { StatusForm } from "./status-form";
 
 export const metadata = { title: "Calendar" };
@@ -94,6 +96,18 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const providers = own ? allProviders.filter((p) => p.id === ctx.user.id) : allProviders;
   const svcName = (r: (typeof rows)[number]) => (locale === "ar" ? r.serviceAr : r.serviceEn) ?? "—";
   const selected = rows.find((r) => r.id === sp.a);
+  // a finished visit shows what it took from stock, and the doctor can correct it
+  const showMaterials = !!selected && selected.status === "completed" && ctx.features.has("inventory") && can(ctx.role, "appointment", "update");
+  const [materials, stockProducts] = showMaterials
+    ? await Promise.all([
+        visitMaterials(db, ctx.orgId, selected.id),
+        db
+          .select({ id: schema.product.id, name: schema.product.name, unit: schema.product.unit })
+          .from(schema.product)
+          .where(and(eq(schema.product.organizationId, ctx.orgId), eq(schema.product.active, true), eq(schema.product.kind, "consumable")))
+          .orderBy(asc(schema.product.name)),
+      ])
+    : [[], []];
   const qs = (patch: Partial<SP>) => {
     const p = new URLSearchParams();
     const merged = { d: day, v: view, by, ...patch };
@@ -255,6 +269,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 reasons={c.reasons}
                 l={{ reason: c.reason, reasonHint: c.reasonHint, notes: c.notes, save: t.common.save }}
                 errors={{ ...m.errors, ...fl.errors }}
+              />
+            )}
+            {showMaterials && (
+              <MaterialsForm
+                action={adjustVisitMaterialsAction}
+                id={selected.id}
+                used={materials.map((u) => ({ ...u, shortLabel: m.stock.shortAtVisit(u.short) }))}
+                products={stockProducts.filter((p) => !materials.some((u) => u.productId === p.id))}
+                l={{ title: m.stock.visitMaterials, hint: m.stock.visitMaterialsHint, none: m.stock.noneUsed, add: m.stock.addMaterial, quantity: m.stock.quantity, save: t.common.save, saved: m.stock.saved, shortWarning: m.stock.shortWarning }}
+                errors={{ ...m.errors, default: t.common.error }}
               />
             )}
             {ctx.features.has("billing") && can(ctx.role, "billing", "collect") && (
