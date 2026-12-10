@@ -9,6 +9,7 @@ import { AnimatedList } from "@/components/ui/animated-list";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { Section } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
+import { PatientCrmCard } from "@/components/crm/patient-crm-card";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
@@ -90,6 +91,8 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
         <StatCard label={pt.visits} value={visits.filter((v) => v.a.status === "completed").length} locale={locale} icon={Clock} hint={stats?.lastVisit ? `${pt.lastVisit}: ${formatDate(new Date(stats.lastVisit), tz, locale)}` : undefined} />
         <StatCard label={pt.noShows} value={stats?.noShows ?? 0} locale={locale} icon={CalendarX2} tone={(stats?.noShows ?? 0) > 1 ? "bad" : "info"} />
       </div>
+
+      {ctx.features.has("crm") && can(ctx.role, "crm", "read") && <PatientCrmCard patientId={p.id} phone={p.phone} name={p.fullName} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={pt.visits}>

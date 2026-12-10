@@ -2,6 +2,7 @@ import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import type { NavGroup } from "@/components/sidebar-nav";
+import { crmDictionaries } from "@/lib/dict-crm";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
@@ -22,9 +23,11 @@ export default async function ClinicLayout({ children }: { children: React.React
 
   const showInventory = f.has("inventory") && can(r, "inventory", "read");
   const showBilling = f.has("billing") && can(r, "billing", "read");
+  const showCrm = f.has("crm") && can(r, "crm", "read");
+  const cd = crmDictionaries[locale];
   const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
   const { start: dayStart, end: dayEnd } = dayRange(todayIn(ctx.settings.timezone), ctx.settings.timezone);
-  const [lowItems, [unpaid], [expiring], cashSession, [waitingNow]] = await Promise.all([
+  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow]] = await Promise.all([
     showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
     showBilling
       ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
@@ -33,6 +36,15 @@ export default async function ClinicLayout({ children }: { children: React.React
       ? db.select({ n: count() }).from(schema.stockBatch).where(and(eq(schema.stockBatch.organizationId, ctx.orgId), gt(schema.stockBatch.quantity, "0"), lte(schema.stockBatch.expiresAt, soon)))
       : Promise.resolve([{ n: 0 }]),
     showBilling ? getOpenCashSession(db, ctx.orgId) : Promise.resolve(null),
+    showCrm
+      ? db
+          .select({
+            tasks: sql<number>`(select count(*)::int from crm_task t where t.organization_id = ${ctx.orgId} and t.status = 'open' and t.due_at < now() + interval '12 hours')`,
+            recalls: sql<number>`(select count(*)::int from crm_recall c where c.organization_id = ${ctx.orgId} and c.status = 'due' and c.due_at <= now())`,
+            leads: sql<number>`(select count(*)::int from crm_lead l where l.organization_id = ${ctx.orgId} and l.stage = 'new')`,
+          })
+          .from(sql`(select 1) x`)
+      : Promise.resolve([{ tasks: 0, recalls: 0, leads: 0 }]),
     db
       .select({ n: count() })
       .from(schema.appointment)
@@ -64,6 +76,20 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/patients", label: t.nav.patients, icon: "patients" },
       ],
     },
+    ...(showCrm
+      ? [
+          {
+            label: cd.group,
+            items: [
+              { href: "/crm", label: cd.nav.overview, icon: "crm" as const },
+              { href: "/crm/leads", label: cd.nav.leads, icon: "leads" as const, badge: crmDue?.leads },
+              { href: "/crm/tasks", label: cd.nav.tasks, icon: "tasks" as const, badge: crmDue?.tasks },
+              { href: "/crm/recalls", label: cd.nav.recalls, icon: "recalls" as const, badge: crmDue?.recalls },
+              { href: "/crm/campaigns", label: cd.nav.campaigns, icon: "campaigns" as const },
+            ],
+          },
+        ]
+      : []),
     ...(showBilling
       ? [
           {
@@ -111,6 +137,7 @@ export default async function ClinicLayout({ children }: { children: React.React
   const quick: QuickAction[] = [
     ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: front.desk.walkIn, href: "/reception", icon: "reception" as const }] : []),
     ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: sd.newBooking, href: "/appointments#new", icon: "newBooking" as const }] : []),
+    ...(showCrm && can(r, "crm", "manage") ? [{ label: cd.newLead, href: "/crm/leads?new=1", icon: "newLead" as const }] : []),
     ...(can(r, "patient", "create") ? [{ label: sd.newPatient, href: "/patients?new=1", icon: "newPatient" as const }] : []),
     ...(showBilling && can(r, "billing", "collect") ? [{ label: sd.newInvoice, href: "/finance/invoices/new", icon: "newInvoice" as const }] : []),
     ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),

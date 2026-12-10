@@ -16,6 +16,7 @@ export const statements = {
   report: ["read"],
   settings: ["read", "update"],
   team: ["read", "manage"],
+  crm: ["read", "manage"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -29,6 +30,7 @@ const all = {
   report: ["read"],
   settings: ["read", "update"],
   team: ["read", "manage"],
+  crm: ["read", "manage"],
 } as const;
 
 export const roles = {
@@ -40,6 +42,7 @@ export const roles = {
     service: ["read"],
     inventory: ["read"],
     settings: ["read"],
+    crm: ["read"],
   }),
   reception: ac.newRole({
     patient: ["read", "create", "update"],
@@ -48,6 +51,7 @@ export const roles = {
     billing: ["read", "collect"],
     inventory: ["read"],
     settings: ["read"],
+    crm: ["read", "manage"],
   }),
   accountant: ac.newRole({
     patient: ["read"],
@@ -58,6 +62,7 @@ export const roles = {
     report: ["read"],
     settings: ["read"],
     team: ["read"],
+    crm: ["read"],
   }),
 };
 
