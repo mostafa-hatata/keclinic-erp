@@ -1,0 +1,92 @@
+import type { FeatureId } from "./features";
+
+/**
+ * "What's new" on the site (/changelog and /en/changelog), newest first.
+ * Add an entry whenever something ships that a clinic would notice.
+ * `features` links the entry to sections of /features.
+ */
+export type ChangelogEntry = {
+  date: string; // YYYY-MM-DD
+  features: FeatureId[];
+  ar: { title: string; body: string; points?: string[] };
+  en: { title: string; body: string; points?: string[] };
+};
+
+export const changelog: ChangelogEntry[] = [
+  {
+    date: "2026-12-10",
+    features: ["freelance"],
+    ar: {
+      title: "حسابات للدكاترة الفري لانس",
+      body: "الدكتور اللي بيشتغل في أكتر من مكان بقى ليه حساب واحد باسمه.",
+      points: ["أجندة واحدة لكل العيادات", "أرباح كل مكان في الشهر", "لينك حجز شخصي", "مشاركة ملف مريض بموافقته ولمدة محددة"],
+    },
+    en: {
+      title: "Accounts for freelance doctors",
+      body: "Doctors who work in several places now get one account in their own name.",
+      points: ["One agenda across clinics", "Monthly earnings per place", "A personal booking link", "Patient records shared with consent, for a set time"],
+    },
+  },
+  {
+    date: "2026-12-10",
+    features: ["medical", "ai"],
+    ar: {
+      title: "الملف الطبي لكل تخصص، ومساعد ذكي اختياري",
+      body: "خريطة أسنان، سجل حقن وليزر، روشتات وعلامات حيوية، صور قبل وبعد، وملخص قبل الكشف. وإضافة ذكاء اصطناعي بتلخص التاريخ المرضي من غير بيانات تعرّف المريض.",
+    },
+    en: {
+      title: "Medical records per specialty, and an optional AI assistant",
+      body: "A dental chart, an injection and laser log, prescriptions and vitals, before/after photos and a pre-visit brief. Plus an AI add-on that summarises the history without data that identifies the patient.",
+    },
+  },
+  {
+    date: "2026-12-10",
+    features: ["crm"],
+    ar: {
+      title: "CRM: ليدز ومتابعات ورجوع المرضى",
+      body: "مراحل لليدز، مهام متابعة، قواعد رجوع لكل تخصص، شرائح مرضى، وعائد كل حملة بكود utm_campaign.",
+    },
+    en: {
+      title: "CRM: leads, follow-ups and recalls",
+      body: "A lead pipeline, follow-up tasks, recall rules per specialty, patient segments, and the return on each campaign via utm_campaign.",
+    },
+  },
+  {
+    date: "2026-12-10",
+    features: ["reception", "booking", "team", "inventory"],
+    ar: {
+      title: "الاستقبال، الحجز أونلاين، والفريق",
+      body: "أكبر تحديث لشغل العيادة اليومي.",
+      points: ["شاشة استقبال وطابور بأرقام وشاشة تليفزيون", "صفحة حجز أونلاين في الأوقات الفاضية بس، وبوابة للمريض", "أكتر من دكتور بمواعيد شغل وعمولات", "مخزن لكل تخصص وصرف الأقرب في الصلاحية الأول"],
+    },
+    en: {
+      title: "Front desk, online booking and the team",
+      body: "The biggest update yet to the clinic's daily work.",
+      points: ["A front desk screen, numbered queue and waiting-room TV", "An online booking page with free slots only, and a patient portal", "Several doctors with working hours and commissions", "A store per specialty, first-expiry-first-out"],
+    },
+  },
+  {
+    date: "2026-12-10",
+    features: ["integrations"],
+    ar: {
+      title: "صفحة التكاملات",
+      body: "كل التكاملات وحالتها بصراحة. KeChat (واتساب) وKePixel (تتبع الإعلانات) بيتبنوا دلوقتي، والدفع والفواتير الإلكترونية جايين بعدهم.",
+    },
+    en: {
+      title: "The integrations page",
+      body: "Every integration and its honest status. KeChat (WhatsApp) and KePixel (ad tracking) are being built now; payments and e-invoicing come next.",
+    },
+  },
+  {
+    date: "2026-12-09",
+    features: ["calendar", "billing", "cash", "inventory", "packages", "reports", "patients", "team"],
+    ar: {
+      title: "إطلاق كي كلينك",
+      body: "الكالندر من غير تعارض، الفواتير والدفع الجزئي، الخزنة اليومية، المخزون، الباكدجات والتقارير. كله مجاني دلوقتي.",
+    },
+    en: {
+      title: "KeClinic launches",
+      body: "A clash-free calendar, invoices with partial payments, the daily cash drawer, stock, packages and reports. All free for now.",
+    },
+  },
+];

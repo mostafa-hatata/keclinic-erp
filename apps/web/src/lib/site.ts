@@ -26,7 +26,14 @@ export function altHref(locale: Locale, path = "/") {
   return href(locale === "ar" ? "en" : "ar", path);
 }
 
-export const PAGES = ["/", "/features", "/specialties", "/specialties/aesthetics", "/specialties/dental", "/pricing", "/egypt", "/saudi", "/contact", "/privacy", "/terms"] as const;
+/** Static pages that exist in both languages (blog pages are added from the blog registry). */
+export const PAGES = ["/", "/features", "/specialties", "/specialties/aesthetics", "/specialties/dental", "/pricing", "/egypt", "/saudi", "/contact", "/changelog", "/blog", "/privacy", "/terms"] as const;
+
+/** Social card for a page: pre-rendered PNGs in public/og (see scripts/og-images.ts). */
+export function ogImage(locale: Locale, path = "/") {
+  const key = path === "/" ? "home" : path.replace(/^\//, "").replace(/\//g, "__");
+  return `/og/${locale}/${key}.jpg`;
+}
 
 /**
  * Monthly plan prices per market. `null` shows "launch price" with a WhatsApp link instead of a number.

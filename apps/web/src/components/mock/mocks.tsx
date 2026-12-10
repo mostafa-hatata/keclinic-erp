@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, Ban, Boxes, CalendarCheck2, Check, CheckCheck, MessageCircle, Package, ShieldCheck, TrendingUp, UserRound } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { cn } from "@/lib/cn";
+import { moreMocks } from "./more-mocks";
 
 type M = Dict["mock"];
 
@@ -356,7 +357,9 @@ export const moduleMocks = {
   team: RolesMock,
 } as const;
 
-export function ModuleMock({ id, m }: { id: string; m: M }) {
+export function ModuleMock({ id, m, l }: { id: string; m: M; l: "ar" | "en" }) {
+  const More = moreMocks[id as keyof typeof moreMocks];
+  if (More) return <More l={l} />;
   const Mock = moduleMocks[id as keyof typeof moduleMocks] ?? CalendarMock;
   return <Mock m={m} />;
 }

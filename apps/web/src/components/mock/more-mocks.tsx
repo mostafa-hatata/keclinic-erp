@@ -1,0 +1,301 @@
+/**
+ * Illustrations for the modules added after launch (front desk, booking, medical record, AI, CRM,
+ * freelance, integrations). Same rule as mocks.tsx: drawn in HTML, numbers are examples.
+ * Texts live here per language so a new mock needs no change to the big dictionaries.
+ */
+import { Bot, CalendarCheck2, Check, Clock3, Megaphone, MonitorPlay, PhoneCall, Sparkles, Stethoscope, UserPlus, Wallet } from "lucide-react";
+import { cn } from "@/lib/cn";
+import type { Locale } from "@/lib/site";
+
+const t = {
+  ar: {
+    queueNow: "دلوقتي في الكشف",
+    queueNext: "الجاي",
+    queue: [
+      { n: "١٢", name: "منى أحمد", dr: "د. هالة" },
+      { n: "١٣", name: "يوسف سمير", dr: "د. كريم" },
+      { n: "١٤", name: "مريض بدون ميعاد", dr: "د. هالة" },
+    ],
+    checkIn: "تسجيل وصول",
+    walkIn: "كشف بدون ميعاد",
+    tv: "شاشة الانتظار",
+    bookTitle: "احجز في عيادة د. هالة",
+    bookSvc: "بوتوكس · ٣٠ دقيقة",
+    bookDays: ["السبت", "الأحد", "الاتنين"],
+    bookSlots: ["٥:٠٠", "٥:٣٠", "٦:٣٠", "٧:٠٠"],
+    bookCta: "أكّد الحجز",
+    teeth: "خريطة الأسنان",
+    legend: [
+      { c: "bg-red-400", k: "تسوس" },
+      { c: "bg-sky-400", k: "حشو" },
+      { c: "bg-amber-400", k: "مخطط" },
+    ],
+    brief: "قبل ما تدخل",
+    briefLines: ["آخر زيارة: من ٣ أسابيع (حشو ٣٦)", "مستحق: عصب ٤٦ (خطة مفتوحة)", "حساسية: بنسلين"],
+    aiTitle: "ملخص ذكي",
+    aiBody: "مريضة ٣٢ سنة، بوتوكس جبهة ٢٠ وحدة من ٤ شهور، ميعاد الإعادة جه. ليزر ٣ من ٦. مفيش حساسية مسجلة.",
+    aiNote: "من غير اسم أو تليفون",
+    crmCols: [
+      { k: "جديد", n: 8 },
+      { k: "مهتم", n: 5 },
+      { k: "حجز", n: 3 },
+    ],
+    crmLead: "سلمى · من إعلان إنستجرام",
+    crmTask: "كلّمها بكرة ١١ ص",
+    recall: "ميعاد رجوعهم جه",
+    recallItems: ["بوتوكس · ٧ مرضى", "تنظيف أسنان · ١٢ مريض"],
+    roi: "عائد الحملات",
+    roiRows: [
+      { k: "ramadan_offer", v: "٢٢ مريض · ٤٨٬٠٠٠" },
+      { k: "laser_dec", v: "٩ مرضى · ٢١٬٥٠٠" },
+    ],
+    places: "أماكن الشغل",
+    placeRows: [
+      { k: "عيادة النخبة (كي كلينك)", v: "١٢٬٤٠٠" },
+      { k: "مستشفى السلام", v: "٨٬٠٠٠" },
+      { k: "عيادتي الخاصة", v: "٦٬٣٠٠" },
+    ],
+    earnings: "أرباح الشهر",
+    total: "٢٦٬٧٠٠ ج.م",
+    integ: [
+      { k: "KeChat", m: "KC", s: "بيتبني", tone: "bg-emerald-500" },
+      { k: "KePixel", m: "KP", s: "بيتبني", tone: "bg-indigo-600" },
+      { k: "Paymob", m: "PM", s: "قريباً", tone: "bg-sky-600" },
+      { k: "ZATCA", m: "ZT", s: "قريباً", tone: "bg-green-700" },
+    ],
+  },
+  en: {
+    queueNow: "Now seeing",
+    queueNext: "Next",
+    queue: [
+      { n: "12", name: "Mona Ahmed", dr: "Dr. Hala" },
+      { n: "13", name: "Youssef Samir", dr: "Dr. Karim" },
+      { n: "14", name: "Walk-in patient", dr: "Dr. Hala" },
+    ],
+    checkIn: "Check in",
+    walkIn: "Walk-in",
+    tv: "Waiting-room TV",
+    bookTitle: "Book with Dr. Hala's clinic",
+    bookSvc: "Botox · 30 min",
+    bookDays: ["Sat", "Sun", "Mon"],
+    bookSlots: ["5:00", "5:30", "6:30", "7:00"],
+    bookCta: "Confirm booking",
+    teeth: "Tooth chart",
+    legend: [
+      { c: "bg-red-400", k: "Caries" },
+      { c: "bg-sky-400", k: "Filling" },
+      { c: "bg-amber-400", k: "Planned" },
+    ],
+    brief: "Before you go in",
+    briefLines: ["Last visit: 3 weeks ago (filling 36)", "Due: root canal 46 (open plan)", "Allergy: penicillin"],
+    aiTitle: "AI summary",
+    aiBody: "32-year-old, forehead Botox 20 units 4 months ago, now due again. Laser 3 of 6. No recorded allergies.",
+    aiNote: "No name or phone sent",
+    crmCols: [
+      { k: "New", n: 8 },
+      { k: "Interested", n: 5 },
+      { k: "Booked", n: 3 },
+    ],
+    crmLead: "Salma · from an Instagram ad",
+    crmTask: "Call tomorrow 11 am",
+    recall: "Due back",
+    recallItems: ["Botox · 7 patients", "Dental cleaning · 12 patients"],
+    roi: "Campaign return",
+    roiRows: [
+      { k: "ramadan_offer", v: "22 patients · 48,000" },
+      { k: "laser_dec", v: "9 patients · 21,500" },
+    ],
+    places: "Workplaces",
+    placeRows: [
+      { k: "Elite Clinic (KeClinic)", v: "12,400" },
+      { k: "Al Salam Hospital", v: "8,000" },
+      { k: "My own practice", v: "6,300" },
+    ],
+    earnings: "This month's earnings",
+    total: "EGP 26,700",
+    integ: [
+      { k: "KeChat", m: "KC", s: "Building", tone: "bg-emerald-500" },
+      { k: "KePixel", m: "KP", s: "Building", tone: "bg-indigo-600" },
+      { k: "Paymob", m: "PM", s: "Soon", tone: "bg-sky-600" },
+      { k: "ZATCA", m: "ZT", s: "Soon", tone: "bg-green-700" },
+    ],
+  },
+};
+
+type P = { l: Locale };
+
+function ReceptionMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="space-y-3 p-5">
+      <div className="flex items-center justify-between rounded-2xl bg-ink p-4 text-white">
+        <div>
+          <p className="text-[11px] text-white/50">{x.queueNow}</p>
+          <p className="text-3xl font-semibold tabular-nums text-brand-300">{x.queue[0]!.n}</p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px]"><MonitorPlay className="size-3.5" />{x.tv}</span>
+      </div>
+      {x.queue.map((q, i) => (
+        <div key={q.n} className="flex items-center gap-3 rounded-xl p-2.5 text-xs ring-1 ring-line">
+          <span className={cn("grid size-8 place-items-center rounded-lg font-semibold tabular-nums", i === 0 ? "bg-brand-100 text-brand-800" : "bg-stone-100")}>{q.n}</span>
+          <div>
+            <p className="font-semibold">{q.name}</p>
+            <p className="text-black/50">{q.dr}</p>
+          </div>
+          {i === 0 ? <Check className="ms-auto size-4 text-emerald-600" /> : <span className="ms-auto text-[11px] text-black/40">{x.queueNext}</span>}
+        </div>
+      ))}
+      <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <span className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2 text-emerald-800"><CalendarCheck2 className="size-4" />{x.checkIn}</span>
+        <span className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-50 py-2 text-amber-800"><UserPlus className="size-4" />{x.walkIn}</span>
+      </div>
+    </div>
+  );
+}
+
+function BookingMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="p-5">
+      <p className="text-sm font-semibold">{x.bookTitle}</p>
+      <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-black/50"><Clock3 className="size-3.5" />{x.bookSvc}</p>
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+        {x.bookDays.map((d, i) => (
+          <span key={d} className={cn("rounded-xl py-2 ring-1", i === 1 ? "bg-ink text-white ring-ink" : "ring-line")}>{d}</span>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs tabular-nums">
+        {x.bookSlots.map((s, i) => (
+          <span key={s} className={cn("rounded-lg py-2 ring-1", i === 2 ? "bg-brand-100 font-semibold text-brand-800 ring-brand-300" : "ring-line")}>{s}</span>
+        ))}
+      </div>
+      <span className="btn-brand mt-4 w-full min-h-10 text-xs">{x.bookCta}</span>
+    </div>
+  );
+}
+
+const upper = [18, 17, 16, 15, 14, 13, 12, 11];
+const lower = [48, 47, 46, 45, 44, 43, 42, 41];
+const toothTone: Record<number, string> = { 16: "bg-sky-400", 36: "bg-sky-400", 46: "bg-amber-400", 14: "bg-red-400" };
+
+function MedicalMock({ l }: P) {
+  const x = t[l];
+  const Row = ({ teeth }: { teeth: number[] }) => (
+    <div className="grid grid-cols-8 gap-1" dir="ltr">
+      {teeth.map((n) => (
+        <span key={n} className={cn("grid h-8 place-items-center rounded-md text-[10px] font-medium ring-1 ring-line", toothTone[n] ? `${toothTone[n]} text-white ring-transparent` : "bg-white")}>{n}</span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="space-y-3 p-5">
+      <p className="text-xs font-semibold">{x.teeth}</p>
+      <Row teeth={upper} />
+      <Row teeth={lower} />
+      <div className="flex gap-3 text-[11px] text-black/60">
+        {x.legend.map((g) => (
+          <span key={g.k} className="inline-flex items-center gap-1"><span className={cn("size-2.5 rounded-sm", g.c)} />{g.k}</span>
+        ))}
+      </div>
+      <div className="rounded-xl bg-amber-50 p-3 text-xs ring-1 ring-amber-200">
+        <p className="mb-1 inline-flex items-center gap-1.5 font-semibold text-amber-900"><Stethoscope className="size-3.5" />{x.brief}</p>
+        <ul className="space-y-0.5 text-amber-900/80">
+          {x.briefLines.map((b) => <li key={b}>{b}</li>)}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function AiMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="p-5">
+      <div className="rounded-2xl bg-gradient-to-br from-violet-50 to-white p-4 ring-1 ring-violet-200">
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-800"><Sparkles className="size-4" />{x.aiTitle}</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink/80">{x.aiBody}</p>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] text-black/50 ring-1 ring-line"><Bot className="size-3.5" />{x.aiNote}</p>
+      </div>
+    </div>
+  );
+}
+
+function CrmMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="space-y-3 p-5">
+      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+        {x.crmCols.map((c, i) => (
+          <div key={c.k} className={cn("rounded-xl p-2 ring-1 ring-line", i === 2 && "bg-emerald-50 ring-emerald-200")}>
+            <p className="text-black/50">{c.k}</p>
+            <p className="text-lg font-semibold tabular-nums">{c.n}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 rounded-xl p-2.5 text-xs ring-1 ring-line">
+        <span className="grid size-8 place-items-center rounded-lg bg-sky-50 text-sky-700"><PhoneCall className="size-4" /></span>
+        <div>
+          <p className="font-semibold">{x.crmLead}</p>
+          <p className="text-black/50">{x.crmTask}</p>
+        </div>
+      </div>
+      <div className="rounded-xl bg-stone-50 p-3 text-xs">
+        <p className="mb-1 font-semibold">{x.recall}</p>
+        {x.recallItems.map((r) => <p key={r} className="text-black/60">{r}</p>)}
+      </div>
+      <div className="rounded-xl p-3 text-xs ring-1 ring-line">
+        <p className="mb-1 inline-flex items-center gap-1.5 font-semibold"><Megaphone className="size-3.5" />{x.roi}</p>
+        {x.roiRows.map((r) => (
+          <p key={r.k} className="flex justify-between gap-2 text-black/60"><span dir="ltr">{r.k}</span><span className="tabular-nums">{r.v}</span></p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FreelanceMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold">{x.places}</p>
+        <span className="inline-flex items-center gap-1 text-xs text-black/50"><Wallet className="size-3.5" />{x.earnings}</span>
+      </div>
+      <div className="mt-3 space-y-2">
+        {x.placeRows.map((p, i) => (
+          <div key={p.k} className="flex items-center gap-3 rounded-xl p-2.5 text-xs ring-1 ring-line">
+            <span className={cn("size-2.5 rounded-full", ["bg-brand-500", "bg-sky-500", "bg-emerald-500"][i])} />
+            <span>{p.k}</span>
+            <span className="ms-auto font-semibold tabular-nums">{p.v}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-end text-lg font-semibold tabular-nums">{x.total}</p>
+    </div>
+  );
+}
+
+function IntegrationsMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="grid grid-cols-2 gap-2 p-5">
+      {x.integ.map((i) => (
+        <div key={i.k} className="rounded-xl p-3 ring-1 ring-line">
+          <span className={cn("grid size-9 place-items-center rounded-lg text-[11px] font-bold text-white", i.tone)}>{i.m}</span>
+          <p className="mt-2 text-xs font-semibold" dir="ltr">{i.k}</p>
+          <span className="soon mt-1">{i.s}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const moreMocks = {
+  reception: ReceptionMock,
+  booking: BookingMock,
+  medical: MedicalMock,
+  ai: AiMock,
+  crm: CrmMock,
+  freelance: FreelanceMock,
+  integrations: IntegrationsMock,
+} as const;

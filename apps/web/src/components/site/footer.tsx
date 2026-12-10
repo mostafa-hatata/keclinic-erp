@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Dict } from "@/content/ar";
 import { appLinks, DEMO_URL, href, waLink, type Locale } from "@/lib/site";
+import { categories, categoryKeys } from "@/content/blog";
 import { Logo } from "./logo";
 
 export function Footer({ d }: { d: Dict }) {
@@ -14,6 +15,7 @@ export function Footer({ d }: { d: Dict }) {
         { href: href(l, "/specialties/aesthetics"), label: d.nav.specialtiesMenu[0]!.title },
         { href: href(l, "/specialties/dental"), label: d.nav.specialtiesMenu[1]!.title },
         { href: href(l, "/pricing"), label: d.nav.pricing },
+        { href: href(l, "/changelog"), label: d.nav.changelog },
       ],
     },
     {
@@ -24,6 +26,13 @@ export function Footer({ d }: { d: Dict }) {
         { href: href(l, "/contact"), label: d.nav.contact },
         { href: DEMO_URL, label: d.nav.demo, external: true },
         { href: waLink(d.common.waHello), label: d.common.whatsapp, external: true },
+      ],
+    },
+    {
+      title: d.nav.blog,
+      links: [
+        { href: href(l, "/blog"), label: d.blog.all },
+        ...categoryKeys.map((k) => ({ href: href(l, `/blog/category/${k}`), label: categories[k][l].name })),
       ],
     },
     {
@@ -47,7 +56,7 @@ export function Footer({ d }: { d: Dict }) {
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 max-w-3xl rounded-full bg-brand-500/10 blur-3xl" />
-      <div className="container-x relative grid gap-10 py-16 md:grid-cols-[1.3fr_repeat(4,1fr)]">
+      <div className="container-x relative grid gap-10 py-16 md:grid-cols-3 lg:grid-cols-[1.3fr_repeat(5,1fr)]">
         <div>
           <Logo dark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{d.footer.tagline}</p>

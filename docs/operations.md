@@ -85,6 +85,7 @@
 3. **Feature flag**: ضيف المفتاح في `apps/platform/src/server/plans.ts` واقفل الصفحات بـ `requireFeature("key")`.
 4. **الإطلاق التدريجي**: شغّل الميزة لعيادة أو اتنين من لوحة الإدارة، وبعدين ضيفها للباقة.
 5. **تخصص جديد**: ضيفه في `packages/db/src/templates.ts`. العيادات الموجودة تقدر تضيفه من الإعدادات.
+6. **الموقع**: كل ميزة بتنزل لازم تظهر على keclinic.online في نفس الـPR. الخطوات في [website-updates.md](website-updates.md).
 
 ## ٧. الترقيات
 

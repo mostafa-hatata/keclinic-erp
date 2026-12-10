@@ -15,7 +15,7 @@ export function MarketPage({ d, market }: { d: Dict; market: "eg" | "sa" }) {
   const m = d.market[market];
   const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
   return (
-    <Shell d={d} path={market === "eg" ? "/egypt" : "/saudi"}>
+    <Shell d={d} path={market === "eg" ? "/egypt" : "/saudi"} crumbs={[{ name: m.eyebrow, path: market === "eg" ? "/egypt" : "/saudi" }]}>
       <section className="relative overflow-hidden bg-ink pb-24 pt-36 text-white sm:pt-40">
         <div aria-hidden className="grid-bg mask-radial absolute inset-0" />
         <div aria-hidden className={`absolute -top-32 end-10 size-[28rem] animate-glow rounded-full blur-3xl ${market === "eg" ? "bg-red-500/15" : "bg-emerald-500/15"}`} />

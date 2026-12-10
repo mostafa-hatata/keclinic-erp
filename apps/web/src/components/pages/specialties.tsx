@@ -25,7 +25,7 @@ export function SpecialtiesPage({ d }: { d: Dict }) {
   const s = d.specialtiesPage;
   const l = d.locale as Locale;
   return (
-    <Shell d={d} path="/specialties">
+    <Shell d={d} path="/specialties" crumbs={[{ name: d.nav.specialties, path: "/specialties" }]}>
       <PageHero eyebrow={s.hero.eyebrow} title={s.hero.title} sub={s.hero.sub} />
       <section className="container-x py-24">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

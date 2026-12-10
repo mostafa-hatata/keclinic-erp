@@ -17,7 +17,7 @@ export function SpecialtyDetailPage({ d, slug }: { d: Dict; slug: "aesthetics" |
   const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
   const accent = slug === "aesthetics" ? "bg-rose-500/20" : "bg-sky-500/20";
   return (
-    <Shell d={d} path={`/specialties/${slug}`}>
+    <Shell d={d} path={`/specialties/${slug}`} crumbs={[{ name: d.nav.specialties, path: "/specialties" }, { name: s.eyebrow, path: `/specialties/${slug}` }]}>
       <section className="relative overflow-hidden bg-ink pb-24 pt-36 text-white sm:pt-40">
         <div aria-hidden className="grid-bg mask-radial absolute inset-0" />
         <div aria-hidden className={`absolute -top-32 end-0 size-[30rem] animate-glow rounded-full blur-3xl ${accent}`} />
