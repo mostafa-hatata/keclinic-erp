@@ -4,3 +4,4 @@ export * from "./inventory";
 export * from "./finance";
 export * from "./scheduling";
 export * from "./team";
+export * from "./freelance";

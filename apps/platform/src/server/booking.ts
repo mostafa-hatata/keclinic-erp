@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, lt, ne, notInArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, ne, notInArray } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 import { DEFAULT_HOURS, freeSlots, weekdayOf, type Interval } from "@/lib/slots";
 import { dayRange, minutesInZone, todayIn } from "@/lib/time";
@@ -39,8 +39,14 @@ export async function onlineDoctors(orgId: string) {
 /**
  * Free start minutes per doctor on a day, from their working hours (or the default
  * week) minus their booked visits. Today hides the next 60 minutes.
+ *
+ * Busy time counts the doctor's visits at every KeClinic workspace, not just this one, so a
+ * doctor who works at several clinics is never booked in two places at once. Only start and
+ * end times are read from the other workspaces.
+ *
+ * `workplace` (solo practices): only the hours at that outside place (null = their own place).
  */
-export async function daySlots(orgId: string, timeZone: string, date: string, duration: number, doctorIds: string[], excludeAppointmentId?: string) {
+export async function daySlots(orgId: string, timeZone: string, date: string, duration: number, doctorIds: string[], excludeAppointmentId?: string, workplace?: string | null) {
   const out = new Map<string, number[]>();
   if (doctorIds.length === 0) return out;
   const { start, end } = dayRange(date, timeZone);
@@ -54,7 +60,6 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
       .from(schema.appointment)
       .where(
         and(
-          eq(schema.appointment.organizationId, orgId),
           inArray(schema.appointment.providerUserId, doctorIds),
           notInArray(schema.appointment.status, ["cancelled", "no_show"]),
           lt(schema.appointment.startsAt, end),
@@ -70,7 +75,7 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
   for (const id of doctorIds) {
     const mine = hours.filter((h) => h.userId === id);
     const dayHours: Interval[] = mine.length
-      ? mine.filter((h) => h.weekday === wd).map((h) => ({ start: h.startMinute, end: h.endMinute }))
+      ? mine.filter((h) => h.weekday === wd && (workplace === undefined || h.workplaceId === workplace)).map((h) => ({ start: h.startMinute, end: h.endMinute }))
       : DEFAULT_HOURS[wd]!;
     const taken = busy
       .filter((b) => b.userId === id)
@@ -81,4 +86,19 @@ export async function daySlots(orgId: string, timeZone: string, date: string, du
     out.set(id, freeSlots({ hours: dayHours, busy: taken, duration, step: 15, notBefore }));
   }
   return out;
+}
+
+/** Outside workplaces of a solo practice that have working hours, for the booking page's "where" step. */
+export async function bookableWorkplaces(orgId: string) {
+  const rows = await db
+    .selectDistinct({ id: schema.doctorWorkplace.id, name: schema.doctorWorkplace.name, address: schema.doctorWorkplace.address })
+    .from(schema.doctorWorkplace)
+    .innerJoin(schema.workingHours, eq(schema.workingHours.workplaceId, schema.doctorWorkplace.id))
+    .where(and(eq(schema.doctorWorkplace.organizationId, orgId), eq(schema.doctorWorkplace.active, true)));
+  const [own] = await db
+    .select({ id: schema.workingHours.id })
+    .from(schema.workingHours)
+    .where(and(eq(schema.workingHours.organizationId, orgId), isNull(schema.workingHours.workplaceId)))
+    .limit(1);
+  return { places: rows, ownHasHours: !!own };
 }

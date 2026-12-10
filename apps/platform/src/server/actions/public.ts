@@ -28,6 +28,7 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
       name: z.string().trim().min(2).max(120),
       phone: z.string().trim().regex(/^\+?[\d\s-]{8,20}$/),
       notes: z.string().trim().max(500).optional(),
+      where: z.string().max(64).optional(),
       website: z.string().max(0).optional(), // honeypot: bots fill it
     })
     .safeParse(Object.fromEntries(form));
@@ -64,7 +65,19 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
     if (n >= 3) return { ok: false, error: "too_many" };
   }
 
-  const slots = await daySlots(clinic.id, tz, d.date, svc.durationMinutes, candidates);
+  // solo practices: the visit is at the doctor's own place or at one of their outside workplaces
+  let workplace: string | null | undefined = undefined;
+  if (clinic.settings.kind === "solo" && d.where && d.where !== "home") {
+    const [w] = await db
+      .select({ id: schema.doctorWorkplace.id })
+      .from(schema.doctorWorkplace)
+      .where(and(eq(schema.doctorWorkplace.id, d.where), eq(schema.doctorWorkplace.organizationId, clinic.id), eq(schema.doctorWorkplace.active, true)))
+      .limit(1);
+    if (!w) return { ok: false, error: "invalid" };
+    workplace = w.id;
+  } else if (clinic.settings.kind === "solo" && d.where === "home") workplace = null;
+  const hasPlaces = workplace !== undefined && (await db.select({ id: schema.doctorWorkplace.id }).from(schema.doctorWorkplace).where(eq(schema.doctorWorkplace.organizationId, clinic.id)).limit(1)).length > 0;
+  const slots = await daySlots(clinic.id, tz, d.date, svc.durationMinutes, candidates, undefined, hasPlaces ? workplace : undefined);
   const doctorId = candidates.find((id) => slots.get(id)?.includes(d.minute));
   if (!doctorId) return { ok: false, error: "slot_taken" };
 
@@ -77,6 +90,7 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
     patientId: patient.id,
     serviceId: svc.id,
     providerUserId: doctorId,
+    workplaceId: workplace ?? null,
     startsAt: start,
     endsAt: new Date(start.getTime() + svc.durationMinutes * 60_000),
     price: svc.price,

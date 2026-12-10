@@ -26,11 +26,14 @@ export function AuthForm({
   t,
   googleEnabled,
   next,
+  onboarding = "/onboarding",
 }: {
   mode: "sign-in" | "sign-up";
   t: Pick<Dict, "auth" | "common">;
   googleEnabled: boolean;
   next?: string;
+  /** Where a new account goes first ("/onboarding?as=doctor" from the freelance plan) */
+  onboarding?: string;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +42,7 @@ export function AuthForm({
   async function google() {
     setPending(true);
     setError(null);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: target, newUserCallbackURL: "/onboarding" });
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: target, newUserCallbackURL: onboarding });
     if (error) {
       setError(error.message ?? t.common.error);
       setPending(false);
@@ -54,13 +57,13 @@ export function AuthForm({
     const res =
       mode === "sign-in"
         ? await authClient.signIn.email({ email, password, callbackURL: target })
-        : await authClient.signUp.email({ email, password, name: String(form.get("name") ?? ""), callbackURL: "/onboarding" });
+        : await authClient.signUp.email({ email, password, name: String(form.get("name") ?? ""), callbackURL: onboarding });
     if (res.error) {
       setError(res.error.message ?? t.common.error);
       setPending(false);
       return;
     }
-    window.location.href = mode === "sign-in" ? target : "/onboarding";
+    window.location.href = mode === "sign-in" ? target : onboarding;
   }
 
   const a = t.auth;

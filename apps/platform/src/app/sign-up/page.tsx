@@ -6,14 +6,14 @@ import { getI18n } from "@/lib/i18n";
 import { env, googleEnabled } from "@/lib/env";
 import { getSession } from "@/server/tenant";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const [{ t }, session, { next }] = await Promise.all([getI18n(), getSession(), searchParams]);
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; as?: string }> }) {
+  const [{ t }, session, { next, as }] = await Promise.all([getI18n(), getSession(), searchParams]);
   const host = ((await headers()).get("host") ?? "").split(":")[0];
   const home = host === env.adminHost ? "/" : "/dashboard";
   if (session) redirect(home);
   return (
     <AuthShell brand={t.brand} lang={t.common.language}>
-      <AuthForm mode="sign-up" t={{ auth: t.auth, common: t.common }} googleEnabled={googleEnabled} next={next ?? home} />
+      <AuthForm mode="sign-up" t={{ auth: t.auth, common: t.common }} googleEnabled={googleEnabled} next={next ?? home} onboarding={as === "doctor" ? "/onboarding?as=doctor" : "/onboarding"} />
     </AuthShell>
   );
 }

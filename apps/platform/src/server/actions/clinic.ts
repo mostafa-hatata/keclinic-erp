@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { DomainError, changeAppointmentStatus, db, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
+import { DomainError, changeAppointmentStatus, db, busyElsewhere, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
 import { can } from "@/lib/permissions";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
@@ -59,6 +59,7 @@ const AppointmentInput = z.object({
   providerUserId: optStr(64),
   resourceId: optStr(64),
   patientPackageId: optStr(64),
+  workplaceId: optStr(64),
   notes: optStr(1000),
 });
 
@@ -66,7 +67,7 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
   const ctx = await requirePermission("appointment", "create");
   const parsed = AppointmentInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return fail("invalid");
-  const { patientId, serviceId, startsAt, notes, providerUserId, resourceId, patientPackageId } = parsed.data;
+  const { patientId, serviceId, startsAt, notes, providerUserId, resourceId, patientPackageId, workplaceId } = parsed.data;
 
   // Every referenced row must belong to this clinic (tenant check, not just existence).
   const [[p], [svc], prov, res, pkg] = await Promise.all([
@@ -88,11 +89,21 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
       : Promise.resolve([{ id: null }]),
   ]);
   if (!p || !svc || prov.length === 0 || res.length === 0 || pkg.length === 0) return fail("invalid");
+  if (workplaceId) {
+    const [w] = await db
+      .select({ id: schema.doctorWorkplace.id })
+      .from(schema.doctorWorkplace)
+      .where(and(eq(schema.doctorWorkplace.id, workplaceId), eq(schema.doctorWorkplace.organizationId, ctx.orgId)))
+      .limit(1);
+    if (!w) return fail("invalid");
+  }
 
   const start = zonedToUtc(startsAt, ctx.settings.timezone);
   const end = new Date(start.getTime() + svc.durationMinutes * 60_000);
   const clashes = await findConflicts(db, { organizationId: ctx.orgId, startsAt: start, endsAt: end, providerUserId, resourceId });
   if (clashes.length > 0) return fail("conflict");
+  // the doctor may work at other KeClinic clinics too: never book them in two places at once
+  if (providerUserId && (await busyElsewhere(db, { userId: providerUserId, organizationId: ctx.orgId, startsAt: start, endsAt: end }))) return fail("busy_elsewhere");
 
   const id = newId("apt");
   await db.insert(schema.appointment).values({
@@ -103,6 +114,7 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
     providerUserId,
     resourceId,
     patientPackageId,
+    workplaceId,
     startsAt: start,
     endsAt: end,
     price: patientPackageId ? "0" : svc.price,

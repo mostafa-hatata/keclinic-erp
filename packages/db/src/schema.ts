@@ -139,6 +139,8 @@ export const invitation = pgTable("invitation", {
 
 export const countryEnum = pgEnum("country", ["EG", "SA"]);
 export const planEnum = pgEnum("plan", ["trial", "starter", "pro", "suspended"]);
+/** clinic: a clinic or center with a team. solo: a freelance doctor's own practice (one doctor, many places). */
+export const practiceKindEnum = pgEnum("practice_kind", ["clinic", "solo"]);
 
 export const clinicSettings = pgTable("clinic_settings", {
   organizationId: text("organization_id")
@@ -151,6 +153,7 @@ export const clinicSettings = pgTable("clinic_settings", {
   phone: text("phone"),
   /** Specialty keys from templates.ts, e.g. ["aesthetics","dental"] */
   specialties: text("specialties").array().notNull().default([]),
+  kind: practiceKindEnum("kind").notNull().default("clinic"),
   defaultLocale: text("default_locale").notNull().default("ar"),
   /** Public booking page at /book/<slug> is open to patients */
   onlineBooking: boolean("online_booking").notNull().default(false),
@@ -245,6 +248,8 @@ export const appointment = pgTable(
     resourceId: text("resource_id").references(() => resource.id, { onDelete: "set null" }),
     /** When the visit consumes a session from a package the patient bought */
     patientPackageId: text("patient_package_id").references(() => patientPackage.id, { onDelete: "set null" }),
+    /** Solo practices: the place outside KeClinic where the doctor sees this patient (null = their own clinic) */
+    workplaceId: text("workplace_id").references(() => doctorWorkplace.id, { onDelete: "set null" }),
     /** Front desk: when the patient checked in, their queue number for the day, and when the doctor called them in */
     checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
     queueNumber: integer("queue_number"),
@@ -326,8 +331,38 @@ export const workingHours = pgTable(
     weekday: integer("weekday").notNull(),
     startMinute: integer("start_minute").notNull(),
     endMinute: integer("end_minute").notNull(),
+    /** Solo practices: these hours are at this outside workplace (null = the practice's own place) */
+    workplaceId: text("workplace_id").references(() => doctorWorkplace.id, { onDelete: "cascade" }),
   },
   (t) => [index("working_hours_org_user_idx").on(t.organizationId, t.userId)],
+);
+
+/* ============================================================ freelance */
+
+export const workplacePayEnum = pgEnum("workplace_pay", ["percent", "per_visit", "own"]);
+
+/**
+ * A place outside KeClinic where a freelance doctor works (another clinic, a hospital, a center).
+ * Lives in the doctor's solo practice. KeClinic clinics are not listed here: they are memberships.
+ * Pay: percent = the doctor keeps `sharePercent` of each visit's price; per_visit = a fixed fee per
+ * completed visit; own = the doctor keeps everything (rented room).
+ */
+export const doctorWorkplace = pgTable(
+  "doctor_workplace",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    address: text("address"),
+    phone: text("phone"),
+    color: text("color").notNull().default("sky"),
+    pay: workplacePayEnum("pay").notNull().default("percent"),
+    sharePercent: numeric("share_percent", { precision: 5, scale: 2 }).notNull().default("50"),
+    perVisitFee: numeric("per_visit_fee", { precision: 12, scale: 2 }).notNull().default("0"),
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("doctor_workplace_org_idx").on(t.organizationId)],
 );
 
 /* ============================================================ resources */
@@ -777,6 +812,10 @@ export const aiSummary = pgTable(
 /* ================================================================ crm */
 
 export * from "./schema-crm";
+
+/* ============================================================ freelance */
+
+export * from "./schema-doctor";
 
 /* ======================================================== integrations */
 
