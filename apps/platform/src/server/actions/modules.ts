@@ -203,9 +203,20 @@ export async function createProductAction(_: ActionResult | null, form: FormData
 
 export async function createWarehouseAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const ctx = await requirePermission("inventory", "manage");
-  const p = z.object({ name: z.string().trim().min(2).max(80) }).safeParse(Object.fromEntries(form));
+  const p = z.object({ name: z.string().trim().min(2).max(80), specialty: z.string().max(40).optional() }).safeParse(Object.fromEntries(form));
   if (!p.success) return fail("invalid");
-  return run(() => db.insert(schema.warehouse).values({ id: newId("wh"), organizationId: ctx.orgId, name: p.data.name }), ["/inventory"]);
+  const specialty = p.data.specialty && ctx.settings.specialties.includes(p.data.specialty) ? p.data.specialty : null;
+  return run(() => db.insert(schema.warehouse).values({ id: newId("wh"), organizationId: ctx.orgId, name: p.data.name, specialty }), ["/inventory"]);
+}
+
+/** Ties a store to a specialty: that specialty's services take their materials from it. */
+export async function setWarehouseSpecialtyAction(form: FormData): Promise<void> {
+  const ctx = await requirePermission("inventory", "manage");
+  const id = String(form.get("id") ?? "");
+  const raw = String(form.get("specialty") ?? "");
+  const specialty = raw && ctx.settings.specialties.includes(raw) ? raw : null;
+  await db.update(schema.warehouse).set({ specialty }).where(and(eq(schema.warehouse.id, id), eq(schema.warehouse.organizationId, ctx.orgId)));
+  revalidatePath("/inventory");
 }
 
 export async function receiveStockAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {

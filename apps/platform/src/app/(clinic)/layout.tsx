@@ -1,4 +1,4 @@
-import { and, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import type { NavGroup } from "@/components/sidebar-nav";
@@ -7,12 +7,14 @@ import { integrationsDict } from "@/lib/dict-integrations";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
+import { dayRange, todayIn } from "@/lib/time";
 import { FREE_LAUNCH } from "@/server/plans";
 import { requireClinic } from "@/server/tenant";
 
 export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
-  const [ctx, { t, m, locale }] = await Promise.all([requireClinic(), getI18n()]);
+  const [ctx, { t, m, f: front, locale }] = await Promise.all([requireClinic(), getI18n()]);
   const sd = shellDictionaries[locale];
+  const fd = front;
   const f = ctx.features;
   const r = ctx.role;
   const daysLeft =
@@ -25,7 +27,8 @@ export default async function ClinicLayout({ children }: { children: React.React
   const showCrm = f.has("crm") && can(r, "crm", "read");
   const cd = crmDictionaries[locale];
   const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
-  const [lowItems, [unpaid], [expiring], cashSession, [crmDue]] = await Promise.all([
+  const { start: dayStart, end: dayEnd } = dayRange(todayIn(ctx.settings.timezone), ctx.settings.timezone);
+  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow]] = await Promise.all([
     showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
     showBilling
       ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
@@ -43,14 +46,34 @@ export default async function ClinicLayout({ children }: { children: React.React
           })
           .from(sql`(select 1) x`)
       : Promise.resolve([{ tasks: 0, recalls: 0, leads: 0 }]),
+    db
+      .select({ n: count() })
+      .from(schema.appointment)
+      .where(
+        and(
+          eq(schema.appointment.organizationId, ctx.orgId),
+          eq(schema.appointment.status, "arrived"),
+          gte(schema.appointment.startsAt, dayStart),
+          lt(schema.appointment.startsAt, dayEnd),
+          can(r, "appointment", "read_all") ? undefined : eq(schema.appointment.providerUserId, ctx.user.id),
+        ),
+      ),
   ]);
   const lowStock = lowItems.length;
 
   const groups: NavGroup[] = [
     {
+      items: [{ href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" }],
+    },
+    {
+      label: m.groups.front,
       items: [
-        { href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" },
-        ...(f.has("appointments") ? [{ href: "/appointments", label: m.nav.calendar, icon: "appointments" as const }] : []),
+        ...(f.has("appointments")
+          ? [
+              { href: "/reception", label: can(r, "appointment", "read_all") ? fd.nav.reception : fd.nav.myDay, icon: "reception" as const, badge: waitingNow?.n },
+              { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
+            ]
+          : []),
         { href: "/patients", label: t.nav.patients, icon: "patients" },
       ],
     },
@@ -77,6 +100,7 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/finance/cash", label: m.nav.cash, icon: "cash" as const },
               ...(can(r, "billing", "manage") ? [{ href: "/finance/expenses", label: m.nav.expenses, icon: "expenses" as const }] : []),
               ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/finance/reports", label: m.nav.reports, icon: "reports" as const }] : []),
+              ...(can(r, "report", "read") ? [{ href: "/finance/commissions", label: fd.nav.commissions, icon: "commissions" as const }] : []),
             ],
           },
         ]
@@ -98,6 +122,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/services", label: t.nav.services, icon: "services" },
         ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
         { href: "/resources", label: m.nav.resources, icon: "resources" },
+        ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
         { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
         { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],
@@ -112,6 +137,7 @@ export default async function ClinicLayout({ children }: { children: React.React
     ...(showBilling && !cashSession ? [{ icon: "cash" as const, text: m.dash.cashClosed, href: "/finance/cash", tone: "zinc" as const }] : []),
   ];
   const quick: QuickAction[] = [
+    ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: front.desk.walkIn, href: "/reception", icon: "reception" as const }] : []),
     ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: sd.newBooking, href: "/appointments#new", icon: "newBooking" as const }] : []),
     ...(showCrm && can(r, "crm", "manage") ? [{ label: cd.newLead, href: "/crm/leads?new=1", icon: "newLead" as const }] : []),
     ...(can(r, "patient", "create") ? [{ label: sd.newPatient, href: "/patients?new=1", icon: "newPatient" as const }] : []),
