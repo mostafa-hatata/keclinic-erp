@@ -15,6 +15,32 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-10",
+    features: ["team", "booking"],
+    ar: {
+      title: "صفحة العيادة والفروع، وحسابك، والباقة، ووضع ليلي",
+      body: "كل بيانات عيادتك في صفحة واحدة، وصفحة للباقة بالأسعار بعد الإطلاق (ودلوقتي كله مجاني)، ووضع نهاري وليلي من القايمة تحت.",
+      points: [
+        "بيانات العيادة: العنوان واللوكيشن والواتساب والرقم الضريبي على الفواتير",
+        "مواعيد العمل بتظهر للمريض في صفحة الحجز",
+        "فروع العيادة، والتخصصات تتضاف أو تتشال في أي وقت",
+        "حسابي: الاسم وكلمة السر وقفل الحساب على الأجهزة التانية",
+        "وضع نهاري وليلي، أو زي الجهاز",
+      ],
+    },
+    en: {
+      title: "Clinic page and branches, your account, plans, and night mode",
+      body: "All your clinic's details on one page, a plan page with the after-launch prices (everything is free now), and day or night mode from the menu at the bottom.",
+      points: [
+        "Clinic details: address, map link, WhatsApp, and a tax number printed on invoices",
+        "Opening hours shown to patients on the booking page",
+        "Clinic branches, and specialties you can add or remove any time",
+        "My account: name, password, and signing out other devices",
+        "Day mode, night mode, or match the device",
+      ],
+    },
+  },
+  {
+    date: "2026-12-10",
     features: ["integrations"],
     ar: {
       title: "١٠ تكاملات جديدة في المتجر (قريباً)",

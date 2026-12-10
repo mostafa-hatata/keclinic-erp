@@ -10,9 +10,9 @@ export const CONDITION_COLORS: Record<string, string> = {
   bridge: "bg-orange-400 text-orange-950",
   implant: "bg-emerald-600 text-white",
   extraction: "bg-zinc-700 text-white",
-  missing: "bg-zinc-300 text-zinc-600 line-through",
-  scaling: "bg-teal-200 text-teal-900",
-  watch: "bg-yellow-200 text-yellow-900",
+  missing: "solid bg-zinc-300 text-zinc-600 line-through",
+  scaling: "solid bg-teal-200 text-teal-900",
+  watch: "solid bg-yellow-200 text-yellow-900",
 };
 
 export type ToothMark = { condition: string; planned: boolean; label: string };
