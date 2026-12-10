@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Package,
+  Plug,
   Receipt,
   Settings,
   ShoppingCart,
@@ -26,6 +27,10 @@ import {
   Users,
   Vault,
   WalletMinimal,
+  BriefcaseMedical,
+  MapPinned,
+  FolderLock,
+  Coins,
 } from "lucide-react";
 
 export const navIcons = {
@@ -41,6 +46,7 @@ export const navIcons = {
   services: Stethoscope,
   packages: Package,
   resources: LayoutGrid,
+  integrations: Plug,
   settings: Settings,
   newBooking: CalendarPlus,
   newPatient: UserPlus,
@@ -57,5 +63,9 @@ export const navIcons = {
   campaigns: Megaphone,
   segments: Filter,
   newLead: Magnet,
+  doctorHub: BriefcaseMedical,
+  earnings: Coins,
+  places: MapPinned,
+  shared: FolderLock,
 } as const;
 export type NavIcon = keyof typeof navIcons;

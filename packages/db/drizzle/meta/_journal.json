@@ -36,6 +36,27 @@
       "when": 1796908901557,
       "tag": "0004_medical_history",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796909765028,
+      "tag": "0005_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796909765585,
+      "tag": "0006_integration_triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796910940301,
+      "tag": "0007_freelance_doctors",
+      "breakpoints": true
     }
   ]
 }

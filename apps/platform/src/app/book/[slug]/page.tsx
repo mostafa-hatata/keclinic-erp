@@ -1,26 +1,37 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Check, Clock, Stethoscope, UserRound } from "lucide-react";
+import { CalendarDays, Check, Clock, MapPin, MessageCircle, Stethoscope, UserRound } from "lucide-react";
 import { PublicShell } from "@/components/public-shell";
 import { getI18n } from "@/lib/i18n";
 import { addDays, isDateString, todayIn } from "@/lib/time";
 import { cn, formatMoney } from "@/lib/utils";
 import { bookOnline } from "@/server/actions/public";
-import { daySlots, onlineDoctors, onlineServices, publicClinic } from "@/server/booking";
+import { bookableWorkplaces, daySlots, onlineDoctors, onlineServices, publicClinic } from "@/server/booking";
+import { freelanceDict } from "@/lib/dict-freelance";
+import { waLink } from "@/lib/freelance";
 import { BookForm } from "./book-form";
 
 export const metadata = { title: "Book", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-type SP = { s?: string; d?: string; date?: string; t?: string };
+type SP = { s?: string; d?: string; date?: string; t?: string; w?: string };
 
 export default async function BookPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SP> }) {
   const [{ slug }, sp, { t, m, f, locale }] = await Promise.all([params, searchParams, getI18n()]);
   const clinic = await publicClinic(slug);
   if (!clinic) notFound();
   const b = f.booking;
+  const wa = clinic.settings.kind === "solo" ? waLink(clinic.settings.phone) : null;
   const shell = (children: React.ReactNode) => (
-    <PublicShell clinic={clinic.name} langLabel={t.common.language} footer={b.poweredBy}>{children}</PublicShell>
+    <PublicShell clinic={clinic.name} langLabel={t.common.language} footer={b.poweredBy}>
+      {wa && (
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline w-fit gap-2 border-emerald-300 text-emerald-700">
+          <MessageCircle className="size-4" />
+          {freelanceDict[locale === "ar" ? "ar" : "en"].public.whatsapp}
+        </a>
+      )}
+      {children}
+    </PublicShell>
   );
   if (!clinic.open) {
     return shell(
@@ -34,14 +45,24 @@ export default async function BookPage({ params, searchParams }: { params: Promi
 
   const tz = clinic.settings.timezone;
   const cur = clinic.settings.currency;
-  const [services, doctors] = await Promise.all([onlineServices(clinic.id), onlineDoctors(clinic.id)]);
+  const solo = clinic.settings.kind === "solo";
+  const [services, doctors, where] = await Promise.all([
+    onlineServices(clinic.id),
+    onlineDoctors(clinic.id),
+    solo ? bookableWorkplaces(clinic.id) : Promise.resolve({ places: [], ownHasHours: true }),
+  ]);
+  const fd = freelanceDict[locale];
+  // solo practices: where the visit is (their own place = "home", or one of the outside places they work at)
+  const placeOpts = [...(where.ownHasHours || where.places.length === 0 ? [{ id: "home", name: clinic.name, address: clinic.settings.city }] : []), ...where.places];
+  const placeParam = placeOpts.some((p) => p.id === sp.w) ? sp.w : placeOpts.length === 1 ? placeOpts[0]!.id : undefined;
+  const workplace = !solo || where.places.length === 0 ? undefined : placeParam === "home" ? null : placeParam;
   const service = services.find((s) => s.id === sp.s);
   const doctorParam = sp.d === "any" || doctors.some((d) => d.id === sp.d) ? sp.d : doctors.length === 1 ? doctors[0]!.id : undefined;
   const today = todayIn(tz);
   const date = isDateString(sp.date) && sp.date >= today && sp.date <= addDays(today, 30) ? sp.date : today;
   const qs = (patch: Partial<SP>) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ s: sp.s, d: doctorParam, date, t: sp.t, ...patch })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ s: sp.s, w: placeParam, d: doctorParam, date, t: sp.t, ...patch })) if (v) p.set(k, v);
     return `?${p.toString()}`;
   };
   const svcName = (s: (typeof services)[number]) => (locale === "ar" ? s.nameAr : s.nameEn);
@@ -82,6 +103,29 @@ export default async function BookPage({ params, searchParams }: { params: Promi
   }
 
   const doneService = svcName(service);
+  const donePlace = placeOpts.find((p) => p.id === placeParam)?.name;
+  // solo practice with outside places: where
+  if (solo && placeOpts.length > 1 && !placeParam) {
+    return shell(
+      <>
+        <h1 className="text-2xl font-bold">{b.title}</h1>
+        <section className="card p-5"><Step n={1} title={b.step1} done={doneService} change={qs({ s: undefined, w: undefined, t: undefined })} /></section>
+        <section className="card space-y-3 p-5">
+          <Step n={2} title={fd.public.where} />
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {placeOpts.map((p) => (
+              <li key={p.id}>
+                <Link href={qs({ w: p.id, t: undefined })} className="flex items-center gap-2 rounded-xl border border-line bg-white p-3 transition hover:border-brand-400 hover:bg-brand-50/50">
+                  <MapPin className="size-4 text-brand-600" />
+                  <span><span className="block font-medium">{p.name}</span>{p.address && <span className="block text-xs text-muted">{p.address}</span>}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </>,
+    );
+  }
   // step 2: doctor
   if (!doctorParam) {
     return shell(
@@ -106,7 +150,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
   }
 
   const doctorIds = doctorParam === "any" ? doctors.map((d) => d.id) : [doctorParam];
-  const slots = await daySlots(clinic.id, tz, date, service.duration, doctorIds);
+  const slots = await daySlots(clinic.id, tz, date, service.duration, doctorIds, undefined, workplace);
   const merged = [...new Set([...slots.values()].flat())].sort((a, z) => a - z);
   const doneDoctor = doctorParam === "any" ? b.anyDoctor : doctors.find((d) => d.id === doctorParam)?.name;
   const minute = sp.t !== undefined && /^\d+$/.test(sp.t) && merged.includes(Number(sp.t)) ? Number(sp.t) : null;
@@ -117,6 +161,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
       <h1 className="text-2xl font-bold">{b.title}</h1>
       <section className="card space-y-3 p-5">
         <Step n={1} title={b.step1} done={doneService} change={qs({ s: undefined, d: undefined, t: undefined })} />
+        {solo && placeOpts.length > 1 && <Step n={2} title={fd.public.where} done={donePlace} change={qs({ w: undefined, t: undefined })} />}
         {doctors.length > 1 && <Step n={2} title={b.step2} done={doneDoctor} change={qs({ d: undefined, t: undefined })} />}
       </section>
 
@@ -154,11 +199,12 @@ export default async function BookPage({ params, searchParams }: { params: Promi
               <span className="flex items-center gap-1.5"><Stethoscope className="size-4" />{doneService}</span>
               <span className="flex items-center gap-1.5"><CalendarDays className="size-4" />{dfmt(date, { weekday: "short", day: "numeric", month: "short" })}</span>
               <span className="flex items-center gap-1.5"><Clock className="size-4" />{timeLabel(minute)}</span>
+              {solo && donePlace && <span className="flex items-center gap-1.5"><MapPin className="size-4" />{donePlace}</span>}
               {Number(service.price) > 0 && <span>{b.price}: {formatMoney(service.price, cur, locale)}</span>}
             </div>
             <BookForm
               action={bookOnline}
-              hidden={{ slug, serviceId: service.id, doctor: doctorParam, date, minute: String(minute) }}
+              hidden={{ slug, serviceId: service.id, doctor: doctorParam, date, minute: String(minute), where: placeParam ?? "" }}
               errors={{ ...m.errors, ...f.errors }}
               l={{ name: b.name, phone: b.phone, notes: b.notes, confirm: b.confirm, privacy: b.privacy }}
             />

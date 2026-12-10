@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { DB } from "./client";
 import { newId } from "./ids";
-import { clinicSettings, member, organization, service, auditLog } from "./schema";
+import { clinicSettings, member, organization, service, auditLog, staffProfile } from "./schema";
 import { COUNTRIES, type CountryCode, servicesForSpecialties, isSpecialtyKey } from "./templates";
 
 export interface CreateClinicInput {
@@ -12,18 +12,22 @@ export interface CreateClinicInput {
   phone?: string;
   specialties: string[];
   locale?: "ar" | "en";
+  /** solo = a freelance doctor's own practice: they are owner and doctor, and their booking link is on */
+  kind?: "clinic" | "solo";
+  /** Solo only: shown under the doctor's name, e.g. "Dermatologist" */
+  title?: string;
 }
 
 const TRIAL_DAYS = 14;
 
-function slugify(name: string) {
+export function slugify(name: string, fallback = "clinic") {
   const base = name
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
-  return `${base || "clinic"}-${Math.random().toString(36).slice(2, 7)}`;
+  return `${base || fallback}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 /**
@@ -38,10 +42,22 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
   const country = COUNTRIES[input.country];
   if (!country) throw new Error("Unsupported country");
 
+  const solo = input.kind === "solo";
+
   return db.transaction(async (tx) => {
     const orgId = newId("org");
-    await tx.insert(organization).values({ id: orgId, name, slug: slugify(name) });
-    await tx.insert(member).values({ id: newId("mem"), organizationId: orgId, userId: input.userId, role: "owner" });
+    await tx.insert(organization).values({ id: orgId, name, slug: slugify(name, solo ? "dr" : "clinic") });
+    await tx.insert(member).values({ id: newId("mem"), organizationId: orgId, userId: input.userId, role: solo ? "owner,doctor" : "owner" });
+    if (solo) {
+      await tx.insert(staffProfile).values({
+        organizationId: orgId,
+        userId: input.userId,
+        title: input.title?.trim() || null,
+        phone: input.phone?.trim() || null,
+        bookable: true,
+        bookableOnline: true,
+      });
+    }
     await tx.insert(clinicSettings).values({
       organizationId: orgId,
       country: input.country,
@@ -50,6 +66,8 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
       city: input.city?.trim() || null,
       phone: input.phone?.trim() || null,
       specialties,
+      kind: solo ? "solo" : "clinic",
+      onlineBooking: solo,
       defaultLocale: input.locale ?? "ar",
       plan: "trial",
       trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86_400_000),
@@ -71,7 +89,7 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
       id: newId("aud"),
       organizationId: orgId,
       userId: input.userId,
-      action: "clinic.created",
+      action: solo ? "practice.created" : "clinic.created",
       entity: "organization",
       entityId: orgId,
       data: { specialties, country: input.country, services: rows.length },

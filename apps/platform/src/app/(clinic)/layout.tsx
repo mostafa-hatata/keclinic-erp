@@ -1,8 +1,15 @@
 import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
+import { cookies } from "next/headers";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
+import { KeChatPromo, PROMO_COOKIE } from "@/components/kechat-promo";
+import { kechat } from "@/server/integrations/config";
+import { connectionsFor } from "@/server/integrations/connections";
 import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
+import { freelanceDict } from "@/lib/dict-freelance";
+import { roleHas } from "@/lib/freelance";
+import { integrationsDict } from "@/lib/dict-integrations";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
@@ -59,11 +66,30 @@ export default async function ClinicLayout({ children }: { children: React.React
       ),
   ]);
   const lowStock = lowItems.length;
+  const fl = freelanceDict[locale];
+  const [{ n: invitesWaiting }] = (await db
+    .select({ n: count() })
+    .from(schema.clinicInvite)
+    .where(and(eq(schema.clinicInvite.doctorUserId, ctx.user.id), eq(schema.clinicInvite.status, "pending")))) as [{ n: number }];
+  const showDoctorHub = ctx.memberships.some((mb) => roleHas(mb.role, "doctor")) || invitesWaiting > 0;
 
   const groups: NavGroup[] = [
     {
       items: [{ href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" }],
     },
+    ...(showDoctorHub
+      ? [
+          {
+            label: fl.nav.group,
+            items: [
+              { href: "/doctor", label: fl.nav.hub, icon: "doctorHub" as const, badge: invitesWaiting },
+              { href: "/doctor/earnings", label: fl.nav.earnings, icon: "earnings" as const },
+              { href: "/doctor/places", label: fl.nav.places, icon: "places" as const },
+              { href: "/doctor/shared", label: fl.nav.shared, icon: "shared" as const },
+            ],
+          },
+        ]
+      : []),
     {
       label: m.groups.front,
       items: [
@@ -122,6 +148,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
         { href: "/resources", label: m.nav.resources, icon: "resources" },
         ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
+        { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
         { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],
     },
@@ -143,6 +170,13 @@ export default async function ClinicLayout({ children }: { children: React.React
     ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),
   ];
 
+  // Invite owners/admins to connect WhatsApp until they do; hidden for a week after closing it.
+  const showPromo =
+    f.has("appointments") &&
+    can(r, "settings", "update") &&
+    !(await cookies()).get(PROMO_COOKIE) &&
+    !(await connectionsFor(ctx.orgId, "kechat")).length;
+
   return (
     <AppShell
       locale={locale}
@@ -158,6 +192,7 @@ export default async function ClinicLayout({ children }: { children: React.React
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
     >
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
+      {showPromo && <KeChatPromo text={integrationsDict[locale].promo} live={kechat.live} href={kechat.live ? "/integrations/kechat/connect" : "/integrations/kechat"} dir={locale === "ar" ? "rtl" : "ltr"} />}
     </AppShell>
   );
 }

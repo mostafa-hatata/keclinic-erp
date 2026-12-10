@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { SPECIALTIES } from "@keclinic/db";
+import { SPECIALTIES, db, doctorWorkspaces, ownPractice } from "@keclinic/db";
+import { freelanceDict } from "@/lib/dict-freelance";
 import { AuthShell } from "@/components/auth-shell";
 import { getI18n } from "@/lib/i18n";
 import { requireUser, userHasClinic } from "@/server/tenant";
@@ -7,9 +8,12 @@ import { Wizard } from "./wizard";
 
 export const metadata = { title: "Onboarding" };
 
-export default async function OnboardingPage() {
-  const s = await requireUser();
-  if (await userHasClinic(s.user.id)) redirect("/dashboard");
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
+  const [s, sp] = await Promise.all([requireUser(), searchParams]);
+  const hasClinic = await userHasClinic(s.user.id);
+  // someone already on KeClinic can come back here only to open their own freelance practice
+  if (hasClinic && sp.as !== "doctor") redirect("/dashboard");
+  if (hasClinic && ownPractice(await doctorWorkspaces(db, s.user.id))) redirect("/doctor");
   const { t, locale } = await getI18n();
   const specialties = SPECIALTIES.map((sp) => ({
     key: sp.key,
@@ -19,7 +23,15 @@ export default async function OnboardingPage() {
   }));
   return (
     <AuthShell brand={t.brand} lang={t.common.language} panel={false}>
-      <Wizard t={t.onboarding} common={t.common} specialties={specialties} />
+      <Wizard
+        t={t.onboarding}
+        common={t.common}
+        fl={freelanceDict[locale].onboarding}
+        specialties={specialties}
+        mode={sp.as === "doctor" ? "solo" : undefined}
+        defaultName={sp.as === "doctor" ? s.user.name : ""}
+        next={hasClinic ? "/doctor" : "/dashboard"}
+      />
     </AuthShell>
   );
 }
