@@ -14,6 +14,8 @@ export const statements = {
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  /** Medical history, photos and AI summaries: clinical staff only, never reception or accounts. */
+  medical: ["read", "write"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -26,6 +28,7 @@ const all = {
   inventory: ["read", "manage"],
   report: ["read"],
   settings: ["read", "update"],
+  medical: ["read", "write"],
 } as const;
 
 export const roles = {
@@ -37,6 +40,7 @@ export const roles = {
     service: ["read"],
     inventory: ["read"],
     settings: ["read"],
+    medical: ["read", "write"],
   }),
   reception: ac.newRole({
     patient: ["read", "create", "update"],

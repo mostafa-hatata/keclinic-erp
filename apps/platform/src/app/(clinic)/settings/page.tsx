@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions";
 import { addSpecialty, updateClinic } from "@/server/actions/clinic";
 import { OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
+import { AiSettingsCard } from "@/components/medical/medical-record";
 import { PlanPicker } from "./plan-picker";
 
 export const metadata = { title: "Settings" };
@@ -45,6 +46,8 @@ export default async function SettingsPage() {
           labels={{ ...s.planPick, save: t.common.save, saving: t.common.loading, saved: s.saved, error: t.common.error }}
         />
       </section>
+
+      <AiSettingsCard ctx={ctx} locale={locale} editable={editable} />
 
       {editable && missing.length > 0 && (
         <section className="card p-5">

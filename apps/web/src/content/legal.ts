@@ -43,6 +43,7 @@ const arPrivacy: Doc = {
         "حماية النظام ومنع الاحتيال والاستخدام غير المصرح به (مصلحة مشروعة والتزام قانوني).",
         "تسجيل بيانات المرضى، وخصوصاً البيانات الصحية، مسؤولية العيادة: هي اللي بتاخد موافقة المريض أو بتعتمد على الأساس القانوني المناسب حسب قانون بلدها.",
         "مش بنستخدم بيانات المرضى في الإعلانات، ومش بنبيعها، ومش بنستخدمها لتدريب نماذج ذكاء اصطناعي.",
+        "مساعد الذكاء الاصطناعي (اختياري): مقفول افتراضياً، وصاحب العيادة هو اللي يشغّله. لما الدكتور يدوس «اعمل ملخص» في ملف مريض، بنبعت التاريخ الطبي المسجل (التشخيصات والعلاجات والأدوية والحساسية والسن والنوع) لـ Anthropic (نموذج Claude) عشان يرجع ملخص للدكتور. مش بنبعت اسم المريض ولا تليفونه ولا إيميله ولا تاريخ ميلاده ولا الصور. Anthropic مش بتستخدم البيانات دي في تدريب نماذجها، وبتحتفظ بيها لفترة محدودة لأغراض الأمان بس حسب شروطها التجارية. الملخص مساعدة للدكتور ومش بديل عن قراره الطبي.",
       ],
     },
     {
@@ -56,7 +57,7 @@ const arPrivacy: Doc = {
       h: "٦. مين ممكن يوصل للبيانات",
       p: [
         "فريق العيادة نفسه، حسب الأدوار والصلاحيات اللي صاحب العيادة بيحددها.",
-        "مزودي خدمات بنعتمد عليهم في التشغيل، وبالقدر اللازم بس: Hostinger (الاستضافة)، Cloudflare (الحماية والـ DNS وتخزين النسخ الاحتياطية)، Google (الدخول بجوجل لمن يختاره).",
+        "مزودي خدمات بنعتمد عليهم في التشغيل، وبالقدر اللازم بس: Hostinger (الاستضافة)، Cloudflare (الحماية والـ DNS وتخزين النسخ الاحتياطية)، Google (الدخول بجوجل لمن يختاره)، وAnthropic (مساعد الذكاء الاصطناعي، للعيادات اللي تشغّله بس، وبيعالج البيانات في الولايات المتحدة).",
         "فريق كي كلينك، لما يكون ده لازم للدعم الفني أو الأمان، وبالتزام بالسرية.",
         "الجهات الرسمية المختصة، لو القانون أو أمر قضائي طلب ده.",
         "مش بنبيع البيانات ومش بنشاركها مع أي طرف لأغراض تسويقية.",
@@ -146,6 +147,7 @@ const enPrivacy: Doc = {
         "To keep the system secure and prevent fraud and unauthorised use (legitimate interest and legal obligation).",
         "Recording patient data, especially health data, is the clinic's responsibility: the clinic obtains the patient's consent or relies on the appropriate legal basis under its local law.",
         "We do not use patient data for advertising, we never sell it, and we do not use it to train AI models.",
+        "AI assistant (optional): off by default and switched on only by the clinic owner. When a doctor presses \"Summarize\" on a patient file, we send the recorded medical history (diagnoses, treatments, medications, allergies, age and sex) to Anthropic (the Claude model) to return a summary to the doctor. We never send the patient's name, phone, email, date of birth or photos. Anthropic does not use this data to train its models and keeps it only for a limited time for safety purposes under its commercial terms. The summary assists the doctor and does not replace their clinical judgement.",
       ],
     },
     {
@@ -159,7 +161,7 @@ const enPrivacy: Doc = {
       h: "6. Who can access data",
       p: [
         "The clinic's own team, according to the roles and permissions the clinic owner sets.",
-        "Service providers we rely on, only as far as needed: Hostinger (hosting), Cloudflare (protection, DNS and backup storage), Google (sign-in, for those who choose it).",
+        "Service providers we rely on, only as far as needed: Hostinger (hosting), Cloudflare (protection, DNS and backup storage), Google (sign-in, for those who choose it), and Anthropic (the AI assistant, only for clinics that turn it on; processed in the United States).",
         "KeClinic staff, when needed for support or security, under confidentiality.",
         "Competent authorities, where the law or a court order requires it.",
         "We never sell data or share it with anyone for marketing.",

@@ -21,6 +21,7 @@ import {
   index,
   uniqueIndex,
   primaryKey,
+  customType,
 } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -611,4 +612,115 @@ export const purchaseOrderItem = pgTable(
     expiresAt: date("expires_at"),
   },
   (t) => [index("purchase_order_item_po_idx").on(t.purchaseOrderId)],
+);
+
+/* ============================================================ medical record */
+
+/** Raw bytes (photos). Small, resized images only: the app caps each upload. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/** Standing facts about a patient that every doctor must see first. One row per patient. */
+export const medicalProfile = pgTable("medical_profile", {
+  patientId: text("patient_id").primaryKey().references(() => patient.id, { onDelete: "cascade" }),
+  organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+  allergies: text("allergies").array().notNull().default([]),
+  conditions: text("conditions").array().notNull().default([]),
+  medications: text("medications").array().notNull().default([]),
+  bloodType: text("blood_type"),
+  /** Fitzpatrick I-VI, used by laser and peel settings */
+  skinType: text("skin_type"),
+  notes: text("notes"),
+  updatedByUserId: text("updated_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  updatedAt: updatedAt(),
+});
+
+export const medicalEntryKindEnum = pgEnum("medical_entry_kind", [
+  "note",
+  "diagnosis",
+  "procedure",
+  "prescription",
+  "vitals",
+  "tooth",
+  "aesthetic",
+]);
+
+/**
+ * One line in the patient's medical history. `specialty` says which chart it belongs to
+ * (general, dental, aesthetics) and `data` holds the structured fields of that kind:
+ * tooth: { teeth: number[] (FDI), condition, status: planned|done, surfaces? }
+ * aesthetic: { areas: string[], product?, units?, lot?, device?, fluence?, spot?, session? }
+ * vitals: { bp?, pulse?, temp?, weight?, height?, spo2?, sugar? }
+ * prescription: { dose?, frequency?, duration? }
+ */
+export const medicalEntry = pgTable(
+  "medical_entry",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    patientId: text("patient_id").notNull().references(() => patient.id, { onDelete: "restrict" }),
+    appointmentId: text("appointment_id").references(() => appointment.id, { onDelete: "set null" }),
+    specialty: text("specialty").notNull().default("general"),
+    kind: medicalEntryKindEnum("kind").notNull(),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+    /** When the patient should come back for this (recall / follow-up) */
+    nextDueOn: date("next_due_on"),
+    providerUserId: text("provider_user_id").references(() => user.id, { onDelete: "set null" }),
+    createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    /** Medical lines are never hard-deleted: a mistake is struck out and stays in the audit trail */
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("medical_entry_patient_idx").on(t.patientId, t.occurredAt),
+    index("medical_entry_org_due_idx").on(t.organizationId, t.nextDueOn),
+  ],
+);
+
+export const photoPhaseEnum = pgEnum("photo_phase", ["before", "after", "progress", "xray"]);
+
+/** Before/after photos and X-rays, resized in the browser before upload. */
+export const patientPhoto = pgTable(
+  "patient_photo",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    patientId: text("patient_id").notNull().references(() => patient.id, { onDelete: "cascade" }),
+    entryId: text("entry_id").references(() => medicalEntry.id, { onDelete: "set null" }),
+    phase: photoPhaseEnum("phase").notNull(),
+    area: text("area"),
+    caption: text("caption"),
+    contentType: text("content_type").notNull(),
+    bytes: bytea("bytes").notNull(),
+    size: integer("size").notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).notNull().defaultNow(),
+    createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("patient_photo_patient_idx").on(t.patientId, t.takenAt)],
+);
+
+/**
+ * Cached AI summary of a patient's history, one per patient and language. `inputHash` is a hash
+ * of exactly what was sent, so the app only calls the AI again when the history has changed.
+ */
+export const aiSummary = pgTable(
+  "ai_summary",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    patientId: text("patient_id").notNull().references(() => patient.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    content: jsonb("content").$type<{ summary: string; lastTime: string[]; nextSteps: string[]; watchOuts: string[] }>().notNull(),
+    inputHash: text("input_hash").notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("ai_summary_patient_locale_uq").on(t.patientId, t.locale)],
 );
