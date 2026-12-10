@@ -1,5 +1,11 @@
 import {
   BarChart3,
+  BellRing,
+  Filter,
+  HeartHandshake,
+  ListChecks,
+  Magnet,
+  Megaphone,
   Boxes,
   CalendarDays,
   CalendarPlus,
@@ -36,5 +42,12 @@ export const navIcons = {
   newPatient: UserPlus,
   newInvoice: FilePlus2,
   newExpense: WalletMinimal,
+  crm: HeartHandshake,
+  leads: Magnet,
+  tasks: ListChecks,
+  recalls: BellRing,
+  campaigns: Megaphone,
+  segments: Filter,
+  newLead: Magnet,
 } as const;
 export type NavIcon = keyof typeof navIcons;
