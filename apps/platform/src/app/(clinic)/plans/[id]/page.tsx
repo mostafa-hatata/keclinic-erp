@@ -72,7 +72,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          <Section title={`${p.items} · ${p.progress(live.filter((i) => i.status === "done").length, live.length)}`}>
+          <Section title={p.items}>
             <form action={invoicePlanItems}>
               <input type="hidden" name="planId" value={plan.id} />
               <div className="overflow-x-auto">
@@ -114,7 +114,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           </Section>
 
           {write && items.length > 0 && (
-            <Section title={`${p.markDone} ✓`}>
+            <Section title={p.progress(live.filter((i) => i.status === "done").length, live.length)}>
               <ul className="flex flex-wrap gap-2 p-4">
                 {items.map((i) => (
                   <li key={i.id} className="flex items-center gap-1 rounded-full border border-line py-0.5 pe-1 ps-3 text-xs">
@@ -155,10 +155,10 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
                 </div>
                 <input name="description" className="input" placeholder={p.description} maxLength={200} />
                 <div className="grid grid-cols-2 gap-2">
-                  <input name="area" className="input" placeholder={p.area} maxLength={60} />
-                  <input name="phase" type="number" min={1} max={20} defaultValue={1} className="input" aria-label={p.phase} />
-                  <input name="quantity" type="number" min={1} max={100} defaultValue={1} className="input" aria-label={p.qty} />
-                  <input name="unitPrice" type="number" min={0} step="0.01" className="input" placeholder={p.price} />
+                  <label className="text-xs text-muted">{p.area}<input name="area" className="input mt-1" maxLength={60} /></label>
+                  <label className="text-xs text-muted">{p.price}<input name="unitPrice" type="number" min={0} step="0.01" className="input mt-1" /></label>
+                  <label className="text-xs text-muted">{p.qty}<input name="quantity" type="number" min={1} max={100} defaultValue={1} className="input mt-1" /></label>
+                  <label className="text-xs text-muted">{p.phase}<input name="phase" type="number" min={1} max={20} defaultValue={1} className="input mt-1" /></label>
                 </div>
               </ActionForm>
             </section>

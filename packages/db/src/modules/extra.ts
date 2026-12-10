@@ -113,8 +113,10 @@ export async function payFromWallet(db: DB, input: { organizationId: string; use
     if (!inv) throw new DomainError("invoice_not_found");
     await lockPatient(tx, input.organizationId, inv.patientId);
     const credit = toCents(await walletBalance(tx, input.organizationId, inv.patientId));
-    const due = toCents(inv.total) - toCents(inv.paid);
+    // leave the insurer's share that is still being claimed for the insurer
+    const due = toCents(inv.total) - toCents(inv.paid) - toCents(await pendingClaimsFor(tx, input.organizationId, inv.id));
     const want = input.amount ? toCents(input.amount) : Math.min(credit, due);
+    if (want > due) throw new DomainError("overpayment");
     if (want <= 0) throw new DomainError(credit <= 0 ? "insufficient_credit" : "invalid_amount");
     if (want > credit) throw new DomainError("insufficient_credit");
     const paymentId = await recordPayment(tx, {

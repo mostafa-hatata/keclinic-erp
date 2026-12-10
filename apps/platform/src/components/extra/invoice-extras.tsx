@@ -58,12 +58,12 @@ export async function InvoiceExtras({ ctx, invoice, locale }: { ctx: ClinicConte
           )}
         </section>
       )}
-      {open && collect && credit > 0 && (
+      {open && collect && credit > 0 && due - pending > 0 && (
         <section className="card p-5">
           <h3 className="mb-3 flex items-center gap-2 font-semibold"><Wallet className="size-4 text-brand-600" />{x.wallet.title}</h3>
-          <ActionForm action={payFromCreditAction} submitLabel={x.wallet.payFromCredit(formatMoney(Math.min(credit, due), cur, locale, true))} pendingLabel="…" errors={x.errors} className="grid gap-2">
+          <ActionForm action={payFromCreditAction} submitLabel={x.wallet.payFromCredit(formatMoney(Math.min(credit, due - pending), cur, locale, true))} pendingLabel="…" errors={x.errors} className="grid gap-2">
             <input type="hidden" name="invoiceId" value={invoice.id} />
-            <input name="amount" type="number" min={0.01} step="0.01" max={Math.min(credit, due)} defaultValue={Math.min(credit, due).toFixed(2)} className="input" aria-label={x.common.amount} />
+            <input name="amount" type="number" min={0.01} step="0.01" max={Math.min(credit, due - pending)} defaultValue={Math.min(credit, due - pending).toFixed(2)} className="input" aria-label={x.common.amount} />
           </ActionForm>
         </section>
       )}

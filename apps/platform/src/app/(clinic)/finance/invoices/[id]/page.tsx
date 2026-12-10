@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { Ban, CreditCard, Receipt } from "lucide-react";
-import { db, schema } from "@keclinic/db";
+import { db, pendingClaimsFor, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
 import { InvoiceStatus } from "@/components/invoice-status";
 import { PrintButton } from "@/components/print-button";
@@ -44,6 +44,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const f = (v: string | number) => formatMoney(v, cur, locale, true);
   const { inv: i, patient } = inv;
   const due = Number(i.total) - Number(i.paid);
+  // the insurer's share still being claimed is not the patient's to pay at the desk
+  const patientDue = Math.max(0, due - (await pendingClaimsFor(db, ctx.orgId, i.id)));
   const open = i.status === "issued" || i.status === "partial";
 
   return (
@@ -137,7 +139,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <input type="hidden" name="invoiceId" value={i.id} />
                 <div>
                   <label className="label" htmlFor="amount">{m.money.amount}</label>
-                  <input id="amount" name="amount" type="number" min={0.01} step="0.01" max={due} defaultValue={due.toFixed(2)} className="input" required />
+                  <input id="amount" name="amount" type="number" min={0.01} step="0.01" max={due} defaultValue={(patientDue > 0 ? patientDue : due).toFixed(2)} className="input" required />
                 </div>
                 <div>
                   <label className="label" htmlFor="method">{m.money.method}</label>
