@@ -43,8 +43,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const end = zonedToUtc(addDays(from, days), tz);
   const a = t.appointments;
   const c = m.calendar;
+  // a doctor without read_all sees only their own column
+  const own = !can(ctx.role, "appointment", "read_all");
 
-  const [rows, providers, resources, patients, services, packages] = await Promise.all([
+  const [rows, allProviders, resources, patients, services, packages] = await Promise.all([
     db
       .select({
         id: schema.appointment.id,
@@ -67,7 +69,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       .from(schema.appointment)
       .innerJoin(schema.patient, eq(schema.patient.id, schema.appointment.patientId))
       .leftJoin(schema.service, eq(schema.service.id, schema.appointment.serviceId))
-      .where(and(eq(schema.appointment.organizationId, ctx.orgId), gte(schema.appointment.startsAt, start), lt(schema.appointment.startsAt, end)))
+      .where(and(eq(schema.appointment.organizationId, ctx.orgId), gte(schema.appointment.startsAt, start), lt(schema.appointment.startsAt, end), own ? eq(schema.appointment.providerUserId, ctx.user.id) : undefined))
       .orderBy(asc(schema.appointment.startsAt)),
     lookupProviders(ctx.orgId),
     lookupResources(ctx.orgId),
@@ -80,6 +82,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       .limit(2000),
   ]);
 
+  const providers = own ? allProviders.filter((p) => p.id === ctx.user.id) : allProviders;
   const svcName = (r: (typeof rows)[number]) => (locale === "ar" ? r.serviceAr : r.serviceEn) ?? "—";
   const selected = rows.find((r) => r.id === sp.a);
   const qs = (patch: Partial<SP>) => {

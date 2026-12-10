@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { newId } from "../ids";
-import { product, purchaseOrder, purchaseOrderItem, serviceConsumable, stockBatch, stockMovement, warehouse } from "../schema";
+import { product, purchaseOrder, purchaseOrderItem, service, serviceConsumable, stockBatch, stockMovement, warehouse } from "../schema";
 import { nextNumber, type Conn, type Tx } from "./common";
 import { DomainError, fromCents, qty, toCents } from "./money";
 import type { DB } from "../client";
@@ -195,6 +195,21 @@ export async function transferStock(db: DB, input: { organizationId: string; pro
   });
 }
 
+/**
+ * The store a service takes its materials from: the store set for the service's
+ * specialty (e.g. dental materials store) when there is one, else the default store.
+ */
+export async function warehouseForService(tx: Conn, organizationId: string, serviceId: string): Promise<string> {
+  const [row] = await tx
+    .select({ id: warehouse.id })
+    .from(warehouse)
+    .innerJoin(service, and(eq(service.id, serviceId), eq(service.organizationId, organizationId)))
+    .where(and(eq(warehouse.organizationId, organizationId), eq(warehouse.specialty, service.specialty)))
+    .orderBy(asc(warehouse.createdAt))
+    .limit(1);
+  return row?.id ?? ensureDefaultWarehouse(tx, organizationId);
+}
+
 /** Deducts the consumables configured for a service (called when a visit is completed). */
 export async function consumeForService(tx: Tx, input: { organizationId: string; serviceId: string; appointmentId: string; userId?: string | null }) {
   const items = await tx
@@ -202,9 +217,11 @@ export async function consumeForService(tx: Tx, input: { organizationId: string;
     .from(serviceConsumable)
     .where(and(eq(serviceConsumable.serviceId, input.serviceId), eq(serviceConsumable.organizationId, input.organizationId)));
   const shortages: { productId: string; shortage: number }[] = [];
+  const warehouseId = items.length ? await warehouseForService(tx, input.organizationId, input.serviceId) : undefined;
   for (const it of items) {
     const { shortage } = await removeStock(tx, {
       organizationId: input.organizationId,
+      warehouseId,
       productId: it.productId,
       quantity: Number(it.quantity),
       type: "consume",

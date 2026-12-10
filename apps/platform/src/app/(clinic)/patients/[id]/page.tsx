@@ -15,11 +15,12 @@ import { can } from "@/lib/permissions";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { MedicalRecord } from "@/components/medical/medical-record";
 import { requirePermission } from "@/server/tenant";
+import { sharePortal } from "@/server/actions/desk";
 
 export const metadata = { title: "Patient" };
 
 export default async function PatientProfile({ params }: { params: Promise<{ id: string }> }) {
-  const [ctx, { t, m, locale }, { id }] = await Promise.all([requirePermission("patient", "read"), getI18n(), params]);
+  const [ctx, { t, m, f, locale }, { id }] = await Promise.all([requirePermission("patient", "read"), getI18n(), params]);
   const [p] = await db.select().from(schema.patient).where(and(eq(schema.patient.id, id), eq(schema.patient.organizationId, ctx.orgId)));
   if (!p) notFound();
   const showBilling = ctx.features.has("billing") && can(ctx.role, "billing", "read");
@@ -74,6 +75,10 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
           <div className="flex flex-wrap gap-2">
             <a href={`tel:${p.phone}`} className="btn-outline"><Phone className="size-4" />{pt.call}</a>
             <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn-outline"><MessageCircle className="size-4 text-emerald-600" />{pt.whatsapp}</a>
+            <form action={sharePortal} target="_blank">
+              <input type="hidden" name="patientId" value={p.id} />
+              <button className="btn-outline"><MessageCircle className="size-4 text-brand-600" />{f.desk.portal}</button>
+            </form>
             <Link href={`/appointments?patient=${p.id}#new`} className="btn-outline"><CalendarPlus className="size-4" />{pt.book}</Link>
             {showBilling && can(ctx.role, "billing", "collect") && <Link href={`/finance/invoices/new?patient=${p.id}`} className="btn-primary"><Receipt className="size-4" />{pt.newInvoice}</Link>}
           </div>

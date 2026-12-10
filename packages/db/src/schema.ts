@@ -152,6 +152,8 @@ export const clinicSettings = pgTable("clinic_settings", {
   /** Specialty keys from templates.ts, e.g. ["aesthetics","dental"] */
   specialties: text("specialties").array().notNull().default([]),
   defaultLocale: text("default_locale").notNull().default("ar"),
+  /** Public booking page at /book/<slug> is open to patients */
+  onlineBooking: boolean("online_booking").notNull().default(false),
   plan: planEnum("plan").notNull().default("trial"),
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
@@ -198,6 +200,8 @@ export const patient = pgTable(
     /** Where the patient came from: instagram, google, referral, walk_in, campaign id... */
     source: text("source"),
     notes: text("notes"),
+    /** Secret for the patient's own portal link (/p/<token>); created on first share */
+    portalToken: text("portal_token").unique(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -241,6 +245,10 @@ export const appointment = pgTable(
     resourceId: text("resource_id").references(() => resource.id, { onDelete: "set null" }),
     /** When the visit consumes a session from a package the patient bought */
     patientPackageId: text("patient_package_id").references(() => patientPackage.id, { onDelete: "set null" }),
+    /** Front desk: when the patient checked in, their queue number for the day, and when the doctor called them in */
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
+    queueNumber: integer("queue_number"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
     createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -281,6 +289,45 @@ export const clinicFeature = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.organizationId, t.feature] })],
+);
+
+/* ================================================================ team */
+
+/** Per-clinic details of a team member: what shows on the calendar and what they earn. */
+export const staffProfile = pgTable(
+  "staff_profile",
+  {
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** e.g. "أخصائية جلدية", "Dentist" */
+    title: text("title"),
+    phone: text("phone"),
+    color: text("color").notNull().default("teal"),
+    /** Takes appointments: shows as a calendar column and on the booking page */
+    bookable: boolean("bookable").notNull().default(false),
+    /** Patients can pick this doctor on the online booking page */
+    bookableOnline: boolean("bookable_online").notNull().default(true),
+    /** Share of the services they deliver (percent of the invoice line after discount) */
+    commissionPercent: numeric("commission_percent", { precision: 5, scale: 2 }).notNull().default("0"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.organizationId, t.userId] })],
+);
+
+/** Weekly working hours per doctor (several rows a day for split shifts). Minutes since midnight, clinic time. */
+export const workingHours = pgTable(
+  "working_hours",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** 0 Sunday .. 6 Saturday */
+    weekday: integer("weekday").notNull(),
+    startMinute: integer("start_minute").notNull(),
+    endMinute: integer("end_minute").notNull(),
+  },
+  (t) => [index("working_hours_org_user_idx").on(t.organizationId, t.userId)],
 );
 
 /* ============================================================ resources */
@@ -496,6 +543,8 @@ export const warehouse = pgTable(
     organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     isDefault: boolean("is_default").notNull().default(false),
+    /** Specialty whose services take their consumables from this store (e.g. "dental"); null = general */
+    specialty: text("specialty"),
     createdAt: createdAt(),
   },
   (t) => [index("warehouse_org_idx").on(t.organizationId)],

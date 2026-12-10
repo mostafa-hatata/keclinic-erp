@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DomainError, changeAppointmentStatus, db, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
+import { can } from "@/lib/permissions";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
 import { FLEX_KEY, OPTIONAL_MODULES } from "@/server/plans";
@@ -126,14 +127,24 @@ export async function updateAppointmentStatus(_: ActionResult | null, form: Form
   if (!parsed.success) return fail("invalid");
   const { id, status, reason, reasonNote } = parsed.data;
   const fullReason = [reason, reasonNote].filter(Boolean).join(": ") || null;
+  if (!can(ctx.role, "appointment", "read_all")) {
+    // a doctor changes only their own visits
+    const [own] = await db
+      .select({ id: schema.appointment.id })
+      .from(schema.appointment)
+      .where(and(eq(schema.appointment.id, id), eq(schema.appointment.organizationId, ctx.orgId), eq(schema.appointment.providerUserId, ctx.user.id)))
+      .limit(1);
+    if (!own) return fail("forbidden");
+  }
   try {
-    await changeAppointmentStatus(db, { organizationId: ctx.orgId, userId: ctx.user.id, appointmentId: id, status, reason: fullReason });
+    await changeAppointmentStatus(db, { organizationId: ctx.orgId, userId: ctx.user.id, appointmentId: id, status, reason: fullReason, timeZone: ctx.settings.timezone });
   } catch (e) {
     if (e instanceof DomainError) return fail(e.code);
     throw e;
   }
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.status", entity: "appointment", entityId: id, data: { status, reason: fullReason } });
   revalidatePath("/appointments");
+  revalidatePath("/reception");
   revalidatePath("/dashboard");
   revalidatePath("/inventory");
   return { ok: true };
@@ -272,4 +283,14 @@ export async function setPlanType(_: ActionResult | null, form: FormData): Promi
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "plan.type", entity: "organization", entityId: ctx.orgId, data: { type, modules: [...picked] } });
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/* ------------------------------------------------------- online booking */
+
+export async function setOnlineBooking(form: FormData): Promise<void> {
+  const ctx = await requirePermission("settings", "update");
+  const on = form.get("on") === "true";
+  await db.update(schema.clinicSettings).set({ onlineBooking: on }).where(eq(schema.clinicSettings.organizationId, ctx.orgId));
+  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "settings.online_booking", entity: "organization", entityId: ctx.orgId, data: { on } });
+  revalidatePath("/settings");
 }
