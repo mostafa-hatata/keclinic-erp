@@ -1,25 +1,33 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
 
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
-  --color-brand-50: oklch(0.97 0.02 175);
-  --color-brand-100: oklch(0.94 0.04 175);
-  --color-brand-200: oklch(0.88 0.08 175);
-  --color-brand-500: oklch(0.64 0.12 175);
-  --color-brand-600: oklch(0.56 0.12 175);
-  --color-brand-700: oklch(0.48 0.1 175);
-  --color-brand-900: oklch(0.3 0.06 175);
-  --color-ink: oklch(0.24 0.02 250);
-  --color-muted: oklch(0.55 0.02 250);
-  --color-line: oklch(0.92 0.01 250);
-  --color-canvas: oklch(0.985 0.004 175);
+  /* KeClinic brand (amber/gold, from the KeFamily KeClinic page), shared with the marketing site.
+     The scale is shifted one step darker than Tailwind's amber so white text on 600/700 passes AA. */
+  --font-sans: "Readex Pro Variable", "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-200: #fde68a;
+  --color-brand-300: #fbbf24;
+  --color-brand-400: #f59e0b;
+  --color-brand-500: #d97706;
+  --color-brand-600: #b45309;
+  --color-brand-700: #92400e;
+  --color-brand-800: #78350f;
+  --color-brand-900: #451a03;
+  --color-ink: #16161d;
+  --color-night: #0b0b10;
+  --color-muted: #6b6b76;
+  --color-line: #ebe9e4;
+  --color-canvas: #f8f7f4;
   --radius-card: 1.25rem;
 }
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
   body { @apply bg-canvas text-ink; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-400; }
+  ::selection { @apply bg-brand-200 text-ink; }
 }
 
 @utility card {
@@ -37,7 +45,10 @@
       active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+  @apply btn bg-gradient-to-b from-brand-300 to-brand-400 text-[#1a1400] shadow-[0_6px_16px_-6px_rgb(245_158_11/0.6),inset_0_1px_0_rgb(255_255_255/0.45)] hover:brightness-105;
+}
+@utility btn-dark {
+  @apply btn bg-night text-white shadow-sm hover:bg-ink;
 }
 @utility btn-ghost {
   @apply btn text-ink/80 hover:bg-black/5;
@@ -73,7 +84,7 @@
 }
 
 @utility shimmer-text {
-  background: linear-gradient(110deg, currentColor 35%, var(--color-brand-200) 50%, currentColor 65%);
+  background: linear-gradient(100deg, #a16207, #f59e0b 50%, #a16207);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -102,7 +113,10 @@
   @apply tab bg-white text-ink shadow-sm;
 }
 
-.data-table tbody tr { @apply transition-colors hover:bg-brand-50/40; }
+.data-table tbody tr { @apply transition-colors hover:bg-brand-50/50; }
+
+/* Scrollbars that stay out of the way in the dark sidebar. */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
 
 @media print {
   aside, .no-print { display: none !important; }

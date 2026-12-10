@@ -20,7 +20,9 @@ import {
   Wallet,
 } from "lucide-react";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
+import { GettingStarted, type StartStep } from "@/components/getting-started";
 import { StatusBadge } from "@/components/status-badge";
+import { shellDictionaries } from "@/lib/dict-shell";
 import { AnimatedList, BlurFade } from "@/components/ui/animated-list";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { AreaChart, BarList } from "@/components/ui/charts";
@@ -72,6 +74,7 @@ export default async function Dashboard() {
     session,
     recentPayments,
     recentAppointments,
+    [setup],
   ] = await Promise.all([
     db
       .select({ id: apt.id, startsAt: apt.startsAt, status: apt.status, patient: schema.patient.fullName, patientId: schema.patient.id, serviceAr: schema.service.nameAr, serviceEn: schema.service.nameEn, provider: schema.user.name })
@@ -130,7 +133,22 @@ export default async function Dashboard() {
       .where(eq(apt.organizationId, org))
       .orderBy(desc(apt.createdAt))
       .limit(6),
+    db.select({
+      pricedServices: sql<number>`(select count(*)::int from ${schema.service} where ${schema.service.organizationId} = ${org} and ${schema.service.price} > 0)`,
+      resources: sql<number>`(select count(*)::int from ${schema.resource} where ${schema.resource.organizationId} = ${org})`,
+      patients: sql<number>`(select count(*)::int from ${schema.patient} where ${schema.patient.organizationId} = ${org})`,
+      appointments: sql<number>`(select count(*)::int from ${apt} where ${apt.organizationId} = ${org})`,
+      cashSessions: sql<number>`(select count(*)::int from ${schema.cashSession} where ${schema.cashSession.organizationId} = ${org})`,
+    }).from(sql`(select 1) as one`),
   ]);
+  const sd = shellDictionaries[locale];
+  const steps: StartStep[] = [
+    { key: "services", href: "/services", done: (setup?.pricedServices ?? 0) > 0 },
+    { key: "resources", href: "/resources", done: (setup?.resources ?? 0) > 0 },
+    { key: "patient", href: "/patients?new=1", done: (setup?.patients ?? 0) > 0 },
+    { key: "booking", href: "/appointments#new", done: (setup?.appointments ?? 0) > 0 },
+    ...(showBilling ? [{ key: "cash" as const, href: "/finance/cash", done: (setup?.cashSessions ?? 0) > 0 }] : []),
+  ];
 
   const byDay = new Map(daily.map((d) => [d.day, Number(d.v)]));
   const dayFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -164,37 +182,45 @@ export default async function Dashboard() {
   return (
     <div className="space-y-6">
       <BlurFade>
-        <section className="card relative overflow-hidden">
+        <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-night text-white shadow-xl shadow-night/10">
           <div aria-hidden className="absolute inset-0 overflow-hidden">
-            <div className="animate-aurora absolute -top-1/2 -start-1/4 h-[200%] w-[80%] rounded-full bg-[radial-gradient(closest-side,oklch(0.9_0.08_175/0.7),transparent)] blur-2xl" />
-            <div className="animate-aurora absolute -bottom-1/2 -end-1/4 h-[160%] w-[60%] rounded-full bg-[radial-gradient(closest-side,oklch(0.92_0.06_220/0.6),transparent)] blur-2xl [animation-delay:-6s]" />
-            <div className="grid-pattern absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+            <div className="animate-aurora absolute -top-1/2 -end-1/4 h-[200%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(245_158_11/0.35),transparent)] blur-2xl" />
+            <div className="animate-aurora absolute -bottom-1/2 -start-1/4 h-[160%] w-[50%] rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.18),transparent)] blur-2xl [animation-delay:-6s]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
           </div>
           <BorderBeam size={220} duration={14} />
           <div className="relative flex flex-wrap items-end justify-between gap-6 p-6 sm:p-8">
             <div>
-              <p className="text-sm text-muted">{dateLabel}</p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
-                {hello}{locale === "ar" ? "، " : ", "}<span className="shimmer-text text-brand-700">{ctx.user.name.split(" ")[0]}</span>
+              <p className="text-sm text-white/55">{dateLabel}</p>
+              <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+                {hello}{locale === "ar" ? "، " : ", "}<span className="bg-gradient-to-r from-brand-200 via-brand-300 to-brand-200 bg-clip-text text-transparent">{ctx.user.name.split(" ")[0]}</span>
               </h1>
-              <p className="mt-2 text-sm text-ink/70">
-                {m.calendar.count(active.length)} · {doneCount}/{active.length} {t.appointments.statuses.completed}
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-white/85 ring-1 ring-white/10">
+                  <CalendarDays className="size-3.5 text-brand-300" />
+                  {m.calendar.count(active.length)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-white/85 ring-1 ring-white/10">
+                  {doneCount}/{active.length} {t.appointments.statuses.completed}
+                </span>
                 {showBilling && (
-                  <span className={cn("ms-3 badge gap-1", session ? "bg-emerald-50 text-emerald-800" : "bg-zinc-100 text-zinc-600")}>
-                    {session ? <LockOpen className="size-3" /> : <Lock className="size-3" />}
+                  <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 ring-1", session ? "bg-emerald-400/15 text-emerald-300 ring-emerald-400/20" : "bg-white/5 text-white/60 ring-white/10")}>
+                    {session ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
                     {session ? m.dash.cashOpen : m.dash.cashClosed}
                   </span>
                 )}
-              </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <ShimmerLink href="/appointments#new"><CalendarPlus className="size-4" />{t.dashboard.quickAdd}</ShimmerLink>
-              {showBilling && can(ctx.role, "billing", "collect") && <Link href="/finance/invoices/new" className="btn-outline bg-white/80"><FilePlus2 className="size-4" />{m.invoices.new}</Link>}
-              <Link href="/patients?new=1" className="btn-outline bg-white/80"><UserPlus className="size-4" />{t.patients.add}</Link>
+              {showBilling && can(ctx.role, "billing", "collect") && <Link href="/finance/invoices/new" className="btn border border-white/15 bg-white/5 text-white backdrop-blur hover:bg-white/10"><FilePlus2 className="size-4" />{m.invoices.new}</Link>}
+              <Link href="/patients?new=1" className="btn border border-white/15 bg-white/5 text-white backdrop-blur hover:bg-white/10"><UserPlus className="size-4" />{t.patients.add}</Link>
             </div>
           </div>
         </section>
       </BlurFade>
+
+      <GettingStarted locale={locale} steps={steps} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label={t.dashboard.today} value={active.length} locale={locale} icon={CalendarDays} href="/appointments" hint={`${doneCount} ${t.appointments.statuses.completed}`} />
@@ -233,7 +259,18 @@ export default async function Dashboard() {
           {showBilling && (
             <Section title={m.dash.last14} action={<Link href="/finance/reports" className="text-xs font-medium text-brand-700 hover:underline">{m.nav.reports}</Link>}>
               <div className="p-4">
-                <AreaChart data={series} currency={cur} locale={locale} label={m.dash.last14} height={200} />
+                {series.some((x) => x.value > 0) ? (
+                  <AreaChart data={series} currency={cur} locale={locale} label={m.dash.last14} height={200} />
+                ) : (
+                  <div className="relative grid h-[200px] place-items-center overflow-hidden rounded-xl">
+                    <svg aria-hidden viewBox="0 0 400 120" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-3/4 w-full opacity-60">
+                      <defs><linearGradient id="ghost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fde68a" /><stop offset="1" stopColor="#fffbeb" stopOpacity="0" /></linearGradient></defs>
+                      <path d="M0 95 C40 80 70 90 110 70 S180 75 220 55 S300 60 340 35 S385 30 400 20 V120 H0Z" fill="url(#ghost)" />
+                      <path d="M0 95 C40 80 70 90 110 70 S180 75 220 55 S300 60 340 35 S385 30 400 20" fill="none" stroke="#fbbf24" strokeWidth="2" strokeDasharray="6 6" />
+                    </svg>
+                    <p className="relative rounded-full bg-white/90 px-4 py-2 text-sm text-muted shadow-sm ring-1 ring-line">{sd.emptyChart}</p>
+                  </div>
+                )}
               </div>
             </Section>
           )}

@@ -1,15 +1,15 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
-import { db, schema, stockLevels } from "@keclinic/db";
-import { Logo } from "@/components/logo";
-import { LangToggle } from "@/components/lang-toggle";
-import { SidebarNav, type NavGroup } from "@/components/sidebar-nav";
-import { SignOutButton } from "@/components/sign-out-button";
+import { and, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
+import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
+import type { NavGroup } from "@/components/sidebar-nav";
+import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { requireClinic } from "@/server/tenant";
 
 export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
-  const [ctx, { t, m }] = await Promise.all([requireClinic(), getI18n()]);
+  const [ctx, { t, m, locale }] = await Promise.all([requireClinic(), getI18n()]);
+  const sd = shellDictionaries[locale];
   const f = ctx.features;
   const r = ctx.role;
   const daysLeft =
@@ -19,12 +19,18 @@ export default async function ClinicLayout({ children }: { children: React.React
 
   const showInventory = f.has("inventory") && can(r, "inventory", "read");
   const showBilling = f.has("billing") && can(r, "billing", "read");
-  const [lowStock, [unpaid]] = await Promise.all([
-    showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low).length) : Promise.resolve(0),
+  const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+  const [lowItems, [unpaid], [expiring], cashSession] = await Promise.all([
+    showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
     showBilling
       ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
       : Promise.resolve([{ n: 0 }]),
+    showInventory
+      ? db.select({ n: count() }).from(schema.stockBatch).where(and(eq(schema.stockBatch.organizationId, ctx.orgId), gt(schema.stockBatch.quantity, "0"), lte(schema.stockBatch.expiresAt, soon)))
+      : Promise.resolve([{ n: 0 }]),
+    showBilling ? getOpenCashSession(db, ctx.orgId) : Promise.resolve(null),
   ]);
+  const lowStock = lowItems.length;
 
   const groups: NavGroup[] = [
     {
@@ -69,30 +75,35 @@ export default async function ClinicLayout({ children }: { children: React.React
     },
   ];
 
+  const sep = locale === "ar" ? "، " : ", ";
+  const alerts: ShellAlert[] = [
+    ...(lowStock ? [{ icon: "stock" as const, text: `${m.dash.lowStock}: ${lowItems.slice(0, 3).map((l) => l.name).join(sep)}${lowStock > 3 ? "…" : ""}`, href: "/inventory?f=low", tone: "red" as const }] : []),
+    ...(expiring && expiring.n > 0 ? [{ icon: "expiry" as const, text: `${m.dash.expiringSoon}: ${expiring.n}`, href: "/inventory", tone: "amber" as const }] : []),
+    ...(unpaid && unpaid.n > 0 ? [{ icon: "unpaid" as const, text: `${m.dash.unpaid}: ${unpaid.n}`, href: "/finance/invoices?s=unpaid", tone: "amber" as const }] : []),
+    ...(showBilling && !cashSession ? [{ icon: "cash" as const, text: m.dash.cashClosed, href: "/finance/cash", tone: "zinc" as const }] : []),
+  ];
+  const quick: QuickAction[] = [
+    ...(f.has("appointments") && can(r, "appointment", "create") ? [{ label: sd.newBooking, href: "/appointments#new", icon: "newBooking" as const }] : []),
+    ...(can(r, "patient", "create") ? [{ label: sd.newPatient, href: "/patients?new=1", icon: "newPatient" as const }] : []),
+    ...(showBilling && can(r, "billing", "collect") ? [{ label: sd.newInvoice, href: "/finance/invoices/new", icon: "newInvoice" as const }] : []),
+    ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),
+  ];
+
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[264px_1fr]">
-      <aside className="border-line bg-white/80 p-4 backdrop-blur-xl md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:overflow-y-auto md:border-e">
-        <div className="mb-5 flex items-center justify-between md:block">
-          <Logo name={t.brand} />
-          <div className="relative mt-4 hidden overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-3 text-white shadow-lg shadow-brand-700/20 md:block">
-            <div aria-hidden className="dot-pattern absolute inset-0 opacity-20" />
-            <p className="relative truncate text-sm font-semibold">{ctx.clinicName}</p>
-            <p className="relative text-xs text-white/70">{t.settings.plans[ctx.plan]}</p>
-          </div>
-        </div>
-        <SidebarNav groups={groups} />
-        <div className="mt-auto hidden space-y-1 border-t border-line pt-4 md:block">
-          <p className="truncate px-3 text-xs text-muted">{ctx.user.email}</p>
-          <LangToggle label={t.common.language} />
-          <SignOutButton label={t.common.signOut} />
-        </div>
-      </aside>
-      <div className="min-w-0">
-        {daysLeft !== null && (
-          <div className="no-print bg-gradient-to-l from-amber-50 via-amber-100/70 to-amber-50 px-6 py-2 text-center text-xs font-medium text-amber-800">{t.dashboard.trialLeft(daysLeft)}</div>
-        )}
-        <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
-      </div>
-    </div>
+    <AppShell
+      locale={locale}
+      groups={groups}
+      clinicName={ctx.clinicName}
+      planLabel={t.settings.plans[ctx.plan]}
+      trialDaysLeft={daysLeft}
+      user={{ name: ctx.user.name, email: ctx.user.email, image: ctx.user.image }}
+      alerts={alerts}
+      quick={quick}
+      langLabel={t.common.language}
+      signOutLabel={t.common.signOut}
+      helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
+    >
+      <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
+    </AppShell>
   );
 }
