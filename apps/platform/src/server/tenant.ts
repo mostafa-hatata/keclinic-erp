@@ -7,7 +7,7 @@ import { db, schema } from "@keclinic/db";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/env";
 import { can, type Action, type Resource } from "@/lib/permissions";
-import { resolveFeatures, type Feature, type Plan } from "./plans";
+import { FLEX_KEY, FREE_LAUNCH, resolveFeatures, type PlanType, type Feature, type Plan } from "./plans";
 
 export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
 
@@ -41,7 +41,7 @@ export const requireClinic = cache(async () => {
   if (!settings) redirect("/onboarding");
 
   let plan = settings.plan as Plan;
-  if (plan === "trial" && settings.trialEndsAt && settings.trialEndsAt < new Date()) plan = "suspended";
+  if (!FREE_LAUNCH && plan === "trial" && settings.trialEndsAt && settings.trialEndsAt < new Date()) plan = "suspended";
   if (plan === "suspended") redirect("/suspended");
 
   const overrides = await db
@@ -56,6 +56,7 @@ export const requireClinic = cache(async () => {
     role: active.role,
     settings,
     plan,
+    planType: (overrides.some((o) => o.feature === FLEX_KEY && o.enabled) ? "flex" : "fixed") as PlanType,
     features: resolveFeatures(plan, overrides),
     memberships,
   };

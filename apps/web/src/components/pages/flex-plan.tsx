@@ -1,0 +1,73 @@
+"use client";
+import { useState } from "react";
+import { Check, Plus } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+type Flex = {
+  name: string;
+  price: string;
+  tagline: string;
+  always: string;
+  core: string[];
+  pick: string;
+  modules: { key: string; name: string }[];
+  picked: string;
+  note: string;
+  cta: string;
+};
+
+/** Flexible plan card: the visitor ticks the add-ons their clinic needs. */
+export function FlexPlan({ f, href, locale }: { f: Flex; href: string; locale: string }) {
+  const [on, setOn] = useState<Set<string>>(() => new Set(["billing"]));
+  const toggle = (k: string) =>
+    setOn((s) => {
+      const n = new Set(s);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const count = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(on.size);
+  return (
+    <div className="card flex h-full flex-col p-8">
+      <h2 className="text-lg font-semibold">{f.name}</h2>
+      <p className="mt-1 text-sm text-muted">{f.tagline}</p>
+      <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{f.price}</p>
+
+      <p className="mt-8 text-xs font-medium uppercase tracking-wide text-muted">{f.always}</p>
+      <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        {f.core.map((c) => (
+          <li key={c} className="flex items-start gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{c}</li>
+        ))}
+      </ul>
+
+      <div className="mt-6 flex items-center justify-between text-xs">
+        <span className="font-medium uppercase tracking-wide text-muted">{f.pick}</span>
+        <span className="text-muted">{count} {f.picked}</span>
+      </div>
+      <div className="mt-3 grid flex-1 content-start gap-2">
+        {f.modules.map((m) => {
+          const sel = on.has(m.key);
+          return (
+            <button
+              key={m.key}
+              type="button"
+              aria-pressed={sel}
+              onClick={() => toggle(m.key)}
+              className={cn(
+                "flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-start text-sm transition",
+                sel ? "border-brand-400 bg-brand-50 text-ink" : "border-line hover:border-brand-300",
+              )}
+            >
+              {m.name}
+              <span className={cn("grid size-5 shrink-0 place-items-center rounded-full transition", sel ? "bg-brand-500 text-white" : "border border-line text-muted")}>
+                {sel ? <Check className="size-3" /> : <Plus className="size-3" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-xs text-muted">{f.note}</p>
+      <a href={href} className="btn-dark mt-6 w-full">{f.cta}</a>
+    </div>
+  );
+}
