@@ -3,8 +3,8 @@
  * next to "free now". Keep in step with apps/platform/src/lib/pricing.ts.
  */
 export const PRICES = {
-  EG: { currency: "EGP", fixed: 899, flexCore: 349, modules: { billing: 149, packages: 79, inventory: 149, reports: 99, crm: 199 } as Record<string, number>, aiPerDoctor: 149 },
-  SA: { currency: "SAR", fixed: 249, flexCore: 99, modules: { billing: 39, packages: 19, inventory: 39, reports: 29, crm: 49 } as Record<string, number>, aiPerDoctor: 39 },
+  EG: { currency: "EGP", fixed: 899, flexCore: 299, modules: { billing: 149, packages: 79, inventory: 149, reports: 99, crm: 199 } as Record<string, number>, aiPerDoctor: 149 },
+  SA: { currency: "SAR", fixed: 349, flexCore: 129, modules: { billing: 49, packages: 25, inventory: 49, reports: 35, crm: 69 } as Record<string, number>, aiPerDoctor: 29 },
 } as const;
 export type Country = keyof typeof PRICES;
 
