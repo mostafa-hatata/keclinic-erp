@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.978
+Stock keeps track of what you use in sessions and what you sell.
+
+00:00:04.978 --> 00:00:06.923
+Open Stock from the menu.
+
+00:00:07.374 --> 00:00:12.528
+Add a product with its name, whether it's used in sessions or sold,
+
+00:00:12.528 --> 00:00:13.528
+and its unit.
+
+00:00:13.977 --> 00:00:18.409
+Enter the cost, and a reorder level. When stock drops below it,
+
+00:00:18.409 --> 00:00:19.746
+KeClinic warns you.
+
+00:00:20.195 --> 00:00:23.272
+Type how many you have now, and save.
+
+00:00:24.123 --> 00:00:27.231
+You can also link products to a service,
+
+00:00:27.231 --> 00:00:31.815
+so every session takes what it uses out of stock by itself.
