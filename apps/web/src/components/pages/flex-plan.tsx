@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/site";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -29,7 +30,7 @@ export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; 
       else n.add(k);
       return n;
     });
-  const count = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(on.size);
+  const count = new Intl.NumberFormat(intlTag(locale)).format(on.size);
   return (
     <div className="card flex h-full flex-col p-7">
       {f.eyebrow && <p className="text-xs font-semibold text-brand-700">{f.eyebrow}</p>}

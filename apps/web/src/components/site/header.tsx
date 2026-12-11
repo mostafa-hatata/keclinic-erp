@@ -22,7 +22,7 @@ import {
 import { getDict } from "@/content";
 import { featureCopy } from "@/content/features";
 import { featureGroups, featurePages } from "@/content/feature-pages";
-import { altHref, appLinks, href, type Locale } from "@/lib/site";
+import { LOCALES, LOCALE_NAMES, appLinks, hasPage, href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { featureIcons } from "./feature-icons";
 import { specialties, specialtyList } from "@/content/specialties";
@@ -155,14 +155,7 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
         </nav>
 
         <div className="ms-auto flex items-center gap-1.5">
-          <Link
-            href={altHref(l, path)}
-            hrefLang={l === "ar" ? "en" : "ar"}
-            className={cn("hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm transition sm:inline-flex", onDark ? "text-white/75 hover:bg-white/10" : "text-ink/70 hover:bg-black/5")}
-          >
-            <Globe className="size-4" />
-            {d.nav.lang}
-          </Link>
+          <LangMenu l={l} path={path} label={d.nav.lang} onDark={onDark} />
           <a href={appLinks.signIn} className={cn("hidden rounded-full px-3 py-2 text-sm font-medium transition sm:inline-flex", onDark ? "text-white hover:bg-white/10" : "text-ink hover:bg-black/5")}>
             {d.nav.signIn}
           </a>
@@ -291,13 +284,23 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
               {d.nav.contact}
             </Link>
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
-              <Link href={altHref(l, path)} className="btn-outline">
-                <Globe className="size-4" />
-                {d.nav.lang}
-              </Link>
-              <a href={appLinks.signIn} className="btn-outline">
+              <a href={appLinks.signIn} className="btn-outline col-span-2">
                 {d.nav.signIn}
               </a>
+              <div className="col-span-2 grid grid-cols-4 gap-1.5" aria-label={d.nav.lang}>
+                {LOCALES.map((x) => (
+                  <Link
+                    key={x}
+                    href={href(x, hasPage(x, path) ? path : "/")}
+                    hrefLang={x}
+                    lang={x}
+                    aria-current={x === l ? "true" : undefined}
+                    className={cn("rounded-xl border px-2 py-2 text-center text-xs font-medium", x === l ? "border-brand-600 bg-brand-50 text-brand-800" : "border-line hover:bg-stone-50")}
+                  >
+                    {LOCALE_NAMES[x]}
+                  </Link>
+                ))}
+              </div>
             </div>
           </motion.nav>
         )}
@@ -332,6 +335,58 @@ function MobileSection({ title, open, onToggle, children }: { title: string; ope
         <ChevronDown className={cn("size-4 transition", open && "rotate-180")} />
       </button>
       {open && <div className="px-1 pb-1">{children}</div>}
+    </div>
+  );
+}
+
+/** Language menu: the four languages, each linking to the same page (or its home page when it has no translation). */
+function LangMenu({ l, path, label, onDark }: { l: Locale; path: string; label: string; onDark: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", off);
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", off);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative hidden sm:block">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((o) => !o)}
+        className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm transition", onDark ? "text-white/75 hover:bg-white/10" : "text-ink/70 hover:bg-black/5")}
+      >
+        <Globe className="size-4" />
+        {LOCALE_NAMES[l]}
+        <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute end-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-line bg-white p-1.5 text-ink shadow-xl">
+          {LOCALES.map((x) => (
+            <Link
+              key={x}
+              role="menuitem"
+              href={href(x, hasPage(x, path) ? path : "/")}
+              hrefLang={x}
+              lang={x}
+              aria-current={x === l ? "true" : undefined}
+              onClick={() => setOpen(false)}
+              className={cn("flex items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-stone-50", x === l && "bg-brand-50 font-medium text-brand-800")}
+            >
+              {LOCALE_NAMES[x]}
+              {x === l && <span className="size-1.5 rounded-full bg-brand-600" />}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

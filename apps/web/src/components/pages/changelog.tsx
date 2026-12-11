@@ -3,7 +3,7 @@ import type { Dict } from "@/content/ar";
 import { changelog } from "@/content/changelog";
 import { featureCopy } from "@/content/features";
 import { formatDate } from "@/lib/format";
-import { href, type Locale } from "@/lib/site";
+import { href, type Locale, blogLocale } from "@/lib/site";
 import { featureIcons } from "@/components/site/feature-icons";
 import { CtaBand } from "@/components/site/cta-band";
 import { PageHero } from "@/components/site/page-hero";
@@ -13,6 +13,7 @@ import { Check } from "lucide-react";
 /** /changelog: every release from content/changelog.ts, newest first, linked to its /features sections. */
 export function ChangelogPage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
+  const bl = blogLocale(l);
   const c = d.changelog;
   const names = Object.fromEntries(featureCopy(l).map((f) => [f.id, f.eyebrow]));
   return (
@@ -24,11 +25,11 @@ export function ChangelogPage({ d }: { d: Dict }) {
             <li key={e.date + e.en.title} className="relative">
               <span aria-hidden className="absolute -start-[2.4rem] top-1.5 size-3 rounded-full bg-brand-500 ring-4 ring-brand-100" />
               <time dateTime={e.date} className="text-xs font-medium text-muted">{formatDate(e.date, l)}</time>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight">{e[l].title}</h2>
-              <p className="mt-2 leading-relaxed text-muted">{e[l].body}</p>
-              {e[l].points && (
+              <h2 className="mt-1 text-xl font-semibold tracking-tight">{e[bl].title}</h2>
+              <p className="mt-2 leading-relaxed text-muted">{e[bl].body}</p>
+              {e[bl].points && (
                 <ul className="mt-3 space-y-1.5 text-sm">
-                  {e[l].points!.map((pt) => (
+                  {e[bl].points!.map((pt) => (
                     <li key={pt} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{pt}</li>
                   ))}
                 </ul>

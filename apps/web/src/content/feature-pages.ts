@@ -1,4 +1,7 @@
 import type { FeatureId } from "./features";
+import { localizeList, localizeRecord } from "./i18n/merge";
+import { ruFeatureGroups, ruFeaturePages } from "./i18n/ru/feature-pages";
+import { deFeatureGroups, deFeaturePages } from "./i18n/de/feature-pages";
 
 /**
  * Extra copy for each feature's own page (/features/<id>): menu group, search title and description,
@@ -7,16 +10,22 @@ import type { FeatureId } from "./features";
  */
 export type FeatureGroup = "frontdesk" | "clinical" | "money" | "growth";
 
-export const featureGroups: { key: FeatureGroup; ar: { name: string; body: string }; en: { name: string; body: string } }[] = [
+export type GroupEntry = { key: FeatureGroup; ar: { name: string; body: string }; en: { name: string; body: string } };
+
+const baseGroups: GroupEntry[] = [
   { key: "frontdesk", ar: { name: "المواعيد والاستقبال", body: "من الحجز لحد ما المريض يدخل للدكتور" }, en: { name: "Appointments & front desk", body: "From booking to the doctor's room" } },
   { key: "clinical", ar: { name: "المرضى والملف الطبي", body: "كل اللي الدكتور محتاج يعرفه" }, en: { name: "Patients & medical record", body: "Everything the doctor needs to know" } },
   { key: "money", ar: { name: "الفلوس والمخزون", body: "فواتير وخزنة ومخزون وأرباح" }, en: { name: "Money & stock", body: "Invoices, cash, stock and profit" } },
   { key: "growth", ar: { name: "النمو والفريق", body: "مرضى جداد، رجوع، فريق وتكاملات" }, en: { name: "Growth & team", body: "New patients, recalls, team and integrations" } },
 ];
 
-type Copy = { title: string; description: string; faq: { q: string; a: string }[] };
+export const featureGroups = localizeList(baseGroups, "key", ruFeatureGroups, deFeatureGroups);
 
-export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: string[]; ar: Copy; en: Copy }> = {
+export type FeaturePageCopy = { title: string; description: string; faq: { q: string; a: string }[] };
+type Copy = FeaturePageCopy;
+export type FeaturePage = { group: FeatureGroup; posts: string[]; ar: Copy; en: Copy };
+
+const basePages: Record<FeatureId, FeaturePage> = {
   calendar: {
     group: "frontdesk",
     posts: ["reduce-clinic-no-shows", "pregnancy-follow-up-scheduling", "clinic-front-desk-checklist"],
@@ -466,3 +475,5 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
     },
   },
 };
+
+export const featurePages = localizeRecord(basePages, ruFeaturePages, deFeaturePages);

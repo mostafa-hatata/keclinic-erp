@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/site";
 /**
  * Monthly prices per clinic, shown on the pricing page. Keep in step with apps/platform/src/lib/pricing.ts.
  */
@@ -8,5 +9,5 @@ export const PRICES = {
 export type Country = keyof typeof PRICES;
 
 export function money(n: number, c: Country, locale: string) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: PRICES[c].currency, maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: PRICES[c].currency, maximumFractionDigits: 0 }).format(n);
 }

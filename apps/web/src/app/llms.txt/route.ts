@@ -14,7 +14,7 @@ export function GET() {
     "",
     `> ${en.meta.description}`,
     "",
-    "KeClinic is Arabic-first clinic management software for Egypt and Saudi Arabia, for every clinic type: dental, pediatrics, OB/GYN, dermatology, aesthetics, physiotherapy, general practice, ophthalmology, nutrition, psychology and polyclinics. Plans start at EGP 299 or SAR 129 a month per clinic (see Pricing). Every page exists in Arabic (at /) and English (at /en).",
+    "KeClinic is Arabic-first clinic management software for Egypt and Saudi Arabia, for every clinic type: dental, pediatrics, OB/GYN, dermatology, aesthetics, physiotherapy, general practice, ophthalmology, nutrition, psychology and polyclinics. Plans start at EGP 299 or SAR 129 a month per clinic (see Pricing). Every page exists in Arabic (at /) and English (at /en); product pages also exist in Russian (at /ru) and German (at /de).",
     "",
     "## Main pages",
     `- [Features](${u("/en/features")}): every module and its status`,
