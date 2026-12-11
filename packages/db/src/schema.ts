@@ -862,6 +862,9 @@ export * from "./schema-doctor";
 
 export * from "./schema-integrations";
 
+/* ============================================== competitor-driven modules */
+
+export * from "./schema-extra";
 /* ================================================================ care */
 
 export * from "./schema-care";

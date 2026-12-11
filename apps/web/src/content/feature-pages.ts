@@ -329,4 +329,144 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       ],
     },
   },
+  waitlist: {
+    group: "frontdesk",
+    posts: ["reduce-clinic-no-shows", "physiotherapy-patient-dropout"],
+    ar: {
+      title: "قائمة انتظار للعيادة ومواعيد متكررة للكورسات · كي كلينك",
+      description: "سجّل المرضى اللي عايزين ميعاد أقرب، وأول ما ميعاد يتلغى شوف مين يناسبه وابعتله على واتساب. واحجز كورس الجلسات كله مرة واحدة بدون تعارض.",
+      faq: [
+        { q: "النظام بيعرف مين يناسب الميعاد اللي اتلغى إزاي؟", a: "بيقارن الميعاد بالخدمة والدكتور والأيام والوقت اللي المريض اختارهم في قائمة الانتظار، ويعرضلك المناسبين جنب الميعاد." },
+        { q: "ينفع أحجز ١٠ جلسات علاج طبيعي مرة واحدة؟", a: "أيوه، اختار التكرار (كل أسبوع مثلاً) وعدد المرات، والنظام يتأكد إن مفيش ولا ميعاد فيهم عليه تعارض قبل ما يحجز." },
+      ],
+    },
+    en: {
+      title: "Clinic waitlist and repeat bookings for courses · KeClinic",
+      description: "Keep a list of patients who want an earlier slot; when a visit is cancelled, see who fits and offer it on WhatsApp. Book a whole course of sessions at once, clash-free.",
+      faq: [
+        { q: "How does it know who fits a cancelled slot?", a: "It matches the slot against the service, doctor, dates and time of day each waitlisted patient picked, and shows the matches next to it." },
+        { q: "Can I book 10 physio sessions at once?", a: "Yes. Pick the repeat (every week, say) and the number of times, and every date is checked for clashes before anything is booked." },
+      ],
+    },
+  },
+  plans: {
+    group: "clinical",
+    posts: ["dental-treatment-plan-follow-through", "session-packages-guide"],
+    ar: {
+      title: "خطط علاج وعروض أسعار بموافقة إلكترونية من المريض · كي كلينك",
+      description: "اعمل خطة علاج بسعرها لكذا جلسة أو إجراء، وابعتها للمريض على واتساب يوافق ويوقّع من موبايله، وتابع اللي اتعمل واعمل فاتورة بيه.",
+      faq: [
+        { q: "المريض بيوافق إزاي؟", a: "بيوصله لينك خاص على واتساب، يشوف البنود والسعر ويكتب اسمه ويوقّع بصباعه. أو يوقّع على تابلت العيادة." },
+        { q: "ينفع أعمل فاتورة بجزء من الخطة بس؟", a: "أيوه، بتختار البنود اللي اتعملت وتعمل بيها فاتورة بأسعار الخطة، وخصم الخطة بيتقسم عليها بالنسبة." },
+      ],
+    },
+    en: {
+      title: "Treatment plans and quotes with patient e-approval · KeClinic",
+      description: "Build a priced treatment plan for several sessions or procedures, send it on WhatsApp for the patient to approve and sign on their phone, then track and invoice what's done.",
+      faq: [
+        { q: "How does the patient approve?", a: "They get a private WhatsApp link, see the items and price, type their name and sign with a finger. Or they sign on the clinic tablet." },
+        { q: "Can I invoice part of the plan?", a: "Yes. Pick the items that were done and invoice them at the plan's prices; the plan discount is shared across them in proportion." },
+      ],
+    },
+  },
+  consents: {
+    group: "clinical",
+    posts: ["before-after-content-consent", "whatsapp-broadcast-patients-consent"],
+    ar: {
+      title: "إقرارات موافقة إلكترونية بتوقيع المريض للعيادات · كي كلينك",
+      description: "نماذج إقرار جاهزة للحقن والليزر والأسنان والعلاج الطبيعي والتصوير، يوقّعها المريض على التابلت أو من لينك واتساب، وتتحفظ في ملفه بالتوقيع والوقت.",
+      faq: [
+        { q: "النماذج الجاهزة قانونية؟", a: "دي نقطة بداية مكتوبة بلغة بسيطة. راجعها مع المستشار القانوني بتاعك وعدّلها، والنص اللي المريض وقّع عليه بيتحفظ زي ما هو." },
+        { q: "لو عدّلت النموذج، الإقرارات القديمة بتتغير؟", a: "لأ، كل إقرار بيحفظ نسخة من النص وقت ما اتعمل، فتعديل النموذج مش بيغيّر أي حاجة اتوقعت." },
+      ],
+    },
+    en: {
+      title: "Electronic consent forms with patient signatures for clinics · KeClinic",
+      description: "Ready consent templates for injectables, laser, dental, physiotherapy and photos, signed on a tablet or from a WhatsApp link and kept on the patient's file with the signature and time.",
+      faq: [
+        { q: "Are the ready templates legally binding?", a: "They're a plain-language starting point. Review them with your legal adviser and edit them; the exact text the patient signed is kept as it was." },
+        { q: "If I edit a template, do old forms change?", a: "No. Each form keeps a copy of the text from when it was created, so editing a template never changes anything already signed." },
+      ],
+    },
+  },
+  labs: {
+    group: "clinical",
+    posts: ["dental-treatment-plan-follow-through", "clinic-net-profit-calculation"],
+    ar: {
+      title: "متابعة طلبات المعامل وملفات التحاليل والأشعة للمريض · كي كلينك",
+      description: "سجّل كل شغل رايح لمعمل أسنان أو تحاليل أو أشعة بميعاد رجوعه وتكلفته، واعرف المتأخر، وارفع النتايج والأشعة على ملف المريض.",
+      faq: [
+        { q: "مين يشوف التحاليل والأشعة؟", a: "الفريق الطبي بس. الاستقبال يقدر يرفع ويشوف البطاقة وكارت التأمين، لكن مش الملفات الطبية." },
+        { q: "أقصى حجم للملف قد إيه؟", a: "لحد ٢٫٥ ميجا لكل ملف، PDF أو صورة." },
+      ],
+    },
+    en: {
+      title: "Lab order tracking and patient files for results and scans · KeClinic",
+      description: "Log every job sent to a dental lab, medical lab or imaging centre with its due date and cost, see what's late, and upload results and scans to the patient's file.",
+      faq: [
+        { q: "Who can see lab results and scans?", a: "Clinical staff only. Reception can upload and see ID and insurance cards, but not clinical files." },
+        { q: "How large can a file be?", a: "Up to 2.5 MB per file, PDF or image." },
+      ],
+    },
+  },
+  insurance: {
+    group: "money",
+    posts: ["clinic-net-profit-calculation", "zatca-e-invoicing-clinics"],
+    ar: {
+      title: "إدارة التأمين الطبي ومطالبات شركات التأمين للعيادات · كي كلينك",
+      description: "شركات التأمين ونسبة تغطيتها، بوليصة كل مريض، مطالبة بنصيب الشركة من الفاتورة، ومتابعة الموافقة والرفض والدفع والمطالبات المتأخرة.",
+      faq: [
+        { q: "المريض بيدفع إيه؟", a: "نصيبه بس. لما تعمل مطالبة على الفاتورة، نصيب الشركة بيتحجز ليها، والدفع من الاستقبال أو من رصيد المريض بيكون على الباقي." },
+        { q: "فيه ربط مع نفيس؟", a: "لسه. المطالبات بتتتابع جوه كي كلينك دلوقتي، والربط المباشر مع نفيس (NPHIES) في السعودية جاي." },
+      ],
+    },
+    en: {
+      title: "Medical insurance and claims management for clinics · KeClinic",
+      description: "Insurers and their coverage, each patient's policy, claims for the insurer's share from the invoice, and tracking of approvals, rejections, payments and late claims.",
+      faq: [
+        { q: "What does the patient pay?", a: "Only their share. Once you claim on an invoice, the insurer's share is held for the claim and desk or credit payments cover the rest." },
+        { q: "Is there an NPHIES connection?", a: "Not yet. Claims are tracked inside KeClinic today; a direct NPHIES connection for Saudi Arabia is coming." },
+      ],
+    },
+  },
+  promos: {
+    group: "growth",
+    posts: ["clinic-marketing-plan", "clinic-ad-roi-per-patient"],
+    ar: {
+      title: "أكواد خصم للعيادات والعروض والمؤثرين · كي كلينك",
+      description: "أكواد خصم بنسبة أو مبلغ، بحد أدنى وأقصى، لعدد مرات أو مرة لكل مريض أو للجداد بس، والخصم والضريبة بيتحسبوا على الفاتورة لوحدهم.",
+      faq: [
+        { q: "أعرف كل كود جاب كام؟", a: "أيوه، كل كود قدامه عدد مرات استخدامه وإجمالي الخصم اللي اتعمل بيه." },
+        { q: "ينفع أكتر من كود على نفس الفاتورة؟", a: "لأ، كود واحد لكل فاتورة، عشان الخصومات متتراكبش." },
+      ],
+    },
+    en: {
+      title: "Promo codes for clinic offers and influencers · KeClinic",
+      description: "Percent or fixed promo codes with a minimum and a cap, limited uses, once per patient or new patients only; discount and tax are worked out on the invoice.",
+      faq: [
+        { q: "Can I see what each code brought in?", a: "Yes. Each code shows how many times it was used and the total discount given." },
+        { q: "Can an invoice take more than one code?", a: "No, one code per invoice, so discounts never stack." },
+      ],
+    },
+  },
+  loyalty: {
+    group: "growth",
+    posts: ["patient-recall-intervals", "clinic-marketing-plan"],
+    ar: {
+      title: "نقاط ولاء وترشيحات ورصيد ومقدمات للمرضى · كي كلينك",
+      description: "برنامج نقاط على كل دفعة، مكافأة للترشيحات، تحويل النقاط لرصيد، وعربون ودفعات مقدمة بتتسجل رصيد للمريض يدفع بيه أي فاتورة.",
+      faq: [
+        { q: "المريض بياخد نقاط لما يدفع من رصيده؟", a: "لأ، النقاط على الفلوس الحقيقية بس، عشان النقاط متجيبش نقاط." },
+        { q: "العربون بيظهر في الخزنة؟", a: "أيوه، العربون الكاش بيدخل الوردية المفتوحة، ورد الفلوس الكاش بيتخصم منها." },
+      ],
+    },
+    en: {
+      title: "Patient loyalty points, referrals, credit and deposits · KeClinic",
+      description: "Points on every payment, rewards for referrals, points turned into credit, and deposits and advances kept as patient credit that pays any invoice.",
+      faq: [
+        { q: "Do patients earn points when paying from credit?", a: "No, points are earned on real money only, so points never earn points." },
+        { q: "Do deposits show in the cash drawer?", a: "Yes. Cash deposits go into the open drawer session, and cash refunds come out of it." },
+      ],
+    },
+  },
 };

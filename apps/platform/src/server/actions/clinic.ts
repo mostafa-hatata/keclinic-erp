@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DomainError, changeAppointmentStatus, db, busyElsewhere, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
 import { can } from "@/lib/permissions";
-import { zonedToUtc } from "@/lib/time";
+import { addDays, zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
 import { FLEX_KEY, OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
@@ -62,13 +62,17 @@ const AppointmentInput = z.object({
   patientPackageId: optStr(64),
   workplaceId: optStr(64),
   notes: optStr(1000),
+  /** Repeat bookings: every N days, M times in total (1 = no repeat) */
+  repeatEvery: z.coerce.number().int().min(0).max(90).optional().default(0),
+  repeatCount: z.coerce.number().int().min(1).max(30).optional().default(1),
 });
 
 export async function createAppointment(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const ctx = await requirePermission("appointment", "create");
   const parsed = AppointmentInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return fail("invalid");
-  const { patientId, serviceId, startsAt, notes, providerUserId, resourceId, patientPackageId, workplaceId } = parsed.data;
+  const { patientId, serviceId, startsAt, notes, providerUserId, resourceId, patientPackageId, workplaceId, repeatEvery } = parsed.data;
+  const repeatCount = repeatEvery > 0 ? parsed.data.repeatCount : 1;
 
   // Every referenced row must belong to this clinic (tenant check, not just existence).
   const [[p], [svc], prov, res, pkg] = await Promise.all([
@@ -99,31 +103,44 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
     if (!w) return fail("invalid");
   }
 
-  const start = zonedToUtc(startsAt, ctx.settings.timezone);
-  const end = new Date(start.getTime() + svc.durationMinutes * 60_000);
-  const clashes = await findConflicts(db, { organizationId: ctx.orgId, startsAt: start, endsAt: end, providerUserId, resourceId });
-  if (clashes.length > 0) return fail("conflict");
-  // the doctor may work at other KeClinic clinics too: never book them in two places at once
-  if (providerUserId && (await busyElsewhere(db, { userId: providerUserId, organizationId: ctx.orgId, startsAt: start, endsAt: end }))) return fail("busy_elsewhere");
+  // one visit, or a series at the same time of day every N days (checked in full before anything is booked)
+  const [d0, t0] = startsAt.split("T") as [string, string];
+  const starts = Array.from({ length: repeatCount }, (_, i) => zonedToUtc(`${addDays(d0, i * repeatEvery)}T${t0}`, ctx.settings.timezone));
+  for (const start of starts) {
+    const end = new Date(start.getTime() + svc.durationMinutes * 60_000);
+    const clashes = await findConflicts(db, { organizationId: ctx.orgId, startsAt: start, endsAt: end, providerUserId, resourceId });
+    if (clashes.length > 0) return fail(repeatCount > 1 ? "series_conflict" : "conflict");
+    // the doctor may work at other KeClinic clinics too: never book them in two places at once
+    if (providerUserId && (await busyElsewhere(db, { userId: providerUserId, organizationId: ctx.orgId, startsAt: start, endsAt: end }))) return fail("busy_elsewhere");
+  }
 
-  const id = newId("apt");
-  await db.insert(schema.appointment).values({
-    id,
-    organizationId: ctx.orgId,
-    patientId,
-    serviceId,
-    providerUserId,
-    resourceId,
-    patientPackageId,
-    workplaceId,
-    startsAt: start,
-    endsAt: end,
-    price: patientPackageId ? "0" : svc.price,
-    notes,
-    source: "dashboard",
-    createdByUserId: ctx.user.id,
+  const ids = starts.map(() => newId("apt"));
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.appointment).values(
+      starts.map((start, i) => ({
+        id: ids[i]!,
+        organizationId: ctx.orgId,
+        patientId,
+        serviceId,
+        providerUserId,
+        resourceId,
+        patientPackageId,
+        workplaceId,
+        startsAt: start,
+        endsAt: new Date(start.getTime() + svc.durationMinutes * 60_000),
+        price: patientPackageId ? "0" : svc.price,
+        notes,
+        source: "dashboard",
+        createdByUserId: ctx.user.id,
+      })),
+    );
+    if (repeatCount > 1) {
+      const seriesId = newId("ser");
+      await tx.insert(schema.appointmentSeries).values({ id: seriesId, organizationId: ctx.orgId, patientId, everyDays: repeatEvery, count: repeatCount, createdByUserId: ctx.user.id });
+      await tx.insert(schema.appointmentSeriesItem).values(ids.map((appointmentId, i) => ({ seriesId, appointmentId, position: i + 1 })));
+    }
   });
-  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.created", entity: "appointment", entityId: id });
+  for (const id of ids) await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.created", entity: "appointment", entityId: id });
   revalidatePath("/appointments");
   revalidatePath("/dashboard");
   return { ok: true };

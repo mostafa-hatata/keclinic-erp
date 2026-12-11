@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { Ban, CreditCard, Receipt } from "lucide-react";
-import { db, schema } from "@keclinic/db";
+import { db, pendingClaimsFor, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
 import { InvoiceStatus } from "@/components/invoice-status";
 import { PrintButton } from "@/components/print-button";
@@ -12,6 +12,8 @@ import { can } from "@/lib/permissions";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/utils";
 import { addPaymentAction, voidInvoiceAction } from "@/server/actions/modules";
 import { requirePermission } from "@/server/tenant";
+import { InvoiceExtras } from "@/components/extra/invoice-extras";
+import { extraDictionaries } from "@/lib/dict-extra";
 
 export const metadata = { title: "Invoice" };
 
@@ -42,6 +44,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const f = (v: string | number) => formatMoney(v, cur, locale, true);
   const { inv: i, patient } = inv;
   const due = Number(i.total) - Number(i.paid);
+  // the insurer's share still being claimed is not the patient's to pay at the desk
+  const patientDue = Math.max(0, due - (await pendingClaimsFor(db, ctx.orgId, i.id)));
   const open = i.status === "issued" || i.status === "partial";
 
   return (
@@ -120,7 +124,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     <div className="flex items-center gap-3">
                       <span className="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><CreditCard className="size-4" /></span>
                       <div>
-                        <p className="font-medium">{m.money.methods[p.method]}{p.reference ? ` · ${p.reference}` : ""}</p>
+                        <p className="font-medium">{p.reference === "credit" ? extraDictionaries[locale].wallet.credit : `${m.money.methods[p.method]}${p.reference ? ` · ${p.reference}` : ""}`}</p>
                         <p className="text-xs text-muted">{formatDateTime(p.receivedAt, tz, locale)}{by ? ` · ${m.invoices.receivedBy} ${by}` : ""}</p>
                       </div>
                     </div>
@@ -133,6 +137,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="no-print space-y-4 lg:sticky lg:top-6 lg:self-start">
+          <InvoiceExtras ctx={ctx} invoice={i} locale={locale} />
           {open && can(ctx.role, "billing", "collect") && (
             <section className="card p-5">
               <h3 className="mb-3 font-semibold">{m.invoices.addPayment}</h3>
@@ -140,7 +145,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <input type="hidden" name="invoiceId" value={i.id} />
                 <div>
                   <label className="label" htmlFor="amount">{m.money.amount}</label>
-                  <input id="amount" name="amount" type="number" min={0.01} step="0.01" max={due} defaultValue={due.toFixed(2)} className="input" required />
+                  <input id="amount" name="amount" type="number" min={0.01} step="0.01" max={due} defaultValue={(patientDue > 0 ? patientDue : due).toFixed(2)} className="input" required />
                 </div>
                 <div>
                   <label className="label" htmlFor="method">{m.money.method}</label>
