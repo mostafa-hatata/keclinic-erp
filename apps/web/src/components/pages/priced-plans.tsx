@@ -1,6 +1,6 @@
 "use client";
 /**
- * Pricing: three plans side by side (freelance doctor, all-in clinic in the middle, flexible), the after-launch
+ * Pricing: three plans side by side (freelance doctor, all-in clinic in the middle, flexible), the monthly
  * prices for Egypt and Saudi Arabia (both rendered; the switch shows one via `hidden`, hooks: data-country-switch,
  * data-country), and the AI add-on.
  */
@@ -49,9 +49,9 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700"><Stethoscope className="size-3.5" />{p.pick.freelance}</p>
             <h2 className="mt-1 text-lg font-semibold">{fr.name}</h2>
             <p className="mt-1 text-sm text-muted">{fr.tagline}</p>
-            <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{t.freeNow}</p>
-            <p className="mt-2 text-sm text-muted">
-              {t.after}: <By className="line-through decoration-muted/50" v={(c) => `${money(FREELANCE[c].monthly, c, locale)}${t.perMonth}`} />
+            <p className="mt-6 flex items-baseline gap-1.5">
+              <By className="brand-gradient-text text-5xl font-semibold tracking-tight" v={(c) => money(FREELANCE[c].monthly, c, locale)} />
+              <span className="text-sm text-muted">{t.perMonth}</span>
             </p>
             <ul className="mt-8 grid flex-1 content-start gap-2.5 text-sm">
               {fr.features.map((x) => (
@@ -71,9 +71,9 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <p className="text-xs font-semibold text-brand-300">{p.pick.fixed}</p>
             <h2 className="mt-1 text-lg font-semibold">{p.plan.name}</h2>
             <p className="mt-1 text-sm text-white/60">{p.plan.tagline}</p>
-            <p className="light-gradient-text mt-6 text-5xl font-semibold tracking-tight">{t.freeNow}</p>
-            <p className="mt-2 text-sm text-white/50">
-              {t.after}: <By className="line-through decoration-white/40" v={(c) => `${m(PRICES[c].fixed, c)}${t.perMonth}`} />
+            <p className="mt-6 flex items-baseline gap-1.5">
+              <By className="light-gradient-text text-5xl font-semibold tracking-tight" v={(c) => m(PRICES[c].fixed, c)} />
+              <span className="text-sm text-white/50">{t.perMonth}</span>
             </p>
             <ul className="mt-8 grid flex-1 content-start gap-2.5 text-sm">
               {p.plan.features.map((f) => (
@@ -88,11 +88,11 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
         {/* Flexible */}
         <BlurFade delay={0.08} className="lg:order-3">
           <FlexPlan
-            f={{ ...p.flex, price: t.freeNow, eyebrow: p.pick.flex }}
+            f={{ ...p.flex, price: <><span className="me-2 text-base font-medium text-muted">{t.from}</span><By v={(c) => m(PRICES[c].flexCore, c)} /><span className="ms-1.5 text-sm font-normal text-muted">{t.perMonth}</span></>, eyebrow: p.pick.flex }}
             href={signUp}
             locale={locale}
             pricing={{
-              core: <>{t.after}: {t.from} <By v={(c) => `${m(PRICES[c].flexCore, c)}${t.perMonth}`} /></>,
+              core: null,
               module: (k) => <By v={(c) => (PRICES[c].modules[k] !== undefined ? `+${m(PRICES[c].modules[k]!, c)}` : "")} />,
               total: (keys) => <>{t.flexTotal}: <By v={(c) => `${m(PRICES[c].flexCore + keys.reduce((a, k) => a + (PRICES[c].modules[k] ?? 0), 0), c)}${t.perMonth}`} /></>,
             }}
@@ -108,11 +108,12 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <p className="mt-2 text-xs text-muted">{t.ai.privacy}</p>
           </div>
           <div className="text-end">
-            <p className="text-2xl font-semibold text-violet-700">{t.freeNow}</p>
-            <p className="text-sm text-muted">{t.after}: <By className="line-through" v={(c) => m(PRICES[c].aiPerDoctor, c)} /> {t.ai.perDoctor}</p>
+            <p className="text-2xl font-semibold text-violet-700"><By v={(c) => m(PRICES[c].aiPerDoctor, c)} /></p>
+            <p className="text-sm text-muted">{t.ai.perDoctor}</p>
           </div>
         </div>
       </BlurFade>
+      <p className="mx-auto mt-4 max-w-6xl text-center text-xs text-muted">{t.annual}</p>
     </>
   );
 }

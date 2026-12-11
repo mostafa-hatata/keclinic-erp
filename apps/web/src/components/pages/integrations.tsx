@@ -10,7 +10,7 @@ import { Shell } from "@/components/site/shell";
 
 const tone = { available: "bg-emerald-100 text-emerald-700", building: "bg-amber-100 text-amber-800", soon: "bg-violet-100 text-violet-700" } as const;
 
-/** /integrations: every integration by category with an honest status; KeFamily first. */
+/** /integrations: only integrations that work today, by category. Anything not live yet stays in the data and is not shown. */
 export function IntegrationsPage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   const t = d.integrationsPage;
@@ -19,7 +19,8 @@ export function IntegrationsPage({ d }: { d: Dict }) {
       <PageHero eyebrow={t.eyebrow} title={t.title} sub={t.sub} />
       <div className="container-x space-y-16 py-20">
         {integrationCategories.map((c) => {
-          const list = siteIntegrations.filter((i) => i.category === c).sort((a, b) => Number(!!b.family) - Number(!!a.family));
+          const list = siteIntegrations.filter((i) => i.category === c && i.status === "available").sort((a, b) => Number(!!b.family) - Number(!!a.family));
+          if (list.length === 0) return null;
           return (
             <section key={c}>
               <h2 className="text-2xl font-semibold tracking-tight">{t.categories[c]}</h2>

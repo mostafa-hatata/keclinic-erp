@@ -43,14 +43,14 @@ export function MarketPage({ d, market }: { d: Dict; market: "eg" | "sa" }) {
         </div>
       </section>
       <section className="container-x py-24">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {m.points.map((p, i) => {
             const Icon = icons[i]!;
             return (
               <BlurFade key={p.title} delay={i * 0.05}>
                 <SpotlightCard className="h-full p-6">
                   <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100"><Icon className="size-5" /></span>
-                  <h2 className="mt-5 flex items-center gap-2 font-semibold">{p.title}{"soon" in p && p.soon && <span className="soon">{d.common.soon}</span>}</h2>
+                  <h2 className="mt-5 flex items-center gap-2 font-semibold">{p.title}</h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.body}</p>
                 </SpotlightCard>
               </BlurFade>

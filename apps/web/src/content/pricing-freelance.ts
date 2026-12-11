@@ -1,5 +1,5 @@
 /**
- * Freelance doctor plan on the pricing page. Proposed price after launch; free now.
+ * Freelance doctor plan on the pricing page.
  * Keep in step with apps/platform/src/lib/pricing-freelance.ts.
  */
 export const FREELANCE = {
@@ -18,8 +18,8 @@ export function freelanceCopy(locale: string) {
         eyebrow: "جديد",
         name: "باقة الدكتور الفريلانس",
         tagline: "لو بتشتغل في أكتر من عيادة أو مستشفى: حاجة واحدة باسمك.",
-        free: "ببلاش دلوقتي",
-        after: `بعد الإطلاق ${eg} في الشهر في مصر، أو ${sa} في السعودية`,
+        free: "",
+        after: `${eg} في الشهر في مصر، أو ${sa} في السعودية`,
         features: [
           "مواعيدك في كل العيادات في تقويم واحد",
           "أرباحك ونسبتك من كل مكان، كل شهر",
@@ -36,8 +36,8 @@ export function freelanceCopy(locale: string) {
         eyebrow: "New",
         name: "Freelance doctor plan",
         tagline: "Work at several clinics or hospitals? One place in your name.",
-        free: "Free for now",
-        after: `After launch ${eg} a month in Egypt, or ${sa} in Saudi Arabia`,
+        free: "",
+        after: `${eg} a month in Egypt, or ${sa} in Saudi Arabia`,
         features: [
           "Your visits at every clinic in one calendar",
           "Your earnings and share from every place, monthly",

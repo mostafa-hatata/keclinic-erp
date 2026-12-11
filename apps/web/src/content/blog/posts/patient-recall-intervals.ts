@@ -50,7 +50,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-في [CRM كي كلينك](/features/crm) بتعمل **قواعد رجوع لكل تخصص** (رجوع للعلاج أو اطمئنان بعد الإجراء)، والنظام بيطلعلك كل أسبوع مين ميعاده جه، وتعمل له مهمة مكالمة أو واتساب. و[الملف الطبي](/features/medical) بيقترح ميعاد الإعادة من نوع الإجراء. الإرسال التلقائي على واتساب جاي قريباً مع [KeChat](/blog/whatsapp-booking-for-clinics).`,
+في [CRM كي كلينك](/features/crm) بتعمل **قواعد رجوع لكل تخصص** (رجوع للعلاج أو اطمئنان بعد الإجراء)، والنظام بيطلعلك كل أسبوع مين ميعاده جه، وتعمل له مهمة مكالمة أو واتساب. و[الملف الطبي](/features/medical) بيقترح ميعاد الإعادة من نوع الإجراء.`,
     faq: [
       { q: "مش هيضايق المريض إني أكلمه؟", a: "لو الرسالة في وقتها، باسم الدكتور، ومرة واحدة، أغلب المرضى بيشوفوها اهتمام. اللي قال مش مهتم سجّله وماتكلموش تاني." },
       { q: "مين يحدد مدة الرجوع؟", a: "الدكتور. المدد الافتراضية بداية بس، وكل مريض ممكن يتعدل له الميعاد حسب حالته." },
@@ -101,7 +101,7 @@ Short, in the doctor's name, with a clear reason and one next step.
 
 ## In KeClinic
 
-In [KeClinic's CRM](/en/features/crm) you set **recall rules per specialty** (treatment recall or aftercare), and every week it shows who is due, with a call or WhatsApp task for each. The [medical record](/en/features/medical) suggests the next due date from the type of procedure. Automatic sending on WhatsApp is coming with [KeChat](/en/blog/whatsapp-booking-for-clinics).`,
+In [KeClinic's CRM](/en/features/crm) you set **recall rules per specialty** (treatment recall or aftercare), and every week it shows who is due, with a call or WhatsApp task for each. The [medical record](/en/features/medical) suggests the next due date from the type of procedure.`,
     faq: [
       { q: "Won't patients find it annoying?", a: "If it's timely, in the doctor's name and sent once, most patients see it as care. Anyone who says they're not interested should be marked and not contacted again." },
       { q: "Who decides the recall interval?", a: "The doctor. Default intervals are only a starting point; each patient's date can be adjusted to their case." },

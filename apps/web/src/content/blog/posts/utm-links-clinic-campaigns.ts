@@ -49,7 +49,7 @@ UTM بتقولك المريض جه منين، بس متصفحات كتير بت�
 
 ## في كي كلينك وKePixel
 
-[صفحة الحجز أونلاين](/features/booking) و[CRM كي كلينك](/features/crm) بيسجلوا الحملة بكود utm_campaign ويحسبوا عائدها من الفواتير. و[KePixel](https://kepixel.online) بيكمّل الصورة من ناحية منصات الإعلان، والتكامل بينهم [بيتبني](/features/integrations).`,
+[صفحة الحجز أونلاين](/features/booking) و[CRM كي كلينك](/features/crm) بيسجلوا الحملة بكود utm_campaign ويحسبوا عائدها من الفواتير.`,
     faq: [
       { q: "UTM بتأثر على شكل اللينك أو السيو؟", a: "لأ، هي مجرد معاملات في آخر اللينك. وصفحات الموقع المفروض يكون ليها canonical بيشاور على اللينك من غير UTM." },
       { q: "أعمل UTM لكل بوست؟", a: "مش لازم. اعملها لكل حملة مدفوعة، وللينكات الثابتة زي البايو والواتساب، عشان تقارن بينهم." },
@@ -99,7 +99,7 @@ UTMs tell you where a patient came from, but many browsers block tracking cookie
 
 ## In KeClinic and KePixel
 
-The [online booking page](/en/features/booking) and [KeClinic's CRM](/en/features/crm) record the campaign by utm_campaign and total its return from invoices. [KePixel](https://kepixel.online) completes the picture on the ad-platform side, and the integration between them is [being built](/en/features/integrations).`,
+The [online booking page](/en/features/booking) and [KeClinic's CRM](/en/features/crm) record the campaign by utm_campaign and total its return from invoices.`,
     faq: [
       { q: "Do UTMs hurt SEO or the look of the link?", a: "No, they're just parameters at the end of the link. Your pages should have a canonical URL pointing to the link without UTMs." },
       { q: "Do I need a UTM for every post?", a: "Not necessarily. Use them for every paid campaign and for fixed links like your bio and WhatsApp, so you can compare them." },

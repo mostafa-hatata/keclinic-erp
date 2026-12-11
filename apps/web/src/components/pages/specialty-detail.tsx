@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BellRing, CalendarDays, Check, Clock3, Hourglass, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, BellRing, CalendarDays, Check, Clock3, Stethoscope } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { specialties, specialtyList, specialtyPosts, type SpecialtySlug } from "@/content/specialties";
 import { getPost } from "@/content/blog";
@@ -123,14 +123,6 @@ export function SpecialtyDetailPage({ d, slug }: { d: Dict; slug: SpecialtySlug 
                 {sh.everyClinicItems.map((x) => <li key={x.label}><Link href={href(l, `/features/${x.id}`)} className="flex items-center gap-2 hover:text-ink"><Check className="size-4 shrink-0 text-brand-600" />{x.label}</Link></li>)}
               </ul>
             </div>
-            {s.soon.length > 0 && (
-              <div className="mt-4 rounded-3xl border border-violet-200 bg-violet-50/60 p-6">
-                <p className="flex items-center gap-2 text-sm font-semibold text-violet-800"><Hourglass className="size-4" />{d.common.soon}</p>
-                <ul className="mt-4 space-y-2 text-sm text-violet-900/80">
-                  {s.soon.map((x) => <li key={x} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-violet-400" />{x}</li>)}
-                </ul>
-              </div>
-            )}
           </BlurFade>
         </div>
       </section>

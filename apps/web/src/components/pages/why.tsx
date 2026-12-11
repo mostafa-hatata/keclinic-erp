@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Hourglass, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { why, whyRows } from "@/content/why";
 import { href, type Locale } from "@/lib/site";
@@ -26,7 +26,7 @@ export function WhyPage({ d }: { d: Dict }) {
               <span className="text-brand-800">{w.colKe}</span>
             </div>
             <ul>
-              {whyRows.map((r) => {
+              {whyRows.filter((r) => !r.soon).map((r) => {
                 const c = r[l];
                 const Icon = featureIcons[r.feature];
                 return (
@@ -40,10 +40,9 @@ export function WhyPage({ d }: { d: Dict }) {
                       <span><span className="font-medium md:hidden">{w.colOld}: </span>{c.old}</span>
                     </p>
                     <p className="flex items-start gap-2 text-sm font-medium">
-                      {r.soon ? <Hourglass className="mt-0.5 size-4 shrink-0 text-violet-500" /> : <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />}
+                      <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                       <span>
                         {c.ke}
-                        {r.soon && <span className="ms-2 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800">{d.common.soon}</span>}
                       </span>
                     </p>
                   </li>
