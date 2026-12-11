@@ -1,6 +1,5 @@
 /**
- * Proposed monthly prices after full launch. Nobody pays yet: the site shows them crossed out
- * next to "free now". Keep in step with apps/platform/src/lib/pricing.ts.
+ * Monthly prices per clinic, shown on the pricing page. Keep in step with apps/platform/src/lib/pricing.ts.
  */
 export const PRICES = {
   EG: { currency: "EGP", fixed: 899, flexCore: 299, modules: { billing: 149, packages: 79, inventory: 149, reports: 99, crm: 199 } as Record<string, number>, aiPerDoctor: 149 },

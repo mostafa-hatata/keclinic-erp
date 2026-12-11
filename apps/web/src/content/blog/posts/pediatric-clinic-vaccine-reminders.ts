@@ -40,7 +40,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-لما تختار تخصص [الأطفال](/specialties/pediatrics) وقت التسجيل، بيتحملك كشف الأطفال والتطعيم، وقاعدتين في [الـ CRM](/features/crm): التطعيم الجاي ومتابعة النمو. [المخزون](/features/inventory) بينبهك بالصلاحية والكمية، و[الاستقبال](/features/reception) فيه طابور بأرقام. الملف الطبي فيه العلامات الحيوية (وزن وطول وحرارة). والتذكير التلقائي على واتساب جاي قريباً مع KeChat، ولحد ما يخلص بتبعت من زرار الواتساب على ملف المريض.`,
+لما تختار تخصص [الأطفال](/specialties/pediatrics) وقت التسجيل، بيتحملك كشف الأطفال والتطعيم، وقاعدتين في [الـ CRM](/features/crm): التطعيم الجاي ومتابعة النمو. [المخزون](/features/inventory) بينبهك بالصلاحية والكمية، و[الاستقبال](/features/reception) فيه طابور بأرقام. الملف الطبي فيه العلامات الحيوية (وزن وطول وحرارة).`,
     faq: [
       { q: "مين يحدد ميعاد التطعيم الجاي؟", a: "الدكتور، حسب سن الطفل وجدول التطعيمات المعتمد من وزارة الصحة. النظام بس بيفتكر الميعاد ويطلعهولك في القايمة." },
       { q: "أعمل إيه مع التطعيمات اللي صلاحيتها قربت؟", a: "اعرفها بدري من تنبيه الصلاحية، واديها أولوية في الحجوزات الجاية، ولو ينفع رجّعها للمورد حسب اتفاقك معاه." },
@@ -82,7 +82,7 @@ Weight, height and temperature every visit, with allergies and medication in fro
 
 ## In KeClinic
 
-Pick [pediatrics](/en/specialties/pediatrics) at sign-up and you get pediatric consultation and vaccination services, plus two rules in the [CRM](/en/features/crm): next vaccine and growth check. [Stock](/en/features/inventory) warns on expiry and quantity, and the [front desk](/en/features/reception) has a numbered queue. The medical record holds vitals (weight, height, temperature). Automatic WhatsApp reminders are coming with KeChat; until then you send from the WhatsApp button on the patient file.`,
+Pick [pediatrics](/en/specialties/pediatrics) at sign-up and you get pediatric consultation and vaccination services, plus two rules in the [CRM](/en/features/crm): next vaccine and growth check. [Stock](/en/features/inventory) warns on expiry and quantity, and the [front desk](/en/features/reception) has a numbered queue. The medical record holds vitals (weight, height, temperature).`,
     faq: [
       { q: "Who decides when the next vaccine is due?", a: "The doctor, from the child's age and the national schedule. The system only remembers the date and puts it on the list." },
       { q: "What about vaccines close to expiry?", a: "Spot them early through the expiry alert, prioritise them in upcoming bookings, and return them to the supplier if your agreement allows." },

@@ -44,7 +44,7 @@ export const post: Post = {
 
 ## الأدوات
 
-[KeChat](https://kechat.online) بيدعم الحملات لجهات اتصال موافقة، وبيسجل موافقة كل جهة اتصال، والقوالب والشرايح. وفي كي كلينك تقدر تطلع [شرائح المرضى](/features/crm) (مثلاً مجوش من ٦ شهور، أو عندهم جلسات باكدج متبقية) وتعرف [عائد كل حملة](/blog/clinic-ad-roi-per-patient) بكود الحملة. الإرسال المباشر من كي كلينك عن طريق KeChat [جاي قريباً](/features/integrations).`,
+[KeChat](https://kechat.online) بيدعم الحملات لجهات اتصال موافقة، وبيسجل موافقة كل جهة اتصال، والقوالب والشرايح. وفي كي كلينك تقدر تطلع [شرائح المرضى](/features/crm) (مثلاً مجوش من ٦ شهور، أو عندهم جلسات باكدج متبقية) وتعرف [عائد كل حملة](/blog/clinic-ad-roi-per-patient) بكود الحملة.`,
     faq: [
       { q: "ينفع أبعت لكل أرقام المرضى اللي عندي؟", a: "الأفضل لأ. ابعت بس للي وافق يستقبل رسايل، وابدأ بشرائح صغيرة ليها علاقة بالرسالة. ده بيحمي الرقم وسمعة العيادة." },
       { q: "إيه أكتر حاجة بتقفل الرقم؟", a: "البلوكات والريبورتات من ناس استلموا رسايل مطلبوهاش، خصوصاً لما تبعت عدد كبير في وقت قصير." },
@@ -89,7 +89,7 @@ Don't send thousands of messages in a minute. Spread over hours and start with y
 
 ## Tools
 
-[KeChat](https://kechat.online) supports campaigns to opted-in contacts, records consent per contact, and handles templates and segments. In KeClinic you can build [patient segments](/en/features/crm) (not seen in 6 months, package sessions left) and see the [return on each campaign](/en/blog/clinic-ad-roi-per-patient) by campaign code. Sending straight from KeClinic through KeChat is [coming soon](/en/features/integrations).`,
+[KeChat](https://kechat.online) supports campaigns to opted-in contacts, records consent per contact, and handles templates and segments. In KeClinic you can build [patient segments](/en/features/crm) (not seen in 6 months, package sessions left) and see the [return on each campaign](/en/blog/clinic-ad-roi-per-patient) by campaign code.`,
     faq: [
       { q: "Can I message every patient number I have?", a: "Better not. Only message people who agreed, and start with small segments relevant to the message. It protects the number and the clinic's reputation." },
       { q: "What gets a number banned most often?", a: "Blocks and reports from people who received messages they didn't ask for, especially when many are sent in a short time." },

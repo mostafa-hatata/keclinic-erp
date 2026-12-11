@@ -35,7 +35,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-لما تختار [نساء وتوليد](/specialties/obgyn)، بيتحملك كشف نساء ومتابعة حمل وسونار، وقاعدتين في [الـ CRM](/features/crm): متابعة الحمل كل ٤ أسابيع والكشف السنوي. [الكالندر](/features/calendar) بيحجز الدكتور والغرفة مع بعض ويمنع التعارض، و[الملف الطبي](/features/medical) للفريق الطبي بس. عداد أسابيع الحمل وميعاد الولادة المتوقع جايين قريباً.`,
+لما تختار [نساء وتوليد](/specialties/obgyn)، بيتحملك كشف نساء ومتابعة حمل وسونار، وقاعدتين في [الـ CRM](/features/crm): متابعة الحمل كل ٤ أسابيع والكشف السنوي. [الكالندر](/features/calendar) بيحجز الدكتور والغرفة مع بعض ويمنع التعارض، و[الملف الطبي](/features/medical) للفريق الطبي بس.`,
     faq: [
       { q: "ينفع الاستقبال يحجز السونار من غير ما يشوف الملف؟", a: "أيوه. الاستقبال بيشوف المواعيد والفواتير بس، والملف الطبي والصور للفريق الطبي." },
       { q: "مين يحدد مواعيد المتابعة؟", a: "الدكتور حسب حالة كل مريضة. النظام بيقترح ميعاد افتراضي (كل ٤ أسابيع) وتقدر تغيره." },
@@ -72,7 +72,7 @@ A follow-up is often a consultation plus a scan in the same visit. Keep them as 
 
 ## In KeClinic
 
-Pick [OB/GYN](/en/specialties/obgyn) and you get gynecology consultation, pregnancy follow-up and ultrasound services, plus two [CRM](/en/features/crm) rules: pregnancy follow-up every 4 weeks and the annual check. The [calendar](/en/features/calendar) books doctor and room together and blocks clashes, and the [medical record](/en/features/medical) is for clinical staff only. Gestational age and expected due date are coming soon.`,
+Pick [OB/GYN](/en/specialties/obgyn) and you get gynecology consultation, pregnancy follow-up and ultrasound services, plus two [CRM](/en/features/crm) rules: pregnancy follow-up every 4 weeks and the annual check. The [calendar](/en/features/calendar) books doctor and room together and blocks clashes, and the [medical record](/en/features/medical) is for clinical staff only.`,
     faq: [
       { q: "Can reception book scans without seeing the record?", a: "Yes. Reception sees appointments and invoices only; the record and images are for clinical staff." },
       { q: "Who sets the follow-up dates?", a: "The doctor, per patient. The system suggests a default (every 4 weeks) that you can change." },

@@ -31,13 +31,12 @@ export const post: Post = {
 
 ## KeChat + كي كلينك
 
-[KeChat](https://kechat.online) بيدّيك صندوق واحد لواتساب وإنستجرام وماسنجر للفريق كله، مع ردود آلية وفلوز وحجز وتذكيرات على رقمك. وإحنا في كي كلينك بنجهز التكامل معاهم: الشات يسأل كي كلينك عن الأوقات الفاضية، والحجز يتسجل في الكالندر بمصدره، والتذكيرات والمتابعة تطلع أوتوماتيك. التكامل [عليه "قريباً"](/features/integrations) لحد ما يخلص. لحد ده الوقت، تقدر تبعت [لينك الحجز أونلاين](/features/booking) من كي كلينك في رد واتساب سريع.
+[KeChat](https://kechat.online) بيدّيك صندوق واحد لواتساب وإنستجرام وماسنجر للفريق كله، مع ردود آلية وفلوز وحجز وتذكيرات على رقمك. ومن كي كلينك تقدر تبعت [لينك الحجز أونلاين](/features/booking) من كي كلينك في رد واتساب سريع.
 
 اقرأ كمان: [رسايل تذكير جاهزة للعيادات](/blog/whatsapp-reminder-templates-clinics).`,
     faq: [
       { q: "ينفع أستخدم رقم العيادة الحالي؟", a: "أيوه، KeChat بيدعم الربط بمسح QR على الرقم الحالي، أو رقم رسمي على الـ API من ميتا." },
-      { q: "البوت ممكن يحجز في وقت محجوز؟", a: "لو مربوط بالكالندر الحقيقي لأ. ده بالظبط اللي التكامل بين KeChat وكي كلينك بيعمله: الأوقات بتيجي من كي كلينك نفسه." },
-      { q: "التكامل متاح إمتى؟", a: "بيتبني دلوقتي، وهيظهر في صفحة التكاملات جوه كي كلينك أول ما يبقى جاهز." },
+      { q: "البوت ممكن يحجز في وقت محجوز؟", a: "لو بيبعت لينك الحجز أونلاين من كي كلينك لأ: المريض بيختار من الأوقات الفاضية فعلاً في الكالندر." },
     ],
   },
   en: {
@@ -66,13 +65,12 @@ A clinic with four doctors doesn't need four numbers. The clinic number receives
 
 ## KeChat + KeClinic
 
-[KeChat](https://kechat.online) gives your whole team one inbox for WhatsApp, Instagram and Messenger, with auto-replies, flows, bookings and reminders on your own number. At KeClinic we're building the integration with them: the chat asks KeClinic for free slots, the booking lands in the calendar with its source, and reminders and follow-ups go out automatically. The integration is [marked "soon"](/en/features/integrations) until it's done. Meanwhile, you can send KeClinic's [online booking link](/en/features/booking) in a quick WhatsApp reply.
+[KeChat](https://kechat.online) gives your whole team one inbox for WhatsApp, Instagram and Messenger, with auto-replies, flows, bookings and reminders on your own number. From KeClinic you can send your [online booking link](/en/features/booking) in a quick WhatsApp reply.
 
 Read next: [ready-made reminder messages for clinics](/en/blog/whatsapp-reminder-templates-clinics).`,
     faq: [
       { q: "Can I use the clinic's current number?", a: "Yes. KeChat supports connecting the existing number by QR scan, or an official number on Meta's API." },
-      { q: "Could the bot book an occupied slot?", a: "Not if it's connected to the real calendar. That's exactly what the KeChat and KeClinic integration does: free slots come from KeClinic itself." },
-      { q: "When is the integration available?", a: "It's being built now and will appear on the integrations page inside KeClinic as soon as it's ready." },
+      { q: "Could the bot book an occupied slot?", a: "Not if it sends KeClinic's online booking link: the patient picks from slots that are really free in the calendar." },
     ],
   },
 };

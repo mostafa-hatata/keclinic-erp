@@ -43,7 +43,7 @@ export const post: Post = {
 
 ## إزاي كي كلينك بيساعدك
 
-في [كي كلينك](/features/calendar) كل ميعاد له حالة وسبب غياب متسجل على ملف المريض، والتقارير بتوريك الغياب حسب الدكتور والخدمة والمصدر. و[صفحة الحجز أونلاين](/features/booking) بتخلي المريض يلغي بنفسه. التذكيرات التلقائية على واتساب جاية قريباً مع [KeChat](https://kechat.online).`,
+في [كي كلينك](/features/calendar) كل ميعاد له حالة وسبب غياب متسجل على ملف المريض، والتقارير بتوريك الغياب حسب الدكتور والخدمة والمصدر. و[صفحة الحجز أونلاين](/features/booking) بتخلي المريض يلغي بنفسه.`,
     faq: [
       { q: "نسبة الغياب الطبيعية في العيادات كام؟", a: "بتختلف حسب التخصص والمدينة ومصدر المرضى. الأهم إنك تقيس نسبتك إنت كل أسبوع وتشوفها بتقل ولا لأ بعد ما تطبق التذكيرات والعربون." },
       { q: "العربون مش هيخلي المرضى يهربوا؟", a: "خليه على الخدمات الغالية أو الطويلة بس، وبمبلغ بسيط بيتخصم من الفاتورة، ووضّح إنه بيرجع لو الإلغاء بدري. أغلب المرضى الجادين بيتقبلوه." },
@@ -88,7 +88,7 @@ Every week look at: overall no-show rate, by doctor, by service and by patient s
 
 ## How KeClinic helps
 
-In [KeClinic](/en/features/calendar) every appointment has a status and a no-show reason saved to the patient file, and reports show no-shows by doctor, service and source. The [online booking page](/en/features/booking) lets patients cancel on their own. Automatic WhatsApp reminders are coming soon with [KeChat](https://kechat.online).`,
+In [KeClinic](/en/features/calendar) every appointment has a status and a no-show reason saved to the patient file, and reports show no-shows by doctor, service and source. The [online booking page](/en/features/booking) lets patients cancel on their own.`,
     faq: [
       { q: "What is a normal no-show rate for clinics?", a: "It varies by specialty, city and patient source. What matters is measuring your own rate every week and checking that it falls once reminders and deposits are in place." },
       { q: "Won't a deposit scare patients away?", a: "Keep it to expensive or long services, make it small and deducted from the invoice, and say it's refunded for early cancellations. Most serious patients accept it." },

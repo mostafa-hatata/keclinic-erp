@@ -35,7 +35,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-وقت التسجيل اختار كل التخصصات اللي في [المجمع](/specialties/polyclinic)، وكل تخصص بيجيله خدماته وقواعد المتابعة بتاعته. [الكالندر](/features/calendar) فيه عمود لكل دكتور وغرفة وجهاز، و[الاستقبال](/features/reception) بطابور بأرقام، و[الخزنة](/features/cash) بتتقفل بالفرق. [الفريق والعمولات](/features/team) بيحسب عمولة كل دكتور لوحده، و[التقارير](/features/reports) بتوريك الإيراد والربح لكل دكتور وخدمة. أكتر من فرع بتقرير مجمع جاي قريباً.`,
+وقت التسجيل اختار كل التخصصات اللي في [المجمع](/specialties/polyclinic)، وكل تخصص بيجيله خدماته وقواعد المتابعة بتاعته. [الكالندر](/features/calendar) فيه عمود لكل دكتور وغرفة وجهاز، و[الاستقبال](/features/reception) بطابور بأرقام، و[الخزنة](/features/cash) بتتقفل بالفرق. [الفريق والعمولات](/features/team) بيحسب عمولة كل دكتور لوحده، و[التقارير](/features/reports) بتوريك الإيراد والربح لكل دكتور وخدمة.`,
     faq: [
       { q: "ينفع كل تخصص يبقى ليه ملف طبي مختلف؟", a: "أيوه. قسم الأسنان بيشتغل على خريطة الأسنان، والجلدية والتجميل على سجل الإجراءات، والباقي على الملف العام بالتشخيص والروشتة والعلامات الحيوية." },
       { q: "الدكتور يقدر يشوف إيراد زمايله؟", a: "لأ. الدكتور بيشوف مواعيده ومرضاه بس، والتقارير للمالك والمدير والمحاسب." },
@@ -72,7 +72,7 @@ At month end you need revenue and net profit per doctor, per service and per pat
 
 ## In KeClinic
 
-At sign-up pick every specialty in your [polyclinic](/en/specialties/polyclinic), and each brings its services and follow-up rules. The [calendar](/en/features/calendar) has a column per doctor, room and device, the [front desk](/en/features/reception) has a numbered queue, and the [cash drawer](/en/features/cash) closes with the difference. [Team & commissions](/en/features/team) works out each doctor's commission, and [reports](/en/features/reports) show revenue and profit per doctor and service. Several branches with a combined report are coming soon.`,
+At sign-up pick every specialty in your [polyclinic](/en/specialties/polyclinic), and each brings its services and follow-up rules. The [calendar](/en/features/calendar) has a column per doctor, room and device, the [front desk](/en/features/reception) has a numbered queue, and the [cash drawer](/en/features/cash) closes with the difference. [Team & commissions](/en/features/team) works out each doctor's commission, and [reports](/en/features/reports) show revenue and profit per doctor and service.`,
     faq: [
       { q: "Can each specialty have a different medical record?", a: "Yes. Dental works on the tooth chart, dermatology and aesthetics on the procedure log, and the rest on the general record with diagnosis, prescription and vitals." },
       { q: "Can a doctor see colleagues' revenue?", a: "No. Doctors see their own appointments and patients; reports are for the owner, admin and accountant." },

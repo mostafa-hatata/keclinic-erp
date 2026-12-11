@@ -44,7 +44,7 @@ export const post: Post = {
 
 ## KePixel + كي كلينك
 
-النهارده [CRM كي كلينك](/features/crm) بيوريك عائد كل مصدر وكل حملة بكود utm_campaign: كام مريض وكام فلوس. و[KePixel](https://kepixel.online) بيبعت الأحداث من السيرفر لميتا وجوجل وتيك توك وسناب. التكامل بينهم (إن الحجز والزيارة يتبعتوا لمنصة الإعلان أوتوماتيك) [بيتبني دلوقتي](/features/integrations).`,
+النهارده [CRM كي كلينك](/features/crm) بيوريك عائد كل مصدر وكل حملة بكود utm_campaign: كام مريض وكام فلوس. و[KePixel](https://kepixel.online) بيبعت الأحداث من السيرفر لميتا وجوجل وتيك توك وسناب.`,
     faq: [
       { q: "تكلفة المريض الكويسة كام؟", a: "بتعتمد على قيمة الخدمة. القاعدة: تكلفة المريض لازم تكون أقل بوضوح من هامش الربح من زيارته الأولى، أو من قيمته على مدار السنة لو بيرجع." },
       { q: "أعرف الإيراد لكل حملة إزاي؟", a: "سجّل الحملة على المريض من أول استفسار (بكود utm_campaign مثلاً)، وخلي نظام العيادة يجمع فواتيره تحت الحملة دي." },
@@ -88,7 +88,7 @@ The number that matters is the cost per **paying patient**, not per message.
 
 ## KePixel + KeClinic
 
-Today [KeClinic's CRM](/en/features/crm) shows the return on each source and campaign by utm_campaign: how many patients and how much revenue. [KePixel](https://kepixel.online) sends events server-side to Meta, Google, TikTok and Snapchat. The integration between them (bookings and visits sent to the ad platform automatically) is [being built now](/en/features/integrations).`,
+Today [KeClinic's CRM](/en/features/crm) shows the return on each source and campaign by utm_campaign: how many patients and how much revenue. [KePixel](https://kepixel.online) sends events server-side to Meta, Google, TikTok and Snapchat.`,
     faq: [
       { q: "What's a good cost per patient?", a: "It depends on the value of the service. Rule of thumb: cost per patient should be clearly below the margin on their first visit, or their yearly value if they return." },
       { q: "How do I get revenue per campaign?", a: "Record the campaign on the patient from the first enquiry (for example with utm_campaign), and let the clinic system total their invoices under that campaign." },

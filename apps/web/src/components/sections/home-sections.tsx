@@ -11,8 +11,6 @@ import { NumberTicker } from "@/components/magic/number-ticker";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
 import { SectionHeading } from "@/components/site/section";
 import { DrawLine } from "@/components/magic/draw-line";
-import { Marquee } from "@/components/magic/marquee";
-import { siteIntegrations } from "@/content/integrations";
 
 export function Specialties({ d }: { d: Dict }) {
   const s = d.home.specialties;
@@ -129,7 +127,7 @@ export function ProofBar({ d }: { d: Dict }) {
     { value: live, suffix: "", label: p.modules },
     { value: specialtyList.filter((x) => x.slug !== "polyclinic").length, suffix: "", label: p.specialties },
     { value: 10, suffix: "", label: p.minutes },
-    { value: 0, suffix: "", label: p.card },
+    { value: 2, suffix: "", label: p.card },
   ];
   return (
     <section className="border-b border-line bg-white py-10">
@@ -176,23 +174,6 @@ export function Tech({ d }: { d: Dict }) {
               </BlurFade>
             );
           })}
-        </div>
-        <div className="mt-12">
-          <p className="text-sm font-medium text-white/50">{t.connects}</p>
-          <Marquee rtl={d.dir === "rtl"} duration="50s" className="mt-4">
-            {siteIntegrations.map((x) => (
-              <span key={x.key} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-white/80">
-                <span className={cn("grid size-6 place-items-center rounded-md text-[10px] font-bold", x.tone)}>{x.mono}</span>
-                {x.name}
-                <span className={cn("size-1.5 rounded-full", x.status === "available" ? "bg-emerald-400" : x.status === "building" ? "bg-amber-400" : "bg-white/30")} title={d.integrationsPage.status[x.status]} />
-              </span>
-            ))}
-          </Marquee>
-          <p className="mt-3 flex flex-wrap gap-4 text-xs text-white/45">
-            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-400" />{d.integrationsPage.status.available}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-amber-400" />{d.integrationsPage.status.building}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white/30" />{d.integrationsPage.status.soon}</span>
-          </p>
         </div>
         <div className="mt-10 flex flex-wrap gap-5 text-sm font-semibold">
           <Link href={href(l, "/features")} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200">{t.features}<Arrow className="size-4" /></Link>

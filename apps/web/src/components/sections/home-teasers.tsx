@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Dict } from "@/content/ar";
+import { PRICES, money } from "@/content/pricing";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { appLinks, href, type Locale } from "@/lib/site";
 
-/** Home: "free now" pricing teaser, linking to /pricing. */
+/** Home: pricing teaser (the Fixed plan price), linking to /pricing. */
 export function PricingTeaser({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   const x = d.homeExtra;
@@ -33,7 +34,7 @@ export function PricingTeaser({ d }: { d: Dict }) {
             <div className="card p-6">
               <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
                 <p className="font-semibold">{d.pricing.plan.name}</p>
-                <p className="text-2xl font-bold text-brand-700">{d.pricing.plan.price}</p>
+                <p className="text-2xl font-bold text-brand-700">{money(PRICES.EG.fixed, "EG", l)}<span className="text-sm font-medium text-muted">{d.pricing.prices.perMonth}</span></p>
               </div>
               <ul className="mt-4 grid gap-2.5 text-sm sm:grid-cols-2">
                 {d.pricing.plan.features.slice(0, 8).map((f) => (

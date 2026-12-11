@@ -2,7 +2,7 @@ import type { FeatureId } from "./features";
 
 /**
  * /why-keclinic: KeClinic next to the paper, Excel and WhatsApp-group way most clinics start with.
- * Only claim what works today; rows marked `soon` show a "coming soon" badge instead of a tick.
+ * Only claim what works today; rows marked `soon` are never shown.
  */
 type Row = { feature: FeatureId; soon?: boolean; ar: { k: string; old: string; ke: string }; en: { k: string; old: string; ke: string } };
 
@@ -34,7 +34,7 @@ export const why = {
       { t: "عربي أولاً", b: "معمول بالعربي من الأول، مش مترجم. وإنجليزي لو حبيت." },
       { t: "معمول لمصر والسعودية", b: "جنيه وريال، كاش وفيزا وإنستاباي ومحافظ، وضريبة ١٥٪ تلقائي في السعودية." },
       { t: "لكل التخصصات", b: "عشر تخصصات بقالب جاهز، والمجمعات تختار كذا تخصص مع بعض." },
-      { t: "صراحة في اللي جاي", b: "اللي لسه بيتبني عليه «قريباً». مش بنقول على حاجة شغالة قبل ما تشتغل." },
+      { t: "كل اللي هنا شغال", b: "كل ميزة على الموقع شغالة النهارده في النظام، وتقدر تجربها بنفسك." },
     ],
     switchTitle: "النقل سهل",
     switchItems: ["سجّل واختار تخصصك، والخدمات بتتجهز لوحدها", "ابعتلنا ملف المرضى والخدمات (Excel) وفريقنا يساعدك تنقلهم", "ضيف فريقك بصلاحياته، وابدأ احجز في نفس اليوم"],
@@ -54,7 +54,7 @@ export const why = {
       { t: "Arabic first", b: "Built in Arabic from day one, not translated. English if you prefer." },
       { t: "Made for Egypt and Saudi Arabia", b: "Pounds and riyals, cash, card, InstaPay and wallets, and 15% VAT applied automatically in Saudi Arabia." },
       { t: "For every specialty", b: "Ten specialties with ready templates; polyclinics pick several at once." },
-      { t: "Honest about what's next", b: "Anything still being built says “coming soon”. We never call something live before it is." },
+      { t: "Everything here works", b: "Every feature on this site works in the product today, and you can try it yourself." },
     ],
     switchTitle: "Switching is easy",
     switchItems: ["Sign up and pick your specialty; services are set up for you", "Send us your patients and services (Excel) and our team helps you move them", "Add your team with their permissions and start booking the same day"],
