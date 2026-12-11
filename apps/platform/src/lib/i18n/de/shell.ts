@@ -1,4 +1,40 @@
 import type { DeepPartial } from "../../locale";
 import type { ShellDict } from "../../dict-shell";
 
-export const deShell: DeepPartial<ShellDict> = {};
+export const deShell: DeepPartial<ShellDict> = {
+  search: "Suchen oder Befehl eingeben…",
+  searchPatients: (q: string) => `Patienten suchen: „${q}“`,
+  goTo: "Gehe zu",
+  actions: "Schnellaktionen",
+  noResults: "Keine Ergebnisse",
+  hint: { open: "öffnen", move: "wählen", close: "schließen" },
+  new: "Neu",
+  newBooking: "Neuer Termin",
+  newPatient: "Neuer Patient",
+  newInvoice: "Neue Rechnung",
+  newExpense: "Neue Ausgabe",
+  alerts: "Hinweise",
+  noAlerts: "Alles in Ordnung, keine Hinweise",
+  collapse: "Menü einklappen",
+  expand: "Menü ausklappen",
+  menu: "Menü",
+  more: "Mehr",
+  account: "Konto",
+  trialLeft: (n: string) => `Noch ${n} Tage`,
+  upgrade: "Tarif wählen",
+  help: "Hilfe per WhatsApp",
+  start: {
+    title: "Ihre Praxis in 10 Minuten startklar",
+    sub: "Ein paar einfache Schritte, damit KeClinic vom ersten Tag an richtig eingerichtet ist.",
+    done: (a: string, b: string) => `${a} von ${b}`,
+    hide: "Ausblenden",
+    steps: {
+      services: { t: "Leistungen und Preise prüfen", h: "Für Ihre Fachrichtung vorausgefüllt; Preise eintragen" },
+      resources: { t: "Räume und Geräte anlegen", h: "Damit sich Termine nicht überschneiden" },
+      patient: { t: "Ersten Patienten anlegen", h: "Name, Telefon und woher er kommt" },
+      booking: { t: "Ersten Termin buchen", h: "Im Kalender oder über „Neuer Termin“" },
+      cash: { t: "Heutige Kasse öffnen", h: "Damit Barzahlungen sauber erfasst werden" },
+    },
+  },
+  emptyChart: "Sobald Sie Zahlungen erfassen, erscheinen hier die Einnahmen",
+};;

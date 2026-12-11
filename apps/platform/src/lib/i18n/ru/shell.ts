@@ -1,4 +1,40 @@
 import type { DeepPartial } from "../../locale";
 import type { ShellDict } from "../../dict-shell";
 
-export const ruShell: DeepPartial<ShellDict> = {};
+export const ruShell: DeepPartial<ShellDict> = {
+  search: "Поиск или команда…",
+  searchPatients: (q: string) => `Искать пациентов: «${q}»`,
+  goTo: "Перейти",
+  actions: "Быстрые действия",
+  noResults: "Ничего не найдено",
+  hint: { open: "открыть", move: "выбрать", close: "закрыть" },
+  new: "Создать",
+  newBooking: "Новая запись",
+  newPatient: "Новый пациент",
+  newInvoice: "Новый счёт",
+  newExpense: "Новый расход",
+  alerts: "Уведомления",
+  noAlerts: "Всё в порядке, уведомлений нет",
+  collapse: "Свернуть меню",
+  expand: "Развернуть меню",
+  menu: "Меню",
+  more: "Ещё",
+  account: "Аккаунт",
+  trialLeft: (n: string) => `Осталось дней: ${n}`,
+  upgrade: "Выбрать тариф",
+  help: "Помощь в WhatsApp",
+  start: {
+    title: "Запустите клинику за 10 минут",
+    sub: "Несколько простых шагов, чтобы с первого дня всё было настроено правильно.",
+    done: (a: string, b: string) => `${a} из ${b}`,
+    hide: "Скрыть",
+    steps: {
+      services: { t: "Проверьте услуги и цены", h: "Уже заполнены под вашу специализацию, укажите свои цены" },
+      resources: { t: "Добавьте кабинеты и аппараты", h: "Чтобы записи не пересекались" },
+      patient: { t: "Добавьте первого пациента", h: "Имя, телефон и откуда он пришёл" },
+      booking: { t: "Создайте первую запись", h: "Из календаря или кнопкой «Новая запись»" },
+      cash: { t: "Откройте кассу на сегодня", h: "Чтобы наличные учитывались правильно" },
+    },
+  },
+  emptyChart: "Когда вы начнёте принимать оплату, здесь появятся поступления",
+};;

@@ -1,4 +1,30 @@
 import type { DeepPartial } from "../../locale";
 import type { ServicesDict } from "../../dict-services";
 
-export const deServices: DeepPartial<ServicesDict> = {};
+export const deServices: DeepPartial<ServicesDict> = {
+  edit: "Bearbeiten",
+  editTitle: "Leistung bearbeiten",
+  back: "Alle Leistungen",
+  general: "Allgemein (ohne Fachrichtung)",
+  active: "Aktiv und buchbar",
+  saved: "Gespeichert",
+  materials: "Material",
+  materialsTitle: "Material, das diese Leistung verbraucht",
+  materialsHint: "Wird ein Besuch als abgeschlossen markiert, werden diese Mengen automatisch vom Lager der Fachrichtung abgebucht. Ärzte können den tatsächlichen Verbrauch je Besuch korrigieren.",
+  noMaterials: "Mit dieser Leistung ist noch kein Material verknüpft",
+  none: "—",
+  count: (n: number) => (n === 1 ? "1 Artikel" : `${n} Artikel`),
+  product: "Artikel",
+  quantity: "Menge pro Sitzung",
+  add: "Material hinzufügen",
+  remove: "Entfernen",
+  pick: "Artikel aus dem Lager wählen",
+  saveMaterials: "Material speichern",
+  costPerVisit: "Materialkosten pro Sitzung",
+  margin: "Preis abzüglich Material",
+  noProducts: "Es gibt noch keine Lagerartikel.",
+  addProducts: "Artikel auf der Seite „Lager“ anlegen",
+  inventoryOff: "Aktivieren Sie das Lager-Modul, um Material mit Leistungen zu verknüpfen.",
+  newCreated: "Leistung angelegt. Fügen Sie das verbrauchte Material hinzu, falls vorhanden.",
+  errors: { invalid: "Bitte Angaben prüfen", not_found: "Leistung nicht gefunden", duplicate_product: "Dieser Artikel ist doppelt aufgeführt", default: "Etwas ist schiefgelaufen, bitte erneut versuchen" },
+};;
