@@ -49,7 +49,9 @@ export function AuthForm({
   async function google() {
     setPending(true);
     setError(null);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: target, newUserCallbackURL: onboarding });
+    // from sign-up, a Google account that already exists lands on a "you already have an account" note
+    const fromSignUp = onboarding + (onboarding.includes("?") ? "&" : "?") + "from=signup";
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: mode === "sign-up" ? fromSignUp : target, newUserCallbackURL: onboarding });
     if (error) {
       setError(error.message ?? t.common.error);
       setPending(false);

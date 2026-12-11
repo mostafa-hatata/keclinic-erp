@@ -17,3 +17,19 @@ export function SignOutButton({ label }: { label: string }) {
     </button>
   );
 }
+
+/** Signs out, then opens another page (e.g. sign-up with a different account). */
+export function SignOutThen({ label, to, className }: { label: string; to: string; className?: string }) {
+  return (
+    <button
+      type="button"
+      className={className ?? "btn-outline"}
+      onClick={async () => {
+        await authClient.signOut();
+        window.location.href = to;
+      }}
+    >
+      {label}
+    </button>
+  );
+}
