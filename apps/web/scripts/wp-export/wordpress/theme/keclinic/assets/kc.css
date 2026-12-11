@@ -1,5 +1,9 @@
 /* KeClinic on WordPress: what kc.js needs on top of the site's Tailwind build (assets/site.css). */
 
+/* Logged-in admins: keep the fixed header below the WordPress toolbar. */
+.admin-bar header.fixed { top: 32px; }
+@media (max-width: 782px) { .admin-bar header.fixed { top: 46px; } }
+
 /* Header over the dark hero, before it turns solid on scroll. */
 header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > a > span { color: #fff; }
 header[data-kc-dark]:not(.kc-solid) nav[aria-label] { color: rgb(255 255 255 / .75); }

@@ -111,7 +111,11 @@ const fonts = Object.fromEntries(
 );
 const llms = fs.existsSync(path.join(app, "llms.txt.body")) ? rewrite(fs.readFileSync(path.join(app, "llms.txt.body"), "utf8")) : "";
 
-const bundle = { built: new Date().toISOString(), pages, chrome, css, fonts, llms };
+const icons = {
+  "icon.svg": fs.readFileSync(path.join(root, "src/app/en/icon.svg")).toString("base64"),
+  "logo.png": fs.readFileSync(path.join(root, "public/logo.png")).toString("base64"),
+};
+const bundle = { built: new Date().toISOString(), pages, chrome, css, fonts, llms, icons };
 fs.mkdirSync(out, { recursive: true });
 const json = JSON.stringify(bundle);
 fs.writeFileSync(path.join(out, "bundle.json.gz"), zlib.gzipSync(json, { level: 9 }));

@@ -38,6 +38,14 @@ add_action('wp_head', function () {
 	}
 }, 1);
 
+// Favicon from the site's own icons unless one is set in Settings > General.
+add_action('wp_head', function () {
+	if (has_site_icon()) return;
+	$u = get_template_directory_uri() . '/assets/';
+	echo '<link rel="icon" href="' . esc_url($u . 'icon.svg') . '" type="image/svg+xml" />' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url($u . 'logo.png') . '" />' . "\n";
+}, 3);
+
 /** Site chrome (header, footer, WhatsApp button) for the current language, from the import. */
 function kc_chrome($part) {
 	$c = get_option('kc_chrome');

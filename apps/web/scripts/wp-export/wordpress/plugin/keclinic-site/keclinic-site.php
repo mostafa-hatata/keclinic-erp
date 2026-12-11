@@ -78,8 +78,11 @@ add_action('wp_head', function () {
 add_filter('wpseo_json_ld_output', '__return_false');
 add_filter('wpseo_locale', function ($l) { return kc_lang() === 'ar' ? 'ar_EG' : 'en_US'; });
 add_filter('wpseo_opengraph_type', function ($t) {
-	return is_singular() && get_post_meta(get_queried_object_id(), '_kc_type', true) === 'article' ? 'article' : $t;
+	if (!is_singular()) return $t;
+	$type = get_post_meta(get_queried_object_id(), '_kc_type', true);
+	return $type === 'article' || ($type === '' && get_post_type() === 'post') ? 'article' : 'website';
 });
+add_filter('wpseo_enhanced_slack_data', '__return_empty_array');
 
 /* ---------- Redirects from the old URL scheme ---------- */
 
@@ -121,6 +124,12 @@ add_action('init', function () {
 	remove_action('wp_head', 'feed_links_extra', 3);
 });
 add_filter('xmlrpc_enabled', '__return_false');
+add_action('after_setup_theme', function () {
+	remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+	remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+	remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
+});
+add_filter('wp_img_tag_add_auto_sizes', '__return_false');
 
 /* ---------- Importer ---------- */
 
@@ -191,6 +200,28 @@ function kc_write_assets($b) {
 	update_option('kc_chrome', $b['chrome'], true);
 	update_option('kc_llms', $b['llms'], false);
 	update_option('kc_bundle_built', $b['built'], false);
+	foreach (($b['icons'] ?? []) as $name => $data) file_put_contents($dir . '/' . basename($name), base64_decode($data));
+}
+
+/** One-time site settings: Yoast archives and identity, sample content removed. */
+function kc_setup() {
+	$out = [];
+	foreach (['hello-world' => 'post', 'sample-page' => 'page'] as $slug => $type) {
+		$p = get_page_by_path($slug, OBJECT, $type);
+		if ($p) { wp_delete_post($p->ID, true); $out[] = "deleted $slug"; }
+	}
+	$priv = (int) get_option('wp_page_for_privacy_policy');
+	if ($priv && get_post_status($priv) === 'draft') { wp_delete_post($priv, true); update_option('wp_page_for_privacy_policy', 0); $out[] = 'deleted privacy draft'; }
+	if (class_exists('WPSEO_Options')) {
+		foreach ([
+			'disable-author' => true, 'disable-date' => true, 'disable-attachment' => true, 'disable-post_format' => true,
+			'company_or_person' => 'company', 'company_name' => 'KeClinic', 'website_name' => 'KeClinic', 'separator' => 'sc-middot',
+			'noindex-tax-category' => true, 'noindex-tax-post_tag' => true, 'noindex-tax-post_format' => true,
+		] as $k => $v) WPSEO_Options::set($k, $v);
+		WPSEO_Options::set('enable_admin_bar_menu', false);
+		$out[] = 'yoast set';
+	}
+	return $out;
 }
 
 add_action('rest_api_init', function () {
@@ -214,6 +245,8 @@ add_action('rest_api_init', function () {
 		if ($next === null) kc_link_all();
 		return ['total' => count($pages), 'next' => $next, 'done' => $done];
 	}]);
+
+	register_rest_route('kc/v1', '/setup', ['methods' => 'POST', 'permission_callback' => $admin, 'callback' => function () { return kc_setup(); }]);
 
 	// POST /kc/v1/og?offset=0&limit=10 — social images from the live site as featured images.
 	register_rest_route('kc/v1', '/og', ['methods' => 'POST', 'permission_callback' => $admin, 'callback' => function (WP_REST_Request $r) {
