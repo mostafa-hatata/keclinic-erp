@@ -28,7 +28,7 @@ export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; 
       {f.eyebrow && <p className="text-xs font-semibold text-brand-700">{f.eyebrow}</p>}
       <h2 className="mt-1 text-lg font-semibold">{f.name}</h2>
       <p className="mt-1 text-sm text-muted">{f.tagline}</p>
-      <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{f.price}</p>
+      <p className="brand-gradient-text mt-6 text-5xl font-semibold leading-[1.2] tracking-tight">{f.price}</p>
       {pricing?.core && <p className="mt-2 text-sm text-muted">{pricing.core}</p>}
 
       <p className="mt-8 text-xs font-medium uppercase tracking-wide text-muted">{f.always}</p>
