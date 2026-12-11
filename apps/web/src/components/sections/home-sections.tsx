@@ -11,61 +11,10 @@ import { cn } from "@/lib/cn";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { NumberTicker } from "@/components/magic/number-ticker";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
-import { CalendarMock, DrawerMock, InvoiceMock, PackageMock, ReportMock, StockMock } from "@/components/mock/mocks";
 import { SectionHeading } from "@/components/site/section";
-
-export function Bento({ d }: { d: Dict }) {
-  const b = d.home.bento;
-  const it = Object.fromEntries(b.items.map((x) => [x.key, x])) as Record<string, (typeof b.items)[number]>;
-  const Card = ({ k, className, children }: { k: string; className?: string; children: React.ReactNode }) => (
-    <SpotlightCard className={cn("flex flex-col", className)}>
-      <div className="flex-1 overflow-hidden border-b border-line bg-gradient-to-b from-stone-50 to-white">{children}</div>
-      <div className="p-6">
-        <h3 className="text-lg font-semibold tracking-tight">{it[k]!.title}</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted">{it[k]!.body}</p>
-      </div>
-    </SpotlightCard>
-  );
-  return (
-    <section className="bg-white py-24 sm:py-28">
-      <div className="container-x">
-        <SectionHeading eyebrow={b.eyebrow} title={b.title} sub={b.sub} />
-        <div className="mt-12 grid gap-4 md:grid-cols-6">
-          <BlurFade className="md:col-span-4">
-            <Card k="calendar" className="h-full"><CalendarMock m={d.mock} /></Card>
-          </BlurFade>
-          <BlurFade delay={0.05} className="md:col-span-2">
-            <Card k="billing" className="h-full"><InvoiceMock m={d.mock} /></Card>
-          </BlurFade>
-          <BlurFade className="md:col-span-2">
-            <Card k="cash" className="h-full"><DrawerMock m={d.mock} /></Card>
-          </BlurFade>
-          <BlurFade delay={0.05} className="md:col-span-2">
-            <Card k="stock" className="h-full"><StockMock m={d.mock} /></Card>
-          </BlurFade>
-          <BlurFade delay={0.1} className="md:col-span-2">
-            <Card k="packages" className="h-full"><PackageMock m={d.mock} /></Card>
-          </BlurFade>
-          <BlurFade className="md:col-span-6">
-            <SpotlightCard className="grid items-center md:grid-cols-2">
-              <div className="p-8">
-                <h3 className="text-2xl font-semibold tracking-tight">{it.reports!.title}</h3>
-                <p className="mt-2 max-w-md leading-relaxed text-muted">{it.reports!.body}</p>
-                <Link href={href(d.locale as Locale, "/features/reports")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
-                  {d.common.learnMore}
-                  {d.dir === "rtl" ? <ArrowLeft className="size-4" /> : <ArrowRight className="size-4" />}
-                </Link>
-              </div>
-              <div className="border-t border-line bg-gradient-to-b from-stone-50 to-white md:border-s md:border-t-0">
-                <ReportMock m={d.mock} />
-              </div>
-            </SpotlightCard>
-          </BlurFade>
-        </div>
-      </div>
-    </section>
-  );
-}
+import { DrawLine } from "@/components/magic/draw-line";
+import { Marquee } from "@/components/magic/marquee";
+import { siteIntegrations } from "@/content/integrations";
 
 export function Specialties({ d }: { d: Dict }) {
   const s = d.home.specialties;
@@ -114,11 +63,11 @@ export function Compare({ d }: { d: Dict }) {
             <div className="h-full rounded-3xl border border-dashed border-stone-300 bg-stone-100/60 p-7">
               <p className="text-sm font-semibold text-stone-500">{c.before}</p>
               <ul className="mt-5 space-y-3">
-                {c.beforeItems.map((x) => (
-                  <li key={x} className="flex items-start gap-3 text-sm text-stone-600">
+                {c.beforeItems.map((x, i) => (
+                  <BlurFade as="li" key={x} delay={0.1 + i * 0.09} y={8} className="flex items-start gap-3 text-sm text-stone-600">
                     <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-red-100 text-red-600"><X className="size-3" /></span>
                     {x}
-                  </li>
+                  </BlurFade>
                 ))}
               </ul>
             </div>
@@ -127,11 +76,11 @@ export function Compare({ d }: { d: Dict }) {
             <div className="relative h-full overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-7 shadow-[0_20px_50px_-20px_rgb(245_158_11/0.4)]">
               <p className="text-sm font-semibold text-brand-800">{c.after}</p>
               <ul className="mt-5 space-y-3">
-                {c.afterItems.map((x) => (
-                  <li key={x} className="flex items-start gap-3 text-sm font-medium">
+                {c.afterItems.map((x, i) => (
+                  <BlurFade as="li" key={x} delay={0.55 + i * 0.09} y={8} className="flex items-start gap-3 text-sm font-medium">
                     <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Check className="size-3" /></span>
                     {x}
-                  </li>
+                  </BlurFade>
                 ))}
               </ul>
             </div>
@@ -149,7 +98,7 @@ export function Steps({ d }: { d: Dict }) {
       <div className="container-x">
         <SectionHeading eyebrow={s.eyebrow} title={s.title} center />
         <ol className="relative mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">
-          <div aria-hidden className="absolute inset-x-[16%] top-7 hidden h-px bg-gradient-to-r from-transparent via-brand-300 to-transparent md:block" />
+          <DrawLine className="absolute inset-x-[16%] top-7 hidden h-px bg-gradient-to-r from-transparent via-brand-300 to-transparent md:block" />
           {s.items.map((x, i) => (
             <BlurFade as="li" key={x.title} delay={i * 0.08} className="relative text-center">
               <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-ink text-lg font-semibold text-brand-300 shadow-lg shadow-black/20">
@@ -238,6 +187,23 @@ export function Tech({ d }: { d: Dict }) {
               </BlurFade>
             );
           })}
+        </div>
+        <div className="mt-12">
+          <p className="text-sm font-medium text-white/50">{t.connects}</p>
+          <Marquee rtl={d.dir === "rtl"} duration="50s" className="mt-4">
+            {siteIntegrations.map((x) => (
+              <span key={x.key} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-white/80">
+                <span className={cn("grid size-6 place-items-center rounded-md text-[10px] font-bold", x.tone)}>{x.mono}</span>
+                {x.name}
+                <span className={cn("size-1.5 rounded-full", x.status === "available" ? "bg-emerald-400" : x.status === "building" ? "bg-amber-400" : "bg-white/30")} title={d.integrationsPage.status[x.status]} />
+              </span>
+            ))}
+          </Marquee>
+          <p className="mt-3 flex flex-wrap gap-4 text-xs text-white/45">
+            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-400" />{d.integrationsPage.status.available}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-amber-400" />{d.integrationsPage.status.building}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white/30" />{d.integrationsPage.status.soon}</span>
+          </p>
         </div>
         <div className="mt-10 flex flex-wrap gap-5 text-sm font-semibold">
           <Link href={href(l, "/features")} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200">{t.features}<Arrow className="size-4" /></Link>

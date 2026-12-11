@@ -1,5 +1,7 @@
 "use client";
+import { useRef } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowLeft, ArrowRight, Boxes, CalendarDays, Check, CircleDollarSign, Megaphone } from "lucide-react";
 import { getDict } from "@/content";
 import type { Locale } from "@/lib/site";
@@ -17,6 +19,12 @@ export function Hero({ l }: { l: Locale }) {
   const rtl = d.dir === "rtl";
   const Arrow = rtl ? ArrowLeft : ArrowRight;
   const h = d.home.hero;
+  const shot = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  // The product shot starts tilted back and settles flat as it scrolls into view.
+  const { scrollYProgress } = useScroll({ target: shot, offset: ["start end", "center center"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 18, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.92, 1]);
   return (
     <section className="relative overflow-hidden bg-ink pb-24 pt-28 text-white sm:pt-32">
       <div aria-hidden className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_40%,transparent_100%)]" />
@@ -77,7 +85,7 @@ export function Hero({ l }: { l: Locale }) {
 
       <div className="container-x relative mt-16">
         <BlurFade delay={0.25} y={40}>
-          <div className="relative mx-auto max-w-4xl">
+          <motion.div ref={shot} style={{ rotateX, scale, transformPerspective: 1200 }} className="relative mx-auto max-w-4xl origin-top">
             <div aria-hidden className="absolute -inset-8 rounded-[2.5rem] bg-brand-500/15 blur-2xl" />
             <div className="relative rounded-[1.4rem] p-px">
               <BrowserFrame className="relative">
@@ -91,7 +99,7 @@ export function Hero({ l }: { l: Locale }) {
             <div className="absolute -bottom-24 -end-4 hidden animate-float md:block lg:-end-28">
               <PhoneReminderMock m={d.mock} />
             </div>
-          </div>
+          </motion.div>
           <p className="mt-16 text-center text-[11px] text-white/30">{d.common.illustration}</p>
         </BlurFade>
       </div>

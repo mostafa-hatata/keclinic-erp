@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/site";
 import { ArrowLeft, ArrowRight, Banknote, CalendarDays, Check, CreditCard, Languages, ReceiptText } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { appLinks, DEMO_URL } from "@/lib/site";
@@ -5,7 +6,8 @@ import { BlurFade } from "@/components/magic/blur-fade";
 import { BrowserFrame } from "@/components/magic/browser-frame";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
 import { DrawerMock, InvoiceMock } from "@/components/mock/mocks";
-import { Bento, Specialties } from "@/components/sections/home-sections";
+import { Specialties } from "@/components/sections/home-sections";
+import { Tour } from "@/components/sections/tour";
 import { CtaBand } from "@/components/site/cta-band";
 import { Shell } from "@/components/site/shell";
 
@@ -61,7 +63,7 @@ export function MarketPage({ d, market }: { d: Dict; market: "eg" | "sa" }) {
           </ul>
         </BlurFade>
       </section>
-      <Bento d={d} />
+      <Tour l={d.locale as Locale} />
       <Specialties d={d} />
       <CtaBand d={d} />
     </Shell>

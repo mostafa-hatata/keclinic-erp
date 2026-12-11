@@ -5,7 +5,9 @@ import { href, type Locale } from "@/lib/site";
 import { PricingTeaser } from "@/components/sections/home-teasers";
 import { Hero } from "@/components/sections/hero";
 import { Calculator } from "@/components/sections/calculator";
-import { Bento, Compare, ProofBar, Specialties, Steps, Tech } from "@/components/sections/home-sections";
+import { Compare, ProofBar, Specialties, Steps, Tech } from "@/components/sections/home-sections";
+import { Tour } from "@/components/sections/tour";
+import { StickyCta } from "@/components/site/sticky-cta";
 import { CtaBand } from "@/components/site/cta-band";
 import { Faq } from "@/components/site/faq";
 import { SectionHeading } from "@/components/site/section";
@@ -17,11 +19,11 @@ export function HomePage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   return (
     <Shell d={d} path="/" ld={[organization(), website(l), softwareApp(l, d.meta.description), faqPage(d.home.faq.items)]}>
-      {/* Funnel: promise → proof → pain → outcomes → cost of doing nothing → fits my specialty → easy start → technical trust → breadth → price → objections → ask. */}
+      {/* Funnel: promise → proof → pain → product tour → cost of doing nothing → fits my specialty → easy start → technical trust → breadth → price → objections → ask. */}
       <Hero l={l} />
       <ProofBar d={d} />
       <Compare d={d} />
-      <Bento d={d} />
+      <Tour l={l} />
       <Calculator l={l} />
       <Specialties d={d} />
       <Steps d={d} />
@@ -39,6 +41,7 @@ export function HomePage({ d }: { d: Dict }) {
         <Faq items={d.home.faq.items} />
       </section>
       <CtaBand d={d} />
+      <StickyCta label={d.home.hero.cta} note={d.common.trialNote} rtl={d.dir === "rtl"} />
     </Shell>
   );
 }
