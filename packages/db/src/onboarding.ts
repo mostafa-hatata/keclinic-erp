@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { DB } from "./client";
 import { newId } from "./ids";
-import { clinicSettings, member, organization, service, auditLog, staffProfile } from "./schema";
+import { clinicSettings, member, organization, service, auditLog, staffProfile, resource, workingHours, consentTemplate, type ClinicProfile } from "./schema";
+import { ensureCrmDefaults } from "./crm";
 import { COUNTRIES, type CountryCode, servicesForSpecialties, isSpecialtyKey } from "./templates";
 
 export interface CreateClinicInput {
@@ -16,6 +17,18 @@ export interface CreateClinicInput {
   kind?: "clinic" | "solo";
   /** Solo only: shown under the doctor's name, e.g. "Dermatologist" */
   title?: string;
+  /** Setup from the onboarding answers (all optional; see apps/platform lib/setup-plan.ts) */
+  setup?: {
+    /** The clinic owner also treats patients: doctor role, calendar column, working hours */
+    ownerIsDoctor?: boolean;
+    resources?: { kind: "room" | "device"; name: string }[];
+    hours?: ClinicProfile["hours"];
+    ownerHours?: { weekday: number; startMinute: number; endMinute: number }[];
+    consents?: { title: string; body: string; specialty: string | null }[];
+    /** Load the recall rules of the chosen specialties */
+    recalls?: boolean;
+    teamSize?: string;
+  };
 }
 
 const TRIAL_DAYS = 14;
@@ -43,16 +56,18 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
   if (!country) throw new Error("Unsupported country");
 
   const solo = input.kind === "solo";
+  const setup = input.setup ?? {};
+  const doctor = solo || !!setup.ownerIsDoctor;
 
   return db.transaction(async (tx) => {
     const orgId = newId("org");
     await tx.insert(organization).values({ id: orgId, name, slug: slugify(name, solo ? "dr" : "clinic") });
-    await tx.insert(member).values({ id: newId("mem"), organizationId: orgId, userId: input.userId, role: solo ? "owner,doctor" : "owner" });
-    if (solo) {
+    await tx.insert(member).values({ id: newId("mem"), organizationId: orgId, userId: input.userId, role: doctor ? "owner,doctor" : "owner" });
+    if (doctor) {
       await tx.insert(staffProfile).values({
         organizationId: orgId,
         userId: input.userId,
-        title: input.title?.trim() || null,
+        title: solo ? input.title?.trim() || null : null,
         phone: input.phone?.trim() || null,
         bookable: true,
         bookableOnline: true,
@@ -67,6 +82,7 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
       phone: input.phone?.trim() || null,
       specialties,
       kind: solo ? "solo" : "clinic",
+      profile: setup.hours ? { hours: setup.hours } : {},
       onlineBooking: solo,
       defaultLocale: input.locale ?? "ar",
       plan: "trial",
@@ -85,6 +101,13 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
       price: "0",
     }));
     if (rows.length) await tx.insert(service).values(rows);
+    const resources = (setup.resources ?? []).slice(0, 20).map((r) => ({ id: newId("res"), organizationId: orgId, kind: r.kind, name: r.name }));
+    if (resources.length) await tx.insert(resource).values(resources);
+    const hours = doctor ? (setup.ownerHours ?? []).filter((h) => h.weekday >= 0 && h.weekday <= 6 && h.startMinute < h.endMinute) : [];
+    if (hours.length) await tx.insert(workingHours).values(hours.map((h) => ({ id: newId("wkh"), organizationId: orgId, userId: input.userId, ...h })));
+    const consents = (setup.consents ?? []).map((c) => ({ id: newId("cst"), organizationId: orgId, ...c }));
+    if (consents.length) await tx.insert(consentTemplate).values(consents);
+    if (setup.recalls) await ensureCrmDefaults(tx, orgId, specialties, input.locale ?? "ar");
     await tx.insert(auditLog).values({
       id: newId("aud"),
       organizationId: orgId,
@@ -92,7 +115,7 @@ export async function createClinicWithTemplates(db: DB, input: CreateClinicInput
       action: solo ? "practice.created" : "clinic.created",
       entity: "organization",
       entityId: orgId,
-      data: { specialties, country: input.country, services: rows.length },
+      data: { specialties, country: input.country, services: rows.length, team: setup.teamSize ?? null, resources: resources.length, consents: consents.length },
     });
     return orgId;
   });

@@ -18,7 +18,7 @@ export function PricingPage({ d }: { d: Dict }) {
   return (
     <Shell d={d} path="/pricing" crumbs={[{ name: p.hero.eyebrow, path: "/pricing" }]} ld={[softwareApp(d.locale as Locale, p.meta.description), faqPage(p.faq)]}>
       <PageHero eyebrow={p.hero.eyebrow} title={p.hero.title} sub={p.hero.sub} />
-      <section className="container-x -mt-10 pb-16">
+      <section className="container-x pb-16 pt-10 sm:pt-12">
         <PricedPlans p={p} locale={d.locale} signUp={appLinks.signUp} chainHref={waLink(d.common.waHello)} />
         <p className="mt-6 text-center text-sm text-muted">{d.common.trialNote}</p>
       </section>

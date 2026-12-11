@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { authDictionaries } from "@/lib/dict-auth";
 import type { Dict } from "@/lib/dictionaries";
 
 function GoogleIcon() {
@@ -27,6 +29,7 @@ export function AuthForm({
   googleEnabled,
   next,
   onboarding = "/onboarding",
+  locale,
 }: {
   mode: "sign-in" | "sign-up";
   t: Pick<Dict, "auth" | "common">;
@@ -34,7 +37,11 @@ export function AuthForm({
   next?: string;
   /** Where a new account goes first ("/onboarding?as=doctor" from the freelance plan) */
   onboarding?: string;
+  locale: "ar" | "en";
 }) {
+  const x = authDictionaries[locale];
+  const Fwd = locale === "ar" ? ArrowLeft : ArrowRight;
+  const [show, setShow] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const target = safeNext(next);
@@ -42,7 +49,9 @@ export function AuthForm({
   async function google() {
     setPending(true);
     setError(null);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: target, newUserCallbackURL: onboarding });
+    // from sign-up, a Google account that already exists lands on a "you already have an account" note
+    const fromSignUp = onboarding + (onboarding.includes("?") ? "&" : "?") + "from=signup";
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: mode === "sign-up" ? fromSignUp : target, newUserCallbackURL: onboarding });
     if (error) {
       setError(error.message ?? t.common.error);
       setPending(false);
@@ -67,17 +76,18 @@ export function AuthForm({
   }
 
   const a = t.auth;
+  const signIn = mode === "sign-in";
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="card w-full max-w-md p-8"
+      className="w-full max-w-[25rem]"
     >
-      <h1 className="text-2xl font-bold">{mode === "sign-in" ? a.signInTitle : a.signUpTitle}</h1>
-      <p className="mt-1 text-sm text-muted">{mode === "sign-in" ? a.signInSub : a.signUpSub}</p>
+      <h1 className="text-3xl font-bold tracking-tight">{signIn ? a.signInTitle : a.signUpTitle}</h1>
+      <p className="mt-2 text-sm text-muted">{signIn ? a.signInSub : a.signUpSub}</p>
 
-      <button type="button" onClick={google} disabled={pending || !googleEnabled} className="btn-outline mt-6 w-full py-3">
+      <button type="button" onClick={google} disabled={pending || !googleEnabled} className="btn-outline mt-8 w-full py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
         <GoogleIcon />
         {a.google}
       </button>
@@ -90,41 +100,55 @@ export function AuthForm({
       </div>
 
       <form action={submit} className="space-y-4">
-        {mode === "sign-up" && (
+        {!signIn && (
           <div>
             <label className="label" htmlFor="name">{a.name}</label>
-            <input className="input" id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" />
+            <input className="input py-3" id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" placeholder={x.namePh} />
           </div>
         )}
         <div>
           <label className="label" htmlFor="email">{a.email}</label>
-          <input className="input" id="email" name="email" type="email" required autoComplete="email" dir="ltr" />
+          <input className="input py-3" id="email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={x.emailPh} />
         </div>
         <div>
           <label className="label" htmlFor="password">{a.password}</label>
-          <input
-            className="input"
-            id="password"
-            name="password"
-            type="password"
-            required
-            minLength={10}
-            maxLength={128}
-            autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-            dir="ltr"
-          />
-          {mode === "sign-up" && <p className="mt-1 text-xs text-muted">{a.passwordHint}</p>}
+          <div className="relative" dir="ltr">
+            <input
+              className="input py-3 pe-11"
+              id="password"
+              name="password"
+              type={show ? "text" : "password"}
+              required
+              minLength={10}
+              maxLength={128}
+              autoComplete={signIn ? "current-password" : "new-password"}
+            />
+            <button
+              type="button"
+              onClick={() => setShow((v) => !v)}
+              aria-label={show ? x.hidePassword : x.showPassword}
+              aria-pressed={show}
+              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-xl text-muted hover:text-ink"
+            >
+              {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
+          {!signIn && <p className="mt-1.5 text-xs text-muted">{a.passwordHint}</p>}
         </div>
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full py-3" disabled={pending}>
-          {pending ? t.common.loading : mode === "sign-in" ? a.signIn : a.signUp}
+        <button className="btn-primary group w-full py-3" disabled={pending}>
+          {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+          {pending ? t.common.loading : signIn ? a.signIn : a.signUp}
+          {!pending && <Fwd className="size-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
-        {mode === "sign-in" ? a.noAccount : a.haveAccount}{" "}
-        <Link className="font-semibold text-brand-700 hover:underline" href={mode === "sign-in" ? "/sign-up" : "/sign-in"}>
-          {mode === "sign-in" ? a.signUp : a.signIn}
+      {!signIn && <p className="mt-4 rounded-xl bg-brand-50 px-3.5 py-2.5 text-xs leading-relaxed text-brand-800">{x.next}</p>}
+
+      <p className="mt-8 text-center text-sm text-muted">
+        {signIn ? a.noAccount : a.haveAccount}{" "}
+        <Link className="font-semibold text-brand-700 hover:underline dark:text-brand-300" href={signIn ? "/sign-up" : "/sign-in"}>
+          {signIn ? a.signUp : a.signIn}
         </Link>
       </p>
     </motion.div>

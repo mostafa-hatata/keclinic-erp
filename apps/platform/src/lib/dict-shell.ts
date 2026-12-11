@@ -35,12 +35,6 @@ const ar = {
     },
   },
   emptyChart: "أول ما تسجل دفعات، هتشوف التحصيل هنا",
-  auth: {
-    title: "عيادتك كلها في مكان واحد",
-    points: ["كالندر للدكاترة والأجهزة من غير تعارض", "فواتير وخزنة بتقفل بالفرق", "مخزون وباكدجات بتتخصم لوحدها", "تقارير تقولك كل مريض جه منين"],
-    foot: "من عيلة KeFamily",
-    site: "keclinic.online",
-  },
 };
 
 export type ShellDict = typeof ar;
@@ -81,12 +75,6 @@ const en: ShellDict = {
     },
   },
   emptyChart: "Once you record payments, collections show here",
-  auth: {
-    title: "Your whole clinic in one place",
-    points: ["A clash-free calendar for doctors and devices", "Invoices and a cash drawer that closes to the cent", "Stock and packages that count themselves", "Reports that show where every patient came from"],
-    foot: "Part of KeFamily",
-    site: "keclinic.online",
-  },
 };
 
 export const shellDictionaries = { ar, en };

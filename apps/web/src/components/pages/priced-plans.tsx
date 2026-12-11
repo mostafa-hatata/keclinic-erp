@@ -31,7 +31,7 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
   const m = (n: number, c: Country) => money(n, c, locale);
   return (
     <>
-      <div data-country-switch className="relative z-10 mx-auto mb-6 flex w-fit flex-wrap items-center justify-center gap-2 rounded-full border border-line bg-white py-1 ps-4 pe-1 text-sm shadow-lg shadow-black/5">
+      <div data-country-switch className="relative z-10 mx-auto mb-12 flex w-fit flex-wrap items-center justify-center gap-2 rounded-full border border-line bg-white py-1 ps-4 pe-1 text-sm shadow-lg shadow-black/5">
         <span className="text-muted">{t.country}</span>
         <div className="inline-flex rounded-full bg-black/[0.04] p-1">
           {COUNTRIES.map((c) => (
@@ -50,7 +50,7 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <h2 className="mt-1 text-lg font-semibold">{fr.name}</h2>
             <p className="mt-1 text-sm text-muted">{fr.tagline}</p>
             <p className="mt-6 flex items-baseline gap-1.5">
-              <By className="brand-gradient-text text-5xl font-semibold tracking-tight" v={(c) => money(FREELANCE[c].monthly, c, locale)} />
+              <By className="brand-gradient-text text-5xl font-semibold leading-[1.2] tracking-tight" v={(c) => money(FREELANCE[c].monthly, c, locale)} />
               <span className="text-sm text-muted">{t.perMonth}</span>
             </p>
             <ul className="mt-8 grid flex-1 content-start gap-2.5 text-sm">
@@ -72,7 +72,7 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <h2 className="mt-1 text-lg font-semibold">{p.plan.name}</h2>
             <p className="mt-1 text-sm text-white/60">{p.plan.tagline}</p>
             <p className="mt-6 flex items-baseline gap-1.5">
-              <By className="light-gradient-text text-5xl font-semibold tracking-tight" v={(c) => m(PRICES[c].fixed, c)} />
+              <By className="light-gradient-text text-5xl font-semibold leading-[1.2] tracking-tight" v={(c) => m(PRICES[c].fixed, c)} />
               <span className="text-sm text-white/50">{t.perMonth}</span>
             </p>
             <ul className="mt-8 grid flex-1 content-start gap-2.5 text-sm">
