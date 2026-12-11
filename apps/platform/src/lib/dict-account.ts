@@ -1,4 +1,7 @@
 /** Strings for the clinic, profile, billing and settings pages, and the day/night switch. */
+import { withFallback } from "./locale";
+import { ruAccount } from "./i18n/ru/account";
+import { deAccount } from "./i18n/de/account";
 const ar = {
   nav: { clinic: "العيادة", profile: "حسابي", billing: "الباقة والدفع", settings: "الإعدادات" },
   theme: {
@@ -291,4 +294,4 @@ const en: AccountDict = {
   },
 };
 
-export const accountDict = { ar, en } as const;
+export const accountDict = { ar, en, ru: withFallback(en, ruAccount), de: withFallback(en, deAccount) };

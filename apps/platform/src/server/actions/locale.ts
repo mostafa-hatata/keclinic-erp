@@ -1,10 +1,11 @@
 "use server";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { toLocale } from "@/lib/locale";
 
-export async function toggleLocale() {
+/** Switches the interface language for this browser (any page, signed in or not). */
+export async function setLocale(form: FormData) {
   const jar = await cookies();
-  const next = jar.get("lang")?.value === "en" ? "ar" : "en";
-  jar.set("lang", next, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  jar.set("lang", toLocale(form.get("locale")), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
 }

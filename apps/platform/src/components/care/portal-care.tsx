@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/locale";
 import Link from "next/link";
 import { and, desc, eq, gte, notExists, sql } from "drizzle-orm";
 import { ClipboardList, FileText, Pill, Star } from "lucide-react";
@@ -9,7 +10,7 @@ import { listDocuments, listRx } from "@/server/care";
 import { PortalForm } from "./portal-form";
 
 /** Portal sections: pre-visit form invite, rate recent visits, and the patient's prescriptions and reports. */
-export async function PortalCare({ token, patientId, orgId, tz, locale, hasUpcoming }: { token: string; patientId: string; orgId: string; tz: string; locale: "ar" | "en"; hasUpcoming: boolean }) {
+export async function PortalCare({ token, patientId, orgId, tz, locale, hasUpcoming }: { token: string; patientId: string; orgId: string; tz: string; locale: Locale; hasUpcoming: boolean }) {
   const d = careDictionaries[locale];
   const [toRate, rx, docs, [pending]] = await Promise.all([
     db

@@ -1,3 +1,5 @@
+import { intlTag } from "@/lib/locale";
+import type { Locale } from "@/lib/locale";
 import { RotateCcw } from "lucide-react";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { cn } from "@/lib/utils";
@@ -13,10 +15,10 @@ const tone: Record<string, string> = {
 };
 
 /** Last events sent to one connection (KeChat, KePixel or a clinic webhook), with a resend button. */
-export async function DeliveryLog({ connectionId, locale, timezone, manage }: { connectionId: string; locale: "ar" | "en"; timezone: string; manage: boolean }) {
+export async function DeliveryLog({ connectionId, locale, timezone, manage }: { connectionId: string; locale: Locale; timezone: string; manage: boolean }) {
   const d = integrationsDict[locale].log;
   const rows = await recentEvents(connectionId, 12);
-  const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { timeZone: timezone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const fmt = new Intl.DateTimeFormat(intlTag(locale), { timeZone: timezone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const anyFailed = rows.some((r) => r.status === "failed" || r.status === "dead");
   return (
     <details className="group rounded-2xl ring-1 ring-line" open={anyFailed}>

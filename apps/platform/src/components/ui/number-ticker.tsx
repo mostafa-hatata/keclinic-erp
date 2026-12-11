@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useEffect, useRef } from "react";
 import { animate, useInView } from "motion/react";
 
@@ -18,7 +19,7 @@ export function NumberTicker({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px" });
-  const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  const fmt = new Intl.NumberFormat(intlTag(locale), {
     style: currency ? "currency" : "decimal",
     currency,
     maximumFractionDigits: decimals,

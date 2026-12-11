@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import Link from "next/link";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { HeartHandshake } from "lucide-react";
@@ -88,7 +89,7 @@ export async function PatientCrmCard({ patientId, phone, name }: { patientId: st
         {manage && (
           <ActionForm action={createTaskAction} submitLabel={c.patientCard.add} pendingLabel={t.common.loading} errors={c.errors} className="grid gap-2">
             <input type="hidden" name="patientId" value={patientId} />
-            <input name="title" className="input" required minLength={2} maxLength={200} aria-label={c.lead.title} defaultValue={locale === "ar" ? `متابعة مع ${first}` : `Follow up with ${first}`} />
+            <input name="title" className="input" required minLength={2} maxLength={200} aria-label={c.lead.title} defaultValue={pick(locale, { ar: `متابعة مع ${first}`, en: `Follow up with ${first}`, ru: `Связаться с ${first}`, de: `Nachfassen bei ${first}` })} />
             <div className="grid grid-cols-2 gap-2">
               <select name="type" className="input" defaultValue="call" aria-label={c.lead.type}>
                 {(["call", "whatsapp", "follow_up", "review"] as const).map((k) => <option key={k} value={k}>{c.taskTypes[k]}</option>)}

@@ -1,4 +1,7 @@
 /** Texts for the integrations marketplace and the KeChat connect page. */
+import { withFallback } from "./locale";
+import { ruIntegrations } from "./i18n/ru/integrations";
+import { deIntegrations } from "./i18n/de/integrations";
 const ar = {
   title: "التكاملات",
   subtitle: "وصّل كي كلينك بالأدوات اللي عيادتك بتستخدمها. اللي لسه مش جاهز مكتوب عليه بصراحة.",
@@ -217,7 +220,7 @@ const ar = {
   },
 };
 
-type IntegrationsDict = typeof ar;
+export type IntegrationsDict = typeof ar;
 
 const en: IntegrationsDict = {
   title: "Integrations",
@@ -437,4 +440,4 @@ const en: IntegrationsDict = {
   },
 };
 
-export const integrationsDict = { ar, en };
+export const integrationsDict = { ar, en, ru: withFallback(en, ruIntegrations), de: withFallback(en, deIntegrations) };

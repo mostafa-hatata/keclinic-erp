@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { and, asc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Clock, Cpu, Package, Receipt, Stethoscope, UserRound, X } from "lucide-react";
@@ -124,7 +125,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const Prev = dir === "rtl" ? ChevronRight : ChevronLeft;
   const Next = dir === "rtl" ? ChevronLeft : ChevronRight;
   const step = view === "week" ? 7 : 1;
-  const dfmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  const dfmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlTag(locale), { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const title = view === "week" ? `${dfmt(from, { day: "numeric", month: "short" })} – ${dfmt(addDays(from, 6), { day: "numeric", month: "short" })}` : dfmt(day, { weekday: "long", day: "numeric", month: "long" });
 
   // columns for the day view
@@ -153,7 +154,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const nowMin = day === today ? minutesInZone(new Date(), tz) : null;
   const nowVisible = nowMin !== null && nowMin >= startHour * 60 && nowMin <= endHour * 60;
   const yOf = (min: number) => ((min - startHour * 60) / 60) * HOUR_PX;
-  const hourLabel = (h: number) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { hour: "numeric", hour12: locale === "ar", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h)));
+  const hourLabel = (h: number) => new Intl.DateTimeFormat(intlTag(locale), { hour: "numeric", hour12: locale === "ar", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h)));
   const firstMin = mins.length ? Math.min(...mins.map(([st]) => st)) : null;
   const scrollTop = nowVisible ? yOf(nowMin!) : firstMin !== null ? yOf(firstMin) : null;
   const live = rows.filter((r) => r.status !== "cancelled");

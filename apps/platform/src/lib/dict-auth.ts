@@ -1,4 +1,7 @@
 /** Arabic digits */
+import { withFallback } from "./locale";
+import { ruAuth } from "./i18n/ru/auth";
+import { deAuth } from "./i18n/de/auth";
 const d = (n: number) => n.toLocaleString("ar-EG");
 
 /** Strings for the sign-in / sign-up frame and the onboarding setup. Egyptian Arabic first. */
@@ -156,4 +159,4 @@ const en: AuthDict = {
   },
 };
 
-export const authDictionaries = { ar, en };
+export const authDictionaries = { ar, en, ru: withFallback(en, ruAuth), de: withFallback(en, deAuth) };

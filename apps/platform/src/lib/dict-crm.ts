@@ -1,4 +1,7 @@
 /** Texts for the CRM module (leads, follow-ups, recalls, campaigns, segments). */
+import { withFallback } from "./locale";
+import { ruCrm } from "./i18n/ru/crm";
+import { deCrm } from "./i18n/de/crm";
 const ar = {
   group: "CRM",
   nav: { overview: "نظرة عامة", leads: "الليدز", tasks: "المتابعات", recalls: "رجوع المرضى", campaigns: "الحملات", segments: "الشرائح", rules: "قواعد الرجوع" },
@@ -531,5 +534,5 @@ const en: Dict = {
   patientCard: { title: "Follow-up (CRM)", recalls: "Due back", tasks: "Follow-ups", fromLead: "Came from", none: "No open follow-ups", add: "New follow-up" },
 };
 
-export const crmDictionaries = { ar, en };
+export const crmDictionaries = { ar, en, ru: withFallback(en, ruCrm), de: withFallback(en, deCrm) };
 export type CrmDict = Dict;

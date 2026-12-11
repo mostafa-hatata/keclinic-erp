@@ -1,4 +1,7 @@
 /** Texts for patient care around the visit: time off, intake, ratings, prescriptions, documents, vitals, tags, activity log. */
+import { withFallback } from "./locale";
+import { ruCare } from "./i18n/ru/care";
+import { deCare } from "./i18n/de/care";
 const ar = {
   nav: { timeOff: "الأجازات", feedback: "تقييم المرضى", activity: "سجل النشاط" },
   errors: {
@@ -451,5 +454,5 @@ const en: typeof ar = {
   },
 };
 
-export const careDictionaries = { ar, en };
+export const careDictionaries = { ar, en, ru: withFallback(en, ruCare), de: withFallback(en, deCare) };
 export type CareDict = typeof ar;

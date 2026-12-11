@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/locale";
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -37,7 +38,7 @@ export function AuthForm({
   next?: string;
   /** Where a new account goes first ("/onboarding?as=doctor" from the freelance plan) */
   onboarding?: string;
-  locale: "ar" | "en";
+  locale: Locale;
 }) {
   const x = authDictionaries[locale];
   const Fwd = locale === "ar" ? ArrowLeft : ArrowRight;
