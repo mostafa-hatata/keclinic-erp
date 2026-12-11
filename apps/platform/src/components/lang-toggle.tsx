@@ -19,6 +19,7 @@ export function LangToggle({ label, current }: { label: string; current?: Locale
           <input type="hidden" name="locale" value={l} />
           <button
             type="submit"
+            onClick={() => setActive(l)}
             lang={l}
             title={LOCALE_NAMES[l]}
             aria-pressed={active === l}

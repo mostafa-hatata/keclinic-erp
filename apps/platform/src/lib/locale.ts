@@ -8,7 +8,7 @@ export type Locale = (typeof LOCALES)[number];
 
 /** Each language in its own script, for pickers. */
 export const LOCALE_NAMES: Record<Locale, string> = { ar: "العربية", en: "English", ru: "Русский", de: "Deutsch" };
-export const LOCALE_SHORT: Record<Locale, string> = { ar: "ع", en: "EN", ru: "RU", de: "DE" };
+export const LOCALE_SHORT: Record<Locale, string> = { ar: "عربي", en: "EN", ru: "RU", de: "DE" };
 
 export function isLocale(x: unknown): x is Locale {
   return typeof x === "string" && (LOCALES as readonly string[]).includes(x);
