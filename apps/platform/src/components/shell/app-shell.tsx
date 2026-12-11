@@ -321,7 +321,7 @@ function Tab({ item, on }: { item: NavGroup["items"][number]; on: boolean }) {
 
 type AccountMenuProps = {
   user: { name: string; email: string; image?: string | null };
-  account: { role: string; links: { href: string; label: string; icon: "profile" | "clinic" | "team" | "billing" }[]; languageTitle: string; themeTitle: string };
+  account: { role: string; links: { href: string; label: string; icon: "profile" | "clinic" | "team" | "settings" | "billing" }[]; languageTitle: string; themeTitle: string };
   theme: Theme;
   themeLabels: Record<Theme, string>;
   langLabel: string;
