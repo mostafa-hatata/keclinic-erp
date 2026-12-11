@@ -69,6 +69,20 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     date: "2026-12-10",
+    features: ["inventory"],
+    ar: {
+      title: "الخامات بالكمية الفعلية لكل زيارة",
+      body: "الخصم الأوتوماتيك لما الزيارة تخلص فضل زي ما هو، ودلوقتي الدكتور يقدر يصحح اللي استخدمه فعلاً في أي تخصص.",
+      points: ["تعديل الكمية من الكالندر بعد ما الزيارة تخلص", "الزيادة بتتخصم والفرق بيرجع لنفس الباتش", "علامة حمرا في الاستقبال لو الزيارة صرفت أكتر من الموجود في المخزن"],
+    },
+    en: {
+      title: "Materials by the amount each visit actually used",
+      body: "Consumables still come out of stock automatically when a visit is completed. Now the doctor can correct what was really used, in any specialty.",
+      points: ["Edit quantities from the calendar once the visit is done", "Extra use is deducted and the rest goes back to the same batch", "A red flag on the front desk when a visit used more than was in stock"],
+    },
+  },
+  {
+    date: "2026-12-10",
     features: ["freelance"],
     ar: {
       title: "حسابات للدكاترة الفري لانس",

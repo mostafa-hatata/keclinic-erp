@@ -130,6 +130,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "الخامات بتتخصم لوحدها؟", a: "أيوه، بتربط كل خدمة بالخامات اللي بتستهلكها، ولما الزيارة تخلص الخامات بتتخصم من مخزن التخصص." },
         { q: "بيحذرني قبل الصلاحية ما تنتهي؟", a: "أيوه، فيه تنبيه للباتشات اللي قربت صلاحيتها وللأصناف اللي نزلت تحت الحد الأدنى." },
+        { q: "لو الدكتور استخدم أكتر أو أقل من المعتاد؟", a: "بعد ما الزيارة تخلص، الدكتور بيعدّل الكمية اللي استخدمها فعلاً من الكالندر. الزيادة بتتخصم والفرق بيرجع المخزن، ولو الزيارة صرفت أكتر من الموجود بتظهر علامة حمرا في الاستقبال." },
       ],
     },
     en: {
@@ -138,6 +139,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "Are consumables deducted automatically?", a: "Yes. Link each service to what it uses; when the visit is completed, consumables are deducted from that specialty's store." },
         { q: "Will it warn me before stock expires?", a: "Yes. There are alerts for batches nearing expiry and items below their minimum." },
+        { q: "What if the doctor used more or less than usual?", a: "Once the visit is done, the doctor corrects the amount actually used from the calendar. Extra is deducted and the rest goes back to stock, and a visit that used more than was in stock is flagged on the front desk." },
       ],
     },
   },

@@ -9,7 +9,8 @@ import { audit } from "@/server/audit";
 import { FLEX_KEY, OPTIONAL_MODULES } from "@/server/plans";
 import { requirePermission } from "@/server/tenant";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/** `notice` carries a non-blocking warning code for the form to show (e.g. "shortage:2"). */
+export type ActionResult = { ok: true; notice?: string } | { ok: false; error: string };
 
 const fail = (error: string): ActionResult => ({ ok: false, error });
 const str = (max: number) => z.string().trim().max(max);
