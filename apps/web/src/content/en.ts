@@ -419,7 +419,7 @@ export const en: Dict = {
   },
   pricing: {
     meta: { title: "Pricing · KeClinic", description: "KeClinic is completely free right now for clinics in Egypt and Saudi Arabia. Every feature, no card, no time limit." },
-    hero: { eyebrow: "Pricing", title: "Fixed or flexible, both free for now", sub: "Take every module at once, or pick only what your clinic needs. Both are free until full launch, with no card, and we'll tell you well in advance before prices start." },
+    hero: { eyebrow: "Pricing", title: "All of KeClinic, free right now", sub: "Pick the plan that fits how you work. No card, no contract. The prices below are what we plan after launch: we'll tell you well in advance, and clinics that start now get a special price." },
     plan: {
       name: "Fixed plan",
       price: "Free",
@@ -463,11 +463,25 @@ export const en: Dict = {
         privacy: "The history is sent without the patient's name or phone, and is never used to train any model.",
       },
     },
+    pick: { freelance: "For a doctor working at several places", fixed: "For a clinic that wants everything", flex: "For a clinic starting with the basics" },
+    recommended: "Best for most clinics",
+    timeline: {
+      title: "How pricing will work",
+      items: [
+        { when: "Today", title: "Completely free", body: "Every feature on every plan, with no card and no trial clock." },
+        { when: "Before launch", title: "Plenty of notice", body: "A message and an email before anything changes, so you can export your data or switch plans." },
+        { when: "After launch", title: "A special price for you", body: "Early clinics pay less than the prices above, and yearly billing gets two months free." },
+      ],
+    },
     promise: { title: "Our promise", items: ["No card or payment details", "No sudden lockout: you'll hear about any change well in advance", "Early clinics get a special price", "Your data is yours to export any time"] },
     faq: [
-      { q: "Is it really free?", a: "Yes. Every feature is free right now, with no card and no trial period." },
+      { q: "Is it really free?", a: "Yes, every feature is free right now with no card and no trial period." },
       { q: "How long will it stay free?", a: "Until we announce paid plans. We'll tell you well in advance, and early clinics get a special price." },
-      { q: "Are WhatsApp messages included?", a: "Meta's WhatsApp message fees depend on usage, and we show them before you switch reminders on." },
+      { q: "What's the difference between Fixed and Flexible?", a: "Fixed includes every module for one price. Flexible starts with appointments, patients, services and team, and you add only what you need, like billing or stock. You can switch any time." },
+      { q: "Can I change plans later?", a: "Yes, from settings at any time, and all your data stays as it is." },
+      { q: "More than one branch or over 25 users?", a: "Message us on WhatsApp and we'll size a plan for you." },
+      { q: "If I leave, what happens to my data?", a: "It's yours. Export it any time before you go." },
+      { q: "Are WhatsApp messages included in the free plan?", a: "Meta charges for WhatsApp messages by usage, and we'll explain the fees before you turn reminders on." },
     ],
   },
   market: {
