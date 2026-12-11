@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, Boxes, CalendarClock, ChevronsLeft, ChevronsRight, Lock, Menu, MessageCircle, MoreHorizontal, Plus, Receipt, Search, Sparkles, ChevronsUpDown, X } from "lucide-react";
+import { Bell, Boxes, CalendarClock, ChevronsLeft, ChevronsRight, Lock, Menu, MessageCircle, MoreHorizontal, PlayCircle, Plus, Receipt, Search, Sparkles, ChevronsUpDown, X } from "lucide-react";
 import { shellDictionaries } from "@/lib/dict-shell";
+import { tutorialsDict } from "@/lib/dict-tutorials";
 import type { Locale } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/logo";
@@ -179,6 +180,10 @@ export function AppShell({
       </div>
 
       <div className={cn("space-y-1 border-t border-white/10 p-3", collapsed && !mobile && "px-2")}>
+        <Link href="/tutorials" onClick={() => setDrawer(false)} title={tutorialsDict[locale].nav} className={cn("flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white", path === "/tutorials" && "bg-white/[0.06] text-white", collapsed && !mobile && "justify-center px-0")}>
+          <PlayCircle className="size-4 text-brand-300" />
+          {(!collapsed || mobile) && tutorialsDict[locale].nav}
+        </Link>
         <a href={helpHref} target="_blank" rel="noopener" title={s.help} className={cn("flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white", collapsed && !mobile && "justify-center px-0")}>
           <MessageCircle className="size-4 text-emerald-400" />
           {(!collapsed || mobile) && s.help}

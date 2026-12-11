@@ -9,3 +9,4 @@ dist
 coverage
 *.tsbuildinfo
 .wp-bundle/
+apps/platform/scripts/tutorials/.cache/
