@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    features: ["inventory"],
+    ar: {
+      title: "تعديل الخدمات بالكامل، وخاماتها من نفس الصفحة",
+      body: "كل خدمة ليها صفحة تعديل: الاسم والتخصص والمدة وعدد الجلسات والسعر. وتحتها الخامات اللي بتستهلكها والكمية، فبتتخصم من المخزن لوحدها لما الزيارة تخلص.",
+      points: ["تكلفة الخامات في الجلسة والباقي من السعر قدامك", "عمود الخامات في جدول الخدمات", "الخدمة الجديدة بتفتح على صفحتها عشان تضيف خاماتها على طول"],
+    },
+    en: {
+      title: "Edit services fully, with their materials on the same page",
+      body: "Every service has an edit page: name, specialty, duration, sessions and price. Below it are the materials it uses and how much, so stock is deducted automatically when the visit is done.",
+      points: ["Materials cost per session and what's left of the price", "A materials column in the services table", "A new service opens on its page so you can add its materials right away"],
+    },
+  },
+  {
+    date: "2026-12-11",
     features: ["integrations"],
     ar: {
       title: "Webhooks وAPI: وصّل العيادة بأي سيستم",
