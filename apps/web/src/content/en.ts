@@ -149,7 +149,6 @@ export const en: Dict = {
       specialties: "specialties with a ready template",
       minutes: "minutes from sign-up to first booking",
       card: "cards or contracts to start",
-      updated: "Last product update",
     },
     tour: {
       eyebrow: "Product tour",

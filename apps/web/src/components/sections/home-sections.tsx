@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CloudUpload, DatabaseBackup, Globe2, KeyRound, ShieldCheck, Users, Webhook, X } from "lucide-react";
 import { specialtyList } from "@/content/specialties";
-import { changelog } from "@/content/changelog";
 import { featureCopy } from "@/content/features";
-import { formatDate } from "@/lib/format";
 import { specialtyIcons } from "@/components/site/specialty-icons";
 import type { Dict } from "@/content/ar";
 import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
@@ -122,7 +120,7 @@ export function Steps({ d }: { d: Dict }) {
 }
 
 
-/** Right under the hero: honest numbers only (live module count, templates, setup time, no card) and the last release date. */
+/** Right under the hero: honest numbers only (live module count, templates, setup time, no card). */
 export function ProofBar({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   const p = d.home.proof;
@@ -133,7 +131,6 @@ export function ProofBar({ d }: { d: Dict }) {
     { value: 10, suffix: "", label: p.minutes },
     { value: 0, suffix: "", label: p.card },
   ];
-  const last = changelog[0];
   return (
     <section className="border-b border-line bg-white py-10">
       <div className="container-x">
@@ -148,14 +145,6 @@ export function ProofBar({ d }: { d: Dict }) {
             </BlurFade>
           ))}
         </dl>
-        {last && (
-          <p className="mt-6 text-center text-xs text-muted">
-            {p.updated}:{" "}
-            <Link href={href(l, "/changelog")} className="font-medium text-ink underline decoration-brand-300 underline-offset-4 hover:text-brand-700">
-              {formatDate(last.date, l)} · {last[l].title}
-            </Link>
-          </p>
-        )}
       </div>
     </section>
   );

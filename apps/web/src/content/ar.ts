@@ -151,7 +151,6 @@ export const ar = {
       specialties: "تخصصات بقالب جاهز",
       minutes: "دقايق من التسجيل لأول حجز",
       card: "كارت أو عقد عشان تبدأ",
-      updated: "آخر تحديث للنظام",
     },
     tour: {
       eyebrow: "جولة في النظام",
