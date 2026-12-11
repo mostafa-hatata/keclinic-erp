@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 type Flex = {
   name: string;
-  price: string;
+  price: React.ReactNode;
   tagline: string;
   always: string;
   core: string[];
@@ -29,7 +29,7 @@ export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; 
       <h2 className="mt-1 text-lg font-semibold">{f.name}</h2>
       <p className="mt-1 text-sm text-muted">{f.tagline}</p>
       <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{f.price}</p>
-      {pricing && <p className="mt-2 text-sm text-muted line-through decoration-muted/50">{pricing.core}</p>}
+      {pricing?.core && <p className="mt-2 text-sm text-muted">{pricing.core}</p>}
 
       <p className="mt-8 text-xs font-medium uppercase tracking-wide text-muted">{f.always}</p>
       <ul className="mt-3 grid gap-2 text-sm">
@@ -66,7 +66,7 @@ export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; 
           );
         })}
       </div>
-      {pricing && <p className="mt-4 text-sm font-medium text-muted line-through decoration-muted/50" data-kc-total>{pricing.total([...on])}</p>}
+      {pricing && <p className="mt-4 text-sm font-semibold" data-kc-total>{pricing.total([...on])}</p>}
       <p className="mt-4 text-xs text-muted">{f.note}</p>
       <a href={href} className="btn-dark mt-6 w-full">{f.cta}</a>
     </div>
