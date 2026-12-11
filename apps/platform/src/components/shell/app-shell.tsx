@@ -122,8 +122,10 @@ export function AppShell({
   const commands: Command[] = [
     ...quick.map((q) => ({ id: `q-${q.href}`, label: q.label, href: q.href, icon: q.icon, group: "action" as const })),
     ...groups.flatMap((g) => g.items.map((i) => ({ id: i.href, label: i.label, href: i.href, icon: i.icon, group: "nav" as const, keywords: g.label }))),
+    // pages that live only in the account menu stay searchable
+    ...account.links.map((l) => ({ id: l.href, label: l.label, href: l.href, icon: l.icon, group: "nav" as const })),
   ];
-  const flat = groups.flatMap((g) => g.items);
+  const flat = [...groups.flatMap((g) => g.items), ...account.links];
   const current = flat.filter((i) => isActive(path, i.href)).sort((a, b) => b.href.length - a.href.length)[0];
   const tabs = flat.filter((i) => ["/dashboard", "/appointments", "/patients"].includes(i.href));
   const Collapse = (collapsed ? !rtl : rtl) ? ChevronsRight : ChevronsLeft;
