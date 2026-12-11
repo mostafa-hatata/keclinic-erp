@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 
-export type Provider = "kechat" | "kepixel";
+export type Provider = "kechat" | "kepixel" | "webhooks";
 export type Connection = typeof schema.integrationConnection.$inferSelect;
 
 export type KeChatSettings = {

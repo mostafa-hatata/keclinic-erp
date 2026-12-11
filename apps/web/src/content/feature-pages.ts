@@ -315,6 +315,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "التكاملات اللي بنبنيها لعيادات مصر والسعودية بحالتها الحقيقية: KeChat للواتساب، KePixel لتتبع الإعلانات، بوابات الدفع، زاتكا والإيصال الإلكتروني.",
       faq: [
         { q: "إمتى KeChat وKePixel يشتغلوا؟", a: "بيتبنوا دلوقتي. أول ما يكمّلوا هيظهروا شغالين في صفحة التكاملات جوه النظام، وهنعلن عنهم في صفحة الجديد." },
+        { q: "أقدر أوصّل كي كلينك بـ Zapier أو بموقعي؟", a: "أيوه، من النهارده. من صفحة التكاملات ضيف رابط webhook وكل حجز أو إلغاء أو دفع يوصله لحظياً، أو اعمل مفتاح API لموقعك يحجز من جدول الدكاترة." },
         { q: "عايز تكامل مش موجود؟", a: "كلمنا واتساب وقولنا محتاج إيه، وبنرتب الأولويات حسب طلبات العيادات." },
       ],
     },
@@ -323,6 +324,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "The integrations we're building for clinics in Egypt and Saudi Arabia, with their real status: KeChat for WhatsApp, KePixel for ad tracking, payment gateways, ZATCA and the e-receipt.",
       faq: [
         { q: "When will KeChat and KePixel work?", a: "They're being built now. When ready they'll show as live on the integrations page inside the app and on our What's new page." },
+        { q: "Can I connect KeClinic to Zapier or my website?", a: "Yes, today. On the integrations page, add a webhook URL and every booking, cancellation or payment reaches it in real time, or create an API key so your website books from the doctors' schedules." },
         { q: "Need an integration that isn't listed?", a: "Message us on WhatsApp with what you need; we prioritise by what clinics ask for." },
       ],
     },
