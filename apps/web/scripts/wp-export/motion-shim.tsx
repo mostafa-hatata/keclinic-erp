@@ -32,7 +32,7 @@ function toStyle(src: Obj | undefined, base: Obj | undefined) {
   return out;
 }
 
-const DROP = new Set(["initial", "animate", "exit", "whileInView", "whileHover", "whileTap", "viewport", "transition", "layout", "layoutId", "variants", "onAnimationComplete", "onAnimationStart", "custom"]);
+const DROP = new Set(["initial", "animate", "exit", "whileInView", "whileHover", "whileTap", "viewport", "transition", "layout", "layoutId", "variants", "onAnimationComplete", "onAnimationStart", "custom", "drag", "dragElastic", "dragMomentum", "dragConstraints", "dragListener", "dragSnapToOrigin", "whileDrag", "onDrag", "onDragStart", "onDragEnd", "onUpdate"]);
 
 const cache = new Map<string, unknown>();
 function make(tag: string) {
