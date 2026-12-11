@@ -1,0 +1,51 @@
+/* KeClinic on WordPress: what kc.js needs on top of the site's Tailwind build (assets/site.css). */
+
+/* Header over the dark hero, before it turns solid on scroll. */
+header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > a > span { color: #fff; }
+header[data-kc-dark]:not(.kc-solid) nav[aria-label] { color: rgb(255 255 255 / .75); }
+header[data-kc-dark]:not(.kc-solid) nav[aria-label] > div > button:hover,
+header[data-kc-dark]:not(.kc-solid) nav[aria-label] > a:hover { background-color: rgb(255 255 255 / .1); color: #fff; }
+header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > div > a:not(.btn-brand) { color: rgb(255 255 255 / .75); }
+header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > div > a:not(.btn-brand):hover { background-color: rgb(255 255 255 / .1); }
+header[data-kc-dark]:not(.kc-solid) [data-kc-burger] { color: #fff; }
+header[data-kc-dark]:not(.kc-solid) [data-kc-burger]:hover { background-color: rgb(255 255 255 / .1); }
+header .kc-current { color: var(--color-ink, #0b0b10); font-weight: 500; }
+header[data-kc-dark]:not(.kc-solid) .kc-current { color: #fff; }
+[data-kc-trigger][aria-expanded="true"] svg { transform: rotate(180deg); }
+[data-kc-msec][aria-expanded="true"] svg { transform: rotate(180deg); }
+[data-kc-panel]:not([hidden]), [data-kc-mobile]:not([hidden]) { animation: kc-drop .16s ease-out; }
+@keyframes kc-drop { from { opacity: 0; transform: translateY(6px); } }
+
+/* Reveal on scroll (motion's BlurFade and friends). Only when JS runs, and never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+	html.kc-js [data-kc-rv] { transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), filter .6s cubic-bezier(.2,.8,.2,1); }
+	html.kc-js [data-kc-rv]:not(.kc-in) { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+	html.kc-js .kc-tilt { transition: transform .1s linear; }
+}
+
+/* Product tour. */
+.kc-mock { opacity: 0; transform: scale(.97); filter: blur(6px); pointer-events: none; transition: opacity .45s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), filter .45s cubic-bezier(.2,.8,.2,1); }
+.kc-mock.kc-on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.kc-fade:not([hidden]) { animation: kc-up .3s ease-out; }
+@keyframes kc-up { from { opacity: 0; transform: translateY(12px); } }
+[data-kc-progress] { transform: scaleX(0); }
+.kc-run [data-kc-progress] { transform: scaleX(1); transition: transform var(--kc-ms, 6500ms) linear; }
+
+/* Phone sticky sign-up bar. */
+[data-kc-sticky] { transform: translateY(120%); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s; }
+[data-kc-sticky].kc-show { transform: none; opacity: 1; pointer-events: auto; }
+
+/* Text written in the WordPress editor. */
+.kc-prose { font-size: 1.0625rem; line-height: 1.85; color: #292524; }
+.kc-prose > * + * { margin-top: 1.15em; }
+.kc-prose h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.3; margin-top: 2em; letter-spacing: -.01em; }
+.kc-prose h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.6em; }
+.kc-prose a { color: #b45309; text-decoration: underline; text-underline-offset: 3px; }
+.kc-prose ul { list-style: disc; padding-inline-start: 1.4em; }
+.kc-prose ol { list-style: decimal; padding-inline-start: 1.4em; }
+.kc-prose li + li { margin-top: .4em; }
+.kc-prose blockquote { border-inline-start: 3px solid #f59e0b; padding-inline-start: 1em; color: #57534e; }
+.kc-prose img { border-radius: 1rem; height: auto; }
+.kc-prose table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.kc-prose th, .kc-prose td { border: 1px solid #e7e5e4; padding: .6em .8em; text-align: start; }
+.screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); }

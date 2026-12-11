@@ -30,7 +30,14 @@ const ASSET = /^\/(_next|og\/|icon|apple-icon|favicon|logo\.png|llms\.txt|robots
 const rewrite = (html) =>
   html
     // Absolute links to the site (JSON-LD, canonical-looking links): keep the host as a placeholder.
-    .replace(/https:\/\/keclinic\.online(\/[^"'\s<>)\\]*)?/g, (_m, p = "/") => (ASSET.test(p) ? `{{site}}${p}` : `{{site}}${newPath(p.split(/[?#]/)[0]) + (p.match(/[?#].*/)?.[0] ?? "")}`))
+    .replace(/https:\/\/keclinic\.online(\/[^"'\s<>)\\]*)?/g, (_m, p = "/") => {
+      if (ASSET.test(p)) return `{{site}}${p}`;
+      const base = p.split(/[?#]/)[0];
+      const rest = p.match(/[?#].*/)?.[0] ?? "";
+      // Site-wide schema ids ("/#organization") stay on the root.
+      if (base === "/" && rest.startsWith("#")) return `{{site}}/${rest}`;
+      return `{{site}}${newPath(base) + rest}`;
+    })
     // Root-relative links.
     .replace(/(href|action)="(\/[^"]*)"/g, (_m, a, p) => {
       if (p.startsWith("//") || ASSET.test(p)) return `${a}="${p}"`;
@@ -102,7 +109,7 @@ const css = fs.readFileSync(path.join(root, ".next-wp/static/chunks", cssFile), 
 const fonts = Object.fromEntries(
   fs.readdirSync(path.join(root, ".next-wp/static/media")).filter((f) => f.endsWith(".woff2")).map((f) => [f, fs.readFileSync(path.join(root, ".next-wp/static/media", f)).toString("base64")]),
 );
-const llms = fs.existsSync(path.join(app, "llms.txt.body")) ? fs.readFileSync(path.join(app, "llms.txt.body"), "utf8") : "";
+const llms = fs.existsSync(path.join(app, "llms.txt.body")) ? rewrite(fs.readFileSync(path.join(app, "llms.txt.body"), "utf8")) : "";
 
 const bundle = { built: new Date().toISOString(), pages, chrome, css, fonts, llms };
 fs.mkdirSync(out, { recursive: true });
