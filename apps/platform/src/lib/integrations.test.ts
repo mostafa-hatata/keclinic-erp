@@ -18,3 +18,10 @@ test("KeFamily products come first", () => {
 test("every integration has a description in both languages", () => {
   for (const i of integrations) for (const l of ["ar", "en"] as const) assert.ok(integrationsDict[l].desc[i.key], `${l}:${i.key}`);
 });
+
+test("Webhooks & API is available everywhere and comes right after KeFamily", () => {
+  const list = listIntegrations();
+  const w = list.find((i) => i.key === "webhooks");
+  assert.equal(w?.status, "available");
+  assert.equal(list.findIndex((i) => !i.family), list.indexOf(w!));
+});

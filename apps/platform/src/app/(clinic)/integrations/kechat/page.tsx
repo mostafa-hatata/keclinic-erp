@@ -12,6 +12,7 @@ import { eventStats } from "@/server/integrations/stats";
 import { lookupProviders } from "@/server/lookups";
 import { requireClinic } from "@/server/tenant";
 import { Flash } from "../flash";
+import { DeliveryLog } from "@/components/integrations/delivery-log";
 
 export const metadata = { title: "WhatsApp with KeChat" };
 
@@ -108,6 +109,7 @@ export default async function KeChatPage({ searchParams }: { searchParams: Promi
                 </form>
               )}
             </div>
+            <div className="px-5 pb-5"><DeliveryLog connectionId={c.id} locale={locale} timezone={ctx.settings.timezone} manage={manage} /></div>
           </Section>
         );
       })}

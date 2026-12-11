@@ -6,9 +6,11 @@ import { e164 } from "@/lib/integration-sign";
 import { todayIn } from "@/lib/time";
 import { kechat, kepixel } from "./config";
 import { DEFAULT_MESSAGES, updateConnection, type Connection, type KeChatSettings, type KePixelSettings } from "./connections";
-import { decrypt, signBody } from "./crypto";
+import { decrypt } from "./crypto";
 import { refreshKeChat, sendKeChatMessage } from "./kechat";
 import { pullKePixelSpend, sendKePixelBatch } from "./kepixel";
+import { postSigned, type WebhookSettings } from "./webhooks";
+import { wantsEvent } from "@/lib/webhook-url";
 import { PartnerError } from "./oauth";
 import { kepixelInput, webhookData } from "./payloads";
 
@@ -17,7 +19,8 @@ import { kepixelInput, webhookData } from "./payloads";
  * first, so two app instances never send the same thing twice.
  *  1. KeChat: send our signed appointment/invoice webhooks, and queued CRM WhatsApp messages.
  *  2. KePixel: send events in batches of up to 100, and pull campaign spend once a day.
- *  3. Check pending KeChat workspaces (number not linked yet) every 5 minutes.
+ *  3. The clinic's own webhook endpoints (Zapier, Make, n8n...), signed like KeChat's.
+ *  4. Check pending KeChat workspaces (number not linked yet) every 5 minutes.
  */
 type Ev = typeof schema.integrationEvent.$inferSelect;
 
@@ -77,20 +80,50 @@ async function keChatWebhooks(c: Connection) {
       continue;
     }
     const body = JSON.stringify({ id: ev.id, type: ev.type, created_at: ev.createdAt.toISOString(), clinic_id: ev.organizationId, connection_id: c.id, notify: { ...DEFAULT_MESSAGES, ...s.messages }, data });
-    const ts = Math.floor(Date.now() / 1000);
     try {
-      const res = await fetch(c.outboundUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-KeClinic-Event-Id": ev.id, "X-KeClinic-Event": ev.type, "X-KeClinic-Timestamp": String(ts), "X-KeClinic-Signature": signBody(secret, ts, body) },
-        body,
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (res.ok) await done(ev.id, "sent");
-      else await failed(ev, `http_${res.status}`, Number(res.headers.get("retry-after")) || undefined);
+      const r = await postSigned({ url: c.outboundUrl, secret, eventId: ev.id, type: ev.type, body });
+      if (r.ok) await done(ev.id, "sent");
+      else await failed(ev, `http_${r.status}`, r.retryAfter);
     } catch (e) {
       await failed(ev, (e as Error).message);
     }
   }
+}
+
+/* ------------------------------------------------- the clinic's own webhooks */
+
+async function clinicWebhooks(c: Connection) {
+  const events = await claimEvents(c.id, 50);
+  if (!events.length) return;
+  const s = c.settings as WebhookSettings;
+  const secret = decrypt(c.outboundSecretEnc);
+  let lastError: string | null = c.lastError;
+  for (const ev of events) {
+    if (!c.outboundUrl || !secret || !wantsEvent(s.events, ev.type)) {
+      await done(ev.id, "skipped");
+      continue;
+    }
+    const data = await webhookData(ev.organizationId, ev.type, ev.entityId);
+    if (!data) {
+      await done(ev.id, "skipped");
+      continue;
+    }
+    const body = JSON.stringify({ id: ev.id, type: ev.type, created_at: ev.createdAt.toISOString(), clinic_id: ev.organizationId, connection_id: c.id, data });
+    try {
+      const r = await postSigned({ url: c.outboundUrl, secret, eventId: ev.id, type: ev.type, body, checkHost: true });
+      if (r.ok) {
+        await done(ev.id, "sent");
+        lastError = null;
+      } else {
+        lastError = `http_${r.status}`;
+        await failed(ev, lastError, r.retryAfter);
+      }
+    } catch (e) {
+      lastError = (e as Error).message.slice(0, 200);
+      await failed(ev, lastError);
+    }
+  }
+  if (lastError !== c.lastError) await updateConnection(c.id, { lastError, lastSyncAt: new Date() });
 }
 
 async function keChatMessages(c: Connection, country: "EG" | "SA") {
@@ -167,6 +200,8 @@ export async function integrationsTick() {
           }
           await keChatWebhooks(c);
           await keChatMessages(c, country);
+        } else if (c.provider === "webhooks" && c.status === "active") {
+          await clinicWebhooks(c);
         } else if (c.provider === "kepixel" && kepixel.live && c.status === "active") {
           await kePixelEvents(c, country);
           const last = (c.settings as KePixelSettings).lastSpendPullAt;

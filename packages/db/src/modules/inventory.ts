@@ -1,6 +1,6 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { newId } from "../ids";
-import { product, purchaseOrder, purchaseOrderItem, service, serviceConsumable, stockBatch, stockMovement, warehouse } from "../schema";
+import { appointment, product, purchaseOrder, purchaseOrderItem, service, serviceConsumable, stockBatch, stockMovement, warehouse } from "../schema";
 import { nextNumber, type Conn, type Tx } from "./common";
 import { DomainError, fromCents, qty, toCents } from "./money";
 import type { DB } from "../client";
@@ -233,6 +233,100 @@ export async function consumeForService(tx: Tx, input: { organizationId: string;
     if (shortage > 0) shortages.push({ productId: it.productId, shortage });
   }
   return shortages;
+}
+
+export interface VisitMaterial {
+  productId: string;
+  name: string;
+  unit: string;
+  /** Net quantity this visit took from stock (consumed minus returned). */
+  used: number;
+  /** How much of it was not in stock when it was taken (on-hand went below zero). */
+  short: number;
+}
+
+/** What a visit took from stock, per product, from the movement log. */
+export async function visitMaterials(db: Conn, organizationId: string, appointmentId: string): Promise<VisitMaterial[]> {
+  const rows = await db
+    .select({
+      productId: product.id,
+      name: product.name,
+      unit: product.unit,
+      used: sql<string>`-sum(${stockMovement.quantity})`,
+      // a later return gives back the missing part first
+      short: sql<string>`greatest(coalesce(-sum(${stockMovement.quantity}) filter (where ${stockMovement.note} = 'shortage'), 0) - coalesce(sum(${stockMovement.quantity}) filter (where ${stockMovement.type} = 'return'), 0), 0)`,
+    })
+    .from(stockMovement)
+    .innerJoin(product, eq(product.id, stockMovement.productId))
+    .where(
+      and(
+        eq(stockMovement.organizationId, organizationId),
+        eq(stockMovement.refType, "appointment"),
+        eq(stockMovement.refId, appointmentId),
+        inArray(stockMovement.type, ["consume", "return"]),
+      ),
+    )
+    .groupBy(product.id)
+    .orderBy(asc(product.name));
+  return rows.map((r) => ({ ...r, used: Number(r.used), short: Math.min(Number(r.short), Number(r.used)) }));
+}
+
+/**
+ * Corrects what a completed visit used: for each product, sets the net quantity taken
+ * to `quantity`. Extra use is deducted (never blocked, may go below zero); less use is
+ * returned to the lot it came from. Products not listed are left as they are.
+ */
+export async function adjustVisitMaterials(
+  db: DB,
+  input: { organizationId: string; appointmentId: string; items: { productId: string; quantity: number }[]; userId?: string | null },
+) {
+  return db.transaction(async (tx) => {
+    const [a] = await tx
+      .select()
+      .from(appointment)
+      .where(and(eq(appointment.id, input.appointmentId), eq(appointment.organizationId, input.organizationId)))
+      .for("update");
+    if (!a) throw new DomainError("not_found");
+    if (a.status !== "completed") throw new DomainError("not_completed");
+    const current = new Map((await visitMaterials(tx, input.organizationId, a.id)).map((m) => [m.productId, m.used]));
+    const ref = { refType: "appointment", refId: a.id, userId: input.userId, note: "visit correction" };
+    const shortages: { productId: string; shortage: number }[] = [];
+    let defaultWarehouse: string | undefined;
+
+    for (const it of input.items) {
+      if (!(it.quantity >= 0)) throw new DomainError("invalid_quantity");
+      const diff = toCents(it.quantity) - toCents(current.get(it.productId) ?? 0);
+      if (diff === 0) continue;
+      // keep using the store this visit already took the product from
+      const [last] = await tx
+        .select({ warehouseId: stockMovement.warehouseId, batchId: stockMovement.batchId })
+        .from(stockMovement)
+        .where(and(eq(stockMovement.refType, "appointment"), eq(stockMovement.refId, a.id), eq(stockMovement.productId, it.productId), eq(stockMovement.type, "consume")))
+        .orderBy(desc(stockMovement.createdAt))
+        .limit(1);
+      if (diff > 0) {
+        const warehouseId =
+          last?.warehouseId ?? (defaultWarehouse ??= a.serviceId ? await warehouseForService(tx, input.organizationId, a.serviceId) : await ensureDefaultWarehouse(tx, input.organizationId));
+        const { shortage } = await removeStock(tx, { organizationId: input.organizationId, productId: it.productId, warehouseId, quantity: diff / 100, type: "consume", allowNegative: true, ...ref });
+        if (shortage > 0) shortages.push({ productId: it.productId, shortage });
+      } else {
+        if (!last) continue;
+        const [b] = last.batchId ? await tx.select().from(stockBatch).where(eq(stockBatch.id, last.batchId)).limit(1) : [];
+        await receiveStock(tx, {
+          organizationId: input.organizationId,
+          productId: it.productId,
+          warehouseId: last.warehouseId,
+          quantity: -diff / 100,
+          unitCost: b ? Number(b.unitCost) : undefined,
+          lot: b?.lot ?? "",
+          expiresAt: b?.expiresAt ?? null,
+          type: "return",
+          ...ref,
+        });
+      }
+    }
+    return { shortages };
+  });
 }
 
 export interface StockLevel {

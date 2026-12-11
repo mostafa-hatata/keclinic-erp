@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
-import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, Vault } from "lucide-react";
+import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, TriangleAlert, Vault } from "lucide-react";
 import { db, getOpenCashSession, schema } from "@keclinic/db";
 import { Section } from "@/components/ui/page-header";
 import { PageHeader } from "@/components/ui/page-header";
@@ -55,6 +55,8 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
         serviceEn: schema.service.nameEn,
         invTotal: sql<string | null>`(select i.total from invoice i where i.appointment_id = "appointment"."id" and i.status <> 'void' limit 1)`,
         invPaid: sql<string | null>`(select i.paid from invoice i where i.appointment_id = "appointment"."id" and i.status <> 'void' limit 1)`,
+        // the visit took more materials than were in stock (net of anything returned)
+        stockShort: sql<boolean>`(select coalesce(-sum(sm.quantity) filter (where sm.note = 'shortage'), 0) > coalesce(sum(sm.quantity) filter (where sm.type = 'return'), 0) from stock_movement sm where sm.ref_type = 'appointment' and sm.ref_id = "appointment"."id")`,
       })
       .from(schema.appointment)
       .innerJoin(schema.patient, eq(schema.patient.id, schema.appointment.patientId))
@@ -193,6 +195,9 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                       {r.intakeOpen && <span className="badge bg-sky-50 text-sky-800">{cd.intake.badge}</span>}
                       {r.hasVitals && <span className="badge bg-emerald-50 text-emerald-700">{cd.vitals.title} ✓</span>}
                       {r.tags.map((tag) => <span key={tag} className="badge bg-zinc-100 text-zinc-700">{tag}</span>)}
+                      {r.stockShort && ctx.features.has("inventory") && (
+                        <Link href={`/appointments?d=${todayIn(tz)}&a=${r.id}`} className="badge gap-1 bg-red-50 text-red-700 hover:bg-red-100"><TriangleAlert className="size-3" />{m.stock.shortBadge}</Link>
+                      )}
                     </div>
                     {r.alert && <p className="rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-800">⚠ {r.alert}</p>}
                     {vitalsOk && !r.hasVitals && (col.key === "waiting" || col.key === "inside") && (

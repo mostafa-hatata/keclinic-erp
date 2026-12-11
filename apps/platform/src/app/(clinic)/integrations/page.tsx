@@ -25,8 +25,8 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   const market: Market | "all" = sp.m === "all" ? "all" : sp.m === "EG" || sp.m === "SA" ? sp.m : (ctx.settings.country as Market);
   const category: IntegrationCategory | "all" = categories.includes(sp.c as IntegrationCategory) ? (sp.c as IntegrationCategory) : "all";
   const live = [...(kechat.live ? ["kechat"] : []), ...(kepixel.live ? ["kepixel"] : [])];
-  const list = listIntegrations({ market, category, live });
-  const connected = new Set((live.length ? await connectionsFor(ctx.orgId) : []).filter((c) => c.status === "active").map((c) => c.provider));
+  const list = listIntegrations({ market, category, live: [...live, "webhooks"] });
+  const connected = new Set((await connectionsFor(ctx.orgId)).filter((c) => c.status === "active").map((c) => c.provider));
   const href = (p: { m?: string; c?: string }) => {
     const q = new URLSearchParams({ m: p.m ?? market, ...(p.c ?? category) !== "all" ? { c: p.c ?? category } : {} });
     return `/integrations?${q}`;
