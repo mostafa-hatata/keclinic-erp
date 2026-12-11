@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DomainError, changeAppointmentStatus, db, busyElsewhere, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
@@ -196,21 +197,25 @@ const ServiceInput = z.object({
   sessions: z.coerce.number().int().min(1).max(100).default(1),
 });
 
+/** Creates a service, then opens its edit page so the clinic can link the materials it uses. */
 export async function createService(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const ctx = await requirePermission("service", "create");
-  const parsed = ServiceInput.safeParse(Object.fromEntries(form));
+  const parsed = ServiceInput.extend({ specialty: z.string().max(40).optional() }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return fail("invalid");
+  const { specialty, ...data } = parsed.data;
+  if (specialty && !isSpecialtyKey(specialty)) return fail("invalid");
   const id = newId("svc");
   await db.insert(schema.service).values({
     id,
     organizationId: ctx.orgId,
-    ...parsed.data,
-    price: parsed.data.price.toFixed(2),
+    ...data,
+    specialty: specialty || null,
+    price: data.price.toFixed(2),
     category: "custom",
   });
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "service.created", entity: "service", entityId: id });
   revalidatePath("/services");
-  return { ok: true };
+  redirect(`/services/${id}?new=1`);
 }
 
 export async function updateServicePrice(form: FormData): Promise<void> {
