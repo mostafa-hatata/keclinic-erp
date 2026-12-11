@@ -164,6 +164,17 @@ const ar = {
     general: "عام (المخزن الرئيسي)",
     hint: "الخدمات بتسحب خاماتها من مخزن تخصصها لو موجود، وإلا من المخزن الرئيسي",
   },
+  cal: {
+    now: "دلوقتي",
+    empty: "مفيش مواعيد في اليوم ده",
+    emptyHint: "احجز أول ميعاد، أو اختار يوم تاني",
+    book: "احجز ميعاد",
+    summary: "ملخص اليوم",
+    next: "الجاي",
+    noNext: "مفيش مواعيد جاية النهارده",
+    min: (n: number) => `${n} د`,
+    appts: (n: number) => `${n} موعد`,
+  },
 };
 
 export type FrontDict = typeof ar;
@@ -327,6 +338,17 @@ const en: FrontDict = {
     specialty: "Store for a specialty",
     general: "General (main store)",
     hint: "Services take their materials from their specialty's store when there is one, otherwise from the main store",
+  },
+  cal: {
+    now: "Now",
+    empty: "No appointments on this day",
+    emptyHint: "Book the first one, or pick another day",
+    book: "Book an appointment",
+    summary: "Day summary",
+    next: "Up next",
+    noNext: "Nothing else coming up today",
+    min: (n: number) => `${n} min`,
+    appts: (n: number) => (n === 1 ? "1 appointment" : `${n} appointments`),
   },
 };
 
