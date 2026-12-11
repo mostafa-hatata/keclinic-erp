@@ -182,7 +182,6 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/resources", label: m.nav.resources, icon: "resources" },
         ...(can(r, "team", "manage") ? [{ href: "/activity", label: careDictionaries[locale].nav.activity, icon: "activity" as const }] : []),
         { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
-        { href: "/settings", label: t.nav.settings, icon: "settings" },
       ],
     },
   ];
@@ -230,6 +229,7 @@ export default async function ClinicLayout({ children }: { children: React.React
           { href: "/profile", label: ad.nav.profile, icon: "profile" },
           { href: "/clinic", label: ctx.settings.kind === "solo" ? ad.clinic.titleSolo : ad.nav.clinic, icon: "clinic" },
           ...(can(r, "team", "read") ? [{ href: "/team", label: fd.nav.team, icon: "team" as const }] : []),
+          { href: "/settings", label: t.nav.settings, icon: "settings" },
           ...(can(r, "settings", "update") ? [{ href: "/billing", label: ad.nav.billing, icon: "billing" as const }] : []),
         ],
       }}
