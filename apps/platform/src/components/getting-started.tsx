@@ -11,7 +11,7 @@ import { tutorialsDict } from "@/lib/dict-tutorials";
 import { TutorialPlayer, WatchButton, useTutorial } from "@/components/tutorial-player";
 
 /** The how-to video behind each step, when there is one. */
-const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", patient: "patients", booking: "booking", cash: "cash" };
+const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", patient: "patients" };
 
 export type StartStep = { key: "services" | "resources" | "patient" | "booking" | "cash"; href: string; done: boolean };
 

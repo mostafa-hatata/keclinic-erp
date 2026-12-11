@@ -63,7 +63,7 @@ export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: Tu
 export function WatchButton({ locale, id, onPlay, label, className }: { locale: Locale; id: TutorialId; onPlay: (id: TutorialId) => void; label?: string; className?: string }) {
   const d = tutorialsDict[locale];
   const tag = locale === "ar" ? "ar-EG" : "en-US";
-  const s = tutorialFor(id).seconds;
+  const s = tutorialFor(id)?.seconds ?? 0;
   const time = `${new Intl.NumberFormat(tag).format(Math.floor(s / 60))}:${new Intl.NumberFormat(tag, { minimumIntegerDigits: 2 }).format(s % 60)}`;
   return (
     <button

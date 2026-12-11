@@ -1,16 +1,16 @@
 import type { TutorialId } from "@/lib/dict-tutorials";
 
-/** The how-to videos in public/tutorials, made by scripts/tutorials/record.mjs. */
+/**
+ * The how-to videos in public/tutorials, made by scripts/tutorials/record.mjs.
+ * booking, cash, inventory and team are scripted in scenes.mjs but wait for
+ * ElevenLabs credits: record them, then add them here.
+ */
 export type Tutorial = { id: TutorialId; seconds: number };
 
 export const TUTORIALS: Tutorial[] = [
   { id: "welcome", seconds: 38 },
   { id: "services", seconds: 29 },
   { id: "patients", seconds: 24 },
-  { id: "booking", seconds: 25 },
-  { id: "cash", seconds: 36 },
-  { id: "inventory", seconds: 33 },
-  { id: "team", seconds: 30 },
 ];
 
 export const tutorialSrc = (id: TutorialId) => ({
@@ -20,4 +20,4 @@ export const tutorialSrc = (id: TutorialId) => ({
   ar: `/tutorials/${id}.ar.vtt`,
 });
 
-export const tutorialFor = (id: TutorialId) => TUTORIALS.find((t) => t.id === id)!;
+export const tutorialFor = (id: TutorialId) => TUTORIALS.find((t) => t.id === id);

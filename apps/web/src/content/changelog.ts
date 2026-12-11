@@ -15,16 +15,16 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-11",
-    features: ["team", "calendar", "cash", "inventory"],
+    features: ["team", "patients"],
     ar: {
-      title: "فيديوهات شرح جوه البرنامج لكل خطوة",
-      body: "أول ما تفتح عيادتك هتلاقي جنب كل خطوة في «ابدأ عيادتك» فيديو قصير بيوريك تعملها إزاي، بصوت إنجليزي وترجمة عربي. وكل الفيديوهات موجودة في «فيديوهات الشرح» في القايمة.",
-      points: ["جولة في البرنامج في دقيقة", "حط أسعار خدماتك، وضيف مريض، واحجز ميعاد", "افتح الخزنة واعمل فاتورة وحصّل", "ضيف منتجات المخزن وفريقك بصلاحياتهم"],
+      title: "فيديوهات شرح جوه البرنامج",
+      body: "أول ما تفتح عيادتك هتلاقي في «ابدأ عيادتك» فيديوهات قصيرة بتوريك تعمل الخطوات إزاي، بصوت إنجليزي وترجمة عربي. وكلها موجودة في «فيديوهات الشرح» في القايمة.",
+      points: ["جولة في البرنامج في دقيقة", "حط أسعار خدماتك", "ضيف أول مريض"],
     },
     en: {
-      title: "How-to videos inside the app, for every step",
-      body: "When you open your clinic, each step of \"Get your clinic running\" now has a short video that shows how to do it, with an English voice and Arabic captions. All of them live under Video tutorials in the menu.",
-      points: ["A one-minute tour of the app", "Set your prices, add a patient and book an appointment", "Open the cash drawer, invoice and collect", "Add stock products, and your team with their permissions"],
+      title: "How-to videos inside the app",
+      body: "When you open your clinic, \"Get your clinic running\" now has short videos that show you how to do each step, with an English voice and Arabic captions. All of them live under Video tutorials in the menu.",
+      points: ["A one-minute tour of the app", "Set your service prices", "Add your first patient"],
     },
   },
   {
