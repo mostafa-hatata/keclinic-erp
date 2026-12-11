@@ -14,7 +14,8 @@
   if (header) {
     var bar = $("[data-kc-bar]", header);
     var solidCls = ["border-black/5", "bg-white/90", "shadow-lg", "shadow-black/5", "backdrop-blur-xl"];
-    var dark = !!document.querySelector("main > section:first-child.bg-ink, main > section:first-child .bg-ink, main > div:first-child.bg-ink");
+    // Every page opens on the dark hero (as Shell's dark default on the Next.js site).
+    var dark = !document.body.classList.contains("kc-light");
     if (dark) header.setAttribute("data-kc-dark", "");
     var openMenu = null, mobileOpen = false, timer = null;
     var setSolid = function () {
