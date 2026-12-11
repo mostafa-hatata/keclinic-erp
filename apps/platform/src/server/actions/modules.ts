@@ -299,28 +299,6 @@ export async function receivePurchaseOrderAction(_: ActionResult | null, form: F
   return run(() => receivePurchaseOrder(db, { organizationId: ctx.orgId, userId: ctx.user.id, purchaseOrderId: p.data.purchaseOrderId }), ["/inventory/purchases", "/inventory", "/inventory/movements"]);
 }
 
-export async function setConsumableAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const ctx = await requirePermission("inventory", "manage");
-  const p = z.object({ serviceId: id, productId: id, quantity: z.coerce.number().min(0).max(10_000) }).safeParse(Object.fromEntries(form));
-  if (!p.success) return fail("invalid");
-  const { serviceId, productId, quantity: q } = p.data;
-  const [[s], [pr]] = await Promise.all([
-    db.select({ id: schema.service.id }).from(schema.service).where(and(eq(schema.service.id, serviceId), eq(schema.service.organizationId, ctx.orgId))),
-    db.select({ id: schema.product.id }).from(schema.product).where(and(eq(schema.product.id, productId), eq(schema.product.organizationId, ctx.orgId))),
-  ]);
-  if (!s || !pr) return fail("invalid");
-  return run(async () => {
-    if (q === 0) {
-      await db.delete(schema.serviceConsumable).where(and(eq(schema.serviceConsumable.serviceId, serviceId), eq(schema.serviceConsumable.productId, productId)));
-    } else {
-      await db
-        .insert(schema.serviceConsumable)
-        .values({ serviceId, productId, organizationId: ctx.orgId, quantity: q.toFixed(2) })
-        .onConflictDoUpdate({ target: [schema.serviceConsumable.serviceId, schema.serviceConsumable.productId], set: { quantity: q.toFixed(2) } });
-    }
-  }, ["/services"]);
-}
-
 /**
  * Corrects the materials a completed visit used. Form fields: `id` (the visit),
  * `q:<productId>` per product already used, and optionally `addProduct` + `addQty`.
