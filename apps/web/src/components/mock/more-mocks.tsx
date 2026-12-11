@@ -1,5 +1,5 @@
 /**
- * Illustrations for the modules added after launch (front desk, booking, medical record, AI, CRM,
+ * Illustrations for the newer modules (front desk, booking, medical record, AI, CRM,
  * freelance, integrations). Same rule as mocks.tsx: drawn in HTML, numbers are examples.
  * Texts live here per language so a new mock needs no change to the big dictionaries.
  */
@@ -58,10 +58,10 @@ const t = {
     earnings: "أرباح الشهر",
     total: "٢٦٬٧٠٠ ج.م",
     integ: [
-      { k: "KeChat", m: "KC", s: "بيتبني", tone: "bg-emerald-500" },
-      { k: "KePixel", m: "KP", s: "بيتبني", tone: "bg-indigo-600" },
-      { k: "Paymob", m: "PM", s: "قريباً", tone: "bg-sky-600" },
-      { k: "ZATCA", m: "ZT", s: "قريباً", tone: "bg-green-700" },
+      { k: "Webhooks", m: "</>", s: "شغال", tone: "bg-zinc-900" },
+      { k: "API keys", m: "API", s: "شغال", tone: "bg-indigo-600" },
+      { k: "Zapier", m: "ZP", s: "شغال", tone: "bg-orange-500" },
+      { k: "n8n", m: "n8n", s: "شغال", tone: "bg-rose-500" },
     ],
   },
   en: {
@@ -114,10 +114,10 @@ const t = {
     earnings: "This month's earnings",
     total: "EGP 26,700",
     integ: [
-      { k: "KeChat", m: "KC", s: "Building", tone: "bg-emerald-500" },
-      { k: "KePixel", m: "KP", s: "Building", tone: "bg-indigo-600" },
-      { k: "Paymob", m: "PM", s: "Soon", tone: "bg-sky-600" },
-      { k: "ZATCA", m: "ZT", s: "Soon", tone: "bg-green-700" },
+      { k: "Webhooks", m: "</>", s: "Live", tone: "bg-zinc-900" },
+      { k: "API keys", m: "API", s: "Live", tone: "bg-indigo-600" },
+      { k: "Zapier", m: "ZP", s: "Live", tone: "bg-orange-500" },
+      { k: "n8n", m: "n8n", s: "Live", tone: "bg-rose-500" },
     ],
   },
 };
@@ -283,7 +283,7 @@ function IntegrationsMock({ l }: P) {
         <div key={i.k} className="rounded-xl p-3 ring-1 ring-line">
           <span className={cn("grid size-9 place-items-center rounded-lg text-[11px] font-bold text-white", i.tone)}>{i.m}</span>
           <p className="mt-2 text-xs font-semibold" dir="ltr">{i.k}</p>
-          <span className="soon mt-1">{i.s}</span>
+          <span className="mt-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{i.s}</span>
         </div>
       ))}
     </div>

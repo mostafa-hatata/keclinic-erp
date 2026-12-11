@@ -32,7 +32,7 @@ export function Everything({ d }: { d: Dict }) {
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{f.eyebrow}</span>
-                      {f.status === "soon" ? <span className="soon">{d.common.soon}</span> : f.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
+                      {f.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-muted">{f.title}</span>
                   </span>

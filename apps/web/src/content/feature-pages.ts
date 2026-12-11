@@ -22,7 +22,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
     posts: ["reduce-clinic-no-shows", "pregnancy-follow-up-scheduling", "clinic-front-desk-checklist"],
     ar: {
       title: "برنامج مواعيد عيادات بدون تعارض للدكاترة والأجهزة · كي كلينك",
-      description: "كالندر عيادات بعمود لكل دكتور وجهاز وغرفة، بيمنع الحجز المتعارض ويحترم مواعيد شغل كل دكتور، وبيسجل الغياب وسببه. مجاني دلوقتي لعيادات مصر والسعودية.",
+      description: "كالندر عيادات بعمود لكل دكتور وجهاز وغرفة، بيمنع الحجز المتعارض ويحترم مواعيد شغل كل دكتور، وبيسجل الغياب وسببه. لعيادات مصر والسعودية.",
       faq: [
         { q: "ينفع أحجز الكرسي أو جهاز السونار أو الليزر مع الدكتور؟", a: "أيوه، كل جهاز أو غرفة أو كرسي ليه عمود في الكالندر، والخدمة بتحجز الدكتور والجهاز مع بعض، والنظام بيرفض أي حجز بيتعارض." },
         { q: "النظام بيعرف مواعيد شغل كل دكتور؟", a: "أيوه، كل دكتور ليه مواعيد شغل حتى لو على فترتين، والحجز برا مواعيده مش بيتعرض في الحجز أونلاين." },
@@ -31,7 +31,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
     },
     en: {
       title: "Clash-free clinic appointment software for doctors and devices · KeClinic",
-      description: "A clinic calendar with a column per doctor, device and room that refuses clashing bookings, respects each doctor's hours and records no-shows. Free now for clinics in Egypt and Saudi Arabia.",
+      description: "A clinic calendar with a column per doctor, device and room that refuses clashing bookings, respects each doctor's hours and records no-shows. For clinics in Egypt and Saudi Arabia.",
       faq: [
         { q: "Can I book the chair, ultrasound or laser with the doctor?", a: "Yes. Every device, room or chair has its own calendar column; a service books the doctor and the device together, and clashing bookings are refused." },
         { q: "Does it know each doctor's working hours?", a: "Yes. Each doctor has working hours, split shifts included, and times outside them are never offered for online booking." },
@@ -68,7 +68,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "المريض ممكن يحجز في وقت محجوز؟", a: "لأ، صفحة الحجز بتعرض الأوقات الفاضية فعلاً بس، وبتحترم مواعيد شغل الدكتور والأجهزة." },
         { q: "أحط لينك الحجز فين؟", a: "في بايو إنستجرام وتيك توك، وفي إعلاناتك بكود الحملة، وفي صفحة جوجل، وفي ردود الواتساب." },
-        { q: "المريض بيدخل البوابة إزاي؟", a: "حالياً بلينك خاص بيه. الدخول بكود على الموبايل (OTP) جاي قريباً." },
+        { q: "المريض بيدخل البوابة إزاي؟", a: "بلينك خاص بيه بيوصله من العيادة، ومنه يشوف مواعيده وفواتيره وروشتاته." },
       ],
     },
     en: {
@@ -77,7 +77,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "Can a patient book an occupied slot?", a: "No. The booking page only shows genuinely free slots and respects doctor and device hours." },
         { q: "Where should I put the booking link?", a: "In your Instagram and TikTok bio, in ads with a campaign code, on your Google profile and in WhatsApp replies." },
-        { q: "How do patients open their portal?", a: "Today with a private link. Sign-in with a code sent to their phone (OTP) is coming soon." },
+        { q: "How do patients open their portal?", a: "With a private link the clinic sends them, where they see their visits, invoices and prescriptions." },
       ],
     },
   },
@@ -88,7 +88,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       title: "فواتير العيادة والدفع الجزئي وديون المرضى · كي كلينك",
       description: "فاتورة واحدة للخدمات والمنتجات والباكدجات، بخصم وضريبة، ودفع جزئي بأكتر من طريقة (كاش، فيزا، إنستاباي، محافظ)، وديون المرضى في مكان واحد.",
       faq: [
-        { q: "بيدعم ضريبة القيمة المضافة في السعودية؟", a: "أيوه، الضريبة ١٥٪ بتتحط تلقائياً للعيادات في السعودية. الربط مع منصة فاتورة (زاتكا) جاي قريباً." },
+        { q: "بيدعم ضريبة القيمة المضافة في السعودية؟", a: "أيوه، الضريبة ١٥٪ بتتحط تلقائياً للعيادات في السعودية." },
         { q: "ينفع المريض يدفع جزء دلوقتي والباقي بعدين؟", a: "أيوه، كل دفعة بتتسجل بطريقتها، والمتبقي بيظهر على ملف المريض وفي تقرير الديون." },
       ],
     },
@@ -96,7 +96,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       title: "Clinic invoicing, partial payments and patient balances · KeClinic",
       description: "One invoice for services, products and packages, with discounts and tax, partial payments by any method (cash, card, InstaPay, wallets), and every patient balance in one place.",
       faq: [
-        { q: "Does it handle Saudi VAT?", a: "Yes. 15% VAT is applied automatically for clinics in Saudi Arabia. Integration with ZATCA's Fatoora platform is coming soon." },
+        { q: "Does it handle Saudi VAT?", a: "Yes. 15% VAT is applied automatically for clinics in Saudi Arabia." },
         { q: "Can a patient pay part now and the rest later?", a: "Yes. Each payment is recorded with its method, and the balance shows on the patient file and in the balances report." },
       ],
     },
@@ -193,7 +193,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "إضافة اختيارية بتلخّص التاريخ المرضي للدكتور قبل الكشف في ثواني، من غير اسم المريض أو تليفونه أو صوره، ومش بتتستخدم في تدريب أي نماذج.",
       faq: [
         { q: "بيتبعت إيه بالظبط؟", a: "التاريخ الطبي بس (الإجراءات والتشخيصات والأدوية والسن)، من غير اسم أو تليفون أو إيميل أو تاريخ ميلاد أو صور." },
-        { q: "بيكلف كام؟", a: "إضافة بتتحسب لكل دكتور بعد الإطلاق، وفيه حد أقصى للتكلفة لكل دكتور في الشهر. دلوقتي كله مجاني." },
+        { q: "بيكلف كام؟", a: "إضافة بتتحسب لكل دكتور: ١٤٩ ج.م في الشهر في مصر أو ٢٩ ر.س في السعودية، وبتتضاف لأي باقة." },
       ],
     },
     en: {
@@ -201,7 +201,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "An optional add-on that summarises the medical history before the visit in seconds, without the patient's name, phone or photos, and never used to train models.",
       faq: [
         { q: "What exactly is sent?", a: "Only the medical history (procedures, diagnoses, medication and age), with no name, phone, email, birth date or photos." },
-        { q: "What does it cost?", a: "An add-on priced per doctor after launch, with a monthly cost cap per doctor. Everything is free right now." },
+        { q: "What does it cost?", a: "An add-on priced per doctor: EGP 149 a month in Egypt or SAR 29 in Saudi Arabia, on top of any plan." },
       ],
     },
   },
@@ -213,7 +213,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "CRM معمول للعيادات: ليدز بمراحل لحد ما تبقى مرضى، مهام متابعة، قواعد رجوع لكل تخصص، شرائح مرضى، وعائد كل مصدر وحملة إعلانية من الفواتير الحقيقية.",
       faq: [
         { q: "إيه الفرق بينه وبين أي CRM عادي؟", a: "مربوط بالكالندر والفواتير والملف الطبي، فبيعرف مين ميعاد رجوعه جه، وكل حملة جابت كام مريض دفع فعلاً." },
-        { q: "بيبعت رسايل واتساب لوحده؟", a: "دلوقتي بيطلعلك المهام وتبعت من زرار الواتساب. الإرسال التلقائي جاي قريباً مع KeChat." },
+        { q: "بيبعت رسايل واتساب لوحده؟", a: "بيطلعلك المهام كل يوم، وتبعت لكل مريض من زرار الواتساب برسالة جاهزة بضغطة." },
       ],
     },
     en: {
@@ -221,7 +221,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "A CRM built for clinics: a lead pipeline to patient, follow-up tasks, recall rules per specialty, patient segments, and the return on each source and ad campaign from real invoices.",
       faq: [
         { q: "How is it different from a generic CRM?", a: "It's tied to the calendar, invoices and medical record, so it knows who is due back and how many paying patients each campaign brought." },
-        { q: "Does it send WhatsApp messages on its own?", a: "Today it lists the tasks and you send with the WhatsApp button. Automatic sending is coming soon with KeChat." },
+        { q: "Does it send WhatsApp messages on its own?", a: "It lists the tasks each day, and you message each patient from the WhatsApp button with a ready-made text in one tap." },
       ],
     },
   },
@@ -294,7 +294,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "العيادة هتشوف مواعيدي في الأماكن التانية؟", a: "لأ، بيتشارك بس إنك مشغول في الوقت ده عشان ميحصلش تعارض، من غير أي تفاصيل." },
         { q: "ملفات المرضى ملك مين؟", a: "العيادة بتفضل مالكة ملفات مرضاها. والملفات اللي بتكتبها في عيادتك الخاصة على كي كلينك ملكك." },
-        { q: "بكام؟", a: "مجاني دلوقتي. بعد الإطلاق فيه باقة للدكتور الفري لانس بسعرها في صفحة الأسعار." },
+        { q: "بكام؟", a: "باقة الدكتور الفري لانس بـ ١٩٩ ج.م في الشهر في مصر أو ٥٩ ر.س في السعودية. ولو شغال في عيادات على كي كلينك بس، العيادة هي اللي بتدفع." },
       ],
     },
     en: {
@@ -303,7 +303,7 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       faq: [
         { q: "Will a clinic see my appointments elsewhere?", a: "No. Only the fact that you're busy at that time is shared, to prevent clashes, with no details." },
         { q: "Who owns patient records?", a: "Clinics stay the owners of their patients' records. Records you write in your own practice on KeClinic are yours." },
-        { q: "What does it cost?", a: "Free right now. After launch there's a freelance doctor plan, priced on the pricing page." },
+        { q: "What does it cost?", a: "The freelance doctor plan is EGP 199 a month in Egypt or SAR 59 in Saudi Arabia. If you only work at clinics on KeClinic, the clinic pays." },
       ],
     },
   },
@@ -311,19 +311,17 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
     group: "growth",
     posts: ["whatsapp-booking-for-clinics", "meta-conversions-api-clinics", "zatca-e-invoicing-clinics"],
     ar: {
-      title: "تكاملات كي كلينك: واتساب، تتبع الإعلانات، الدفع والفواتير الإلكترونية",
-      description: "التكاملات اللي بنبنيها لعيادات مصر والسعودية بحالتها الحقيقية: KeChat للواتساب، KePixel لتتبع الإعلانات، بوابات الدفع، زاتكا والإيصال الإلكتروني.",
+      title: "Webhooks وAPI لعيادتك: وصّل كي كلينك بأي سيستم",
+      description: "Webhooks موقّعة لكل حجز وإلغاء ودفع، ومفاتيح API لموقعك يحجز من جدول الدكاترة. وصّل كي كلينك بـ Zapier وMake وn8n أو أي برنامج.",
       faq: [
-        { q: "إمتى KeChat وKePixel يشتغلوا؟", a: "بيتبنوا دلوقتي. أول ما يكمّلوا هيظهروا شغالين في صفحة التكاملات جوه النظام، وهنعلن عنهم في صفحة الجديد." },
         { q: "أقدر أوصّل كي كلينك بـ Zapier أو بموقعي؟", a: "أيوه، من النهارده. من صفحة التكاملات ضيف رابط webhook وكل حجز أو إلغاء أو دفع يوصله لحظياً، أو اعمل مفتاح API لموقعك يحجز من جدول الدكاترة." },
         { q: "عايز تكامل مش موجود؟", a: "كلمنا واتساب وقولنا محتاج إيه، وبنرتب الأولويات حسب طلبات العيادات." },
       ],
     },
     en: {
-      title: "KeClinic integrations: WhatsApp, ad tracking, payments and e-invoicing",
-      description: "The integrations we're building for clinics in Egypt and Saudi Arabia, with their real status: KeChat for WhatsApp, KePixel for ad tracking, payment gateways, ZATCA and the e-receipt.",
+      title: "Webhooks and API for clinics: connect KeClinic to anything",
+      description: "Signed webhooks for every booking, cancellation and payment, and API keys so your website books from doctors' schedules. Connect KeClinic to Zapier, Make, n8n or any system.",
       faq: [
-        { q: "When will KeChat and KePixel work?", a: "They're being built now. When ready they'll show as live on the integrations page inside the app and on our What's new page." },
         { q: "Can I connect KeClinic to Zapier or my website?", a: "Yes, today. On the integrations page, add a webhook URL and every booking, cancellation or payment reaches it in real time, or create an API key so your website books from the doctors' schedules." },
         { q: "Need an integration that isn't listed?", a: "Message us on WhatsApp with what you need; we prioritise by what clinics ask for." },
       ],
@@ -417,7 +415,6 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "شركات التأمين ونسبة تغطيتها، بوليصة كل مريض، مطالبة بنصيب الشركة من الفاتورة، ومتابعة الموافقة والرفض والدفع والمطالبات المتأخرة.",
       faq: [
         { q: "المريض بيدفع إيه؟", a: "نصيبه بس. لما تعمل مطالبة على الفاتورة، نصيب الشركة بيتحجز ليها، والدفع من الاستقبال أو من رصيد المريض بيكون على الباقي." },
-        { q: "فيه ربط مع نفيس؟", a: "لسه. المطالبات بتتتابع جوه كي كلينك دلوقتي، والربط المباشر مع نفيس (NPHIES) في السعودية جاي." },
       ],
     },
     en: {
@@ -425,7 +422,6 @@ export const featurePages: Record<FeatureId, { group: FeatureGroup; posts: strin
       description: "Insurers and their coverage, each patient's policy, claims for the insurer's share from the invoice, and tracking of approvals, rejections, payments and late claims.",
       faq: [
         { q: "What does the patient pay?", a: "Only their share. Once you claim on an invoice, the insurer's share is held for the claim and desk or credit payments cover the rest." },
-        { q: "Is there an NPHIES connection?", a: "Not yet. Claims are tracked inside KeClinic today; a direct NPHIES connection for Saudi Arabia is coming." },
       ],
     },
   },

@@ -124,7 +124,7 @@ export const changelog: ChangelogEntry[] = [
     features: ["team", "booking"],
     ar: {
       title: "صفحة العيادة والفروع، وحسابك، والباقة، ووضع ليلي",
-      body: "كل بيانات عيادتك في صفحة واحدة، وصفحة للباقة بالأسعار بعد الإطلاق (ودلوقتي كله مجاني)، ووضع نهاري وليلي من القايمة تحت.",
+      body: "كل بيانات عيادتك في صفحة واحدة، وصفحة للباقة بالأسعار، ووضع نهاري وليلي من القايمة تحت.",
       points: [
         "بيانات العيادة: العنوان واللوكيشن والواتساب والرقم الضريبي على الفواتير",
         "مواعيد العمل بتظهر للمريض في صفحة الحجز",
@@ -135,7 +135,7 @@ export const changelog: ChangelogEntry[] = [
     },
     en: {
       title: "Clinic page and branches, your account, plans, and night mode",
-      body: "All your clinic's details on one page, a plan page with the after-launch prices (everything is free now), and day or night mode from the menu at the bottom.",
+      body: "All your clinic's details on one page, a plan page with the prices, and day or night mode from the menu at the bottom.",
       points: [
         "Clinic details: address, map link, WhatsApp, and a tax number printed on invoices",
         "Opening hours shown to patients on the booking page",
@@ -157,20 +157,6 @@ export const changelog: ChangelogEntry[] = [
       title: "Materials by the amount each visit actually used",
       body: "Consumables still come out of stock automatically when a visit is completed. Now the doctor can correct what was really used, in any specialty.",
       points: ["Edit quantities from the calendar once the visit is done", "Extra use is deducted and the rest goes back to the same batch", "A red flag on the front desk when a visit used more than was in stock"],
-    },
-  },
-  {
-    date: "2026-12-10",
-    features: ["integrations"],
-    ar: {
-      title: "١٠ تكاملات جديدة في المتجر (قريباً)",
-      body: "متجر التكاملات جوه النظام بقى فيه التأمين الطبي والروشتات والمعامل والمحاسبة، وكلها عليها «قريباً» لحد ما تشتغل فعلاً.",
-      points: ["نفيس وشركات إدارة التأمين في مصر", "وصفتي ونتايج المعامل HL7 FHIR", "فيزيتا وجوجل ميت", "وافق وزوهو بوكس", "تمارا وجيديا"],
-    },
-    en: {
-      title: "10 new integrations in the hub (coming soon)",
-      body: "The in-app integrations hub now covers health insurance, prescriptions and labs, and accounting, all marked coming soon until they actually work.",
-      points: ["NPHIES and Egypt insurance TPAs", "Wasfaty and HL7 FHIR lab results", "Vezeeta and Google Meet", "Wafeq and Zoho Books", "Tamara and Geidea"],
     },
   },
   {
@@ -230,11 +216,11 @@ export const changelog: ChangelogEntry[] = [
     features: ["integrations"],
     ar: {
       title: "صفحة التكاملات",
-      body: "كل التكاملات وحالتها بصراحة. KeChat (واتساب) وKePixel (تتبع الإعلانات) بيتبنوا دلوقتي، والدفع والفواتير الإلكترونية جايين بعدهم.",
+      body: "صفحة جوه النظام لتوصيل العيادة بباقي أدواتك.",
     },
     en: {
       title: "The integrations page",
-      body: "Every integration and its honest status. KeChat (WhatsApp) and KePixel (ad tracking) are being built now; payments and e-invoicing come next.",
+      body: "A page inside the app for connecting the clinic to your other tools.",
     },
   },
   {
@@ -242,11 +228,11 @@ export const changelog: ChangelogEntry[] = [
     features: ["calendar", "billing", "cash", "inventory", "packages", "reports", "patients", "team"],
     ar: {
       title: "إطلاق كي كلينك",
-      body: "الكالندر من غير تعارض، الفواتير والدفع الجزئي، الخزنة اليومية، المخزون، الباكدجات والتقارير. كله مجاني دلوقتي.",
+      body: "الكالندر من غير تعارض، الفواتير والدفع الجزئي، الخزنة اليومية، المخزون، الباكدجات والتقارير.",
     },
     en: {
       title: "KeClinic launches",
-      body: "A clash-free calendar, invoices with partial payments, the daily cash drawer, stock, packages and reports. All free for now.",
+      body: "A clash-free calendar, invoices with partial payments, the daily cash drawer, stock, packages and reports.",
     },
   },
 ];

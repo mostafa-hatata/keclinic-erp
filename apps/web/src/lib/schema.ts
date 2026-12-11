@@ -2,6 +2,7 @@
  * schema.org structured data (JSON-LD) for the marketing site.
  * Ids are stable URLs so Google can join the graph across pages.
  */
+import { PRICES } from "@/content/pricing";
 import { href, ogImage, SITE_URL, WHATSAPP, type Locale } from "./site";
 
 const abs = (p: string) => (p.startsWith("http") ? p : `${SITE_URL}${p}`);
@@ -50,10 +51,10 @@ export function softwareApp(l: Locale, description: string): Thing {
     inLanguage: ["ar", "en"],
     publisher: { "@id": ORG_ID },
     image: abs(ogImage(l, "/")),
-    // Free during launch: priced plans are shown as "after launch" and nobody pays yet.
+    // Lowest clinic plan per market (Flexible core), monthly.
     offers: [
-      { "@type": "Offer", price: "0", priceCurrency: "EGP", availability: "https://schema.org/InStock", eligibleRegion: { "@type": "Country", name: "EG" } },
-      { "@type": "Offer", price: "0", priceCurrency: "SAR", availability: "https://schema.org/InStock", eligibleRegion: { "@type": "Country", name: "SA" } },
+      { "@type": "Offer", price: String(PRICES.EG.flexCore), priceCurrency: "EGP", availability: "https://schema.org/InStock", eligibleRegion: { "@type": "Country", name: "EG" } },
+      { "@type": "Offer", price: String(PRICES.SA.flexCore), priceCurrency: "SAR", availability: "https://schema.org/InStock", eligibleRegion: { "@type": "Country", name: "SA" } },
     ],
   };
 }

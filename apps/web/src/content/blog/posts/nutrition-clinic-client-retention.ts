@@ -36,7 +36,7 @@ export const post: Post = {
 لما تختار [التغذية](/specialties/nutrition)، بيتحملك استشارة تغذية ومتابعة وزن، وقاعدتين في [الـ CRM](/features/crm): أول متابعة بعد الاستشارة، ومتابعة الوزن كل ١٤ يوم. [الباكدجات](/features/packages) بتتخصم أوتوماتيك مع كل زيارة، والوزن بيتسجل في العلامات الحيوية على [الملف الطبي](/features/medical).`,
     faq: [
       { q: "العميل يقدر يشوف المتبقي في الباكدج؟", a: "أيوه، من بوابة المريض، والاستقبال شايفه على ملفه." },
-      { q: "ينفع المتابعة تبقى أونلاين؟", a: "الحجز أونلاين شغال دلوقتي. الكشف أونلاين برابط جوجل ميت مع الحجز من التكاملات اللي جاية قريباً." },
+      { q: "ينفع المتابعة تبقى أونلاين؟", a: "أيوه، المريض يحجز ميعاد المتابعة أونلاين من صفحة الحجز، والفريق بيسجل الوزن على ملفه." },
     ],
   },
   en: {
@@ -71,7 +71,7 @@ Diabetes, blood pressure, thyroid and food allergies must be in front of the die
 Pick [nutrition](/en/specialties/nutrition) and you get nutrition consultation and weight follow-up services, plus two [CRM](/en/features/crm) rules: the first follow-up after the consultation and a weight follow-up every 14 days. [Packages](/en/features/packages) count down automatically each visit, and weight is recorded in vitals on the [medical record](/en/features/medical).`,
     faq: [
       { q: "Can clients see what's left in their package?", a: "Yes, in the patient portal, and reception sees it on their file." },
-      { q: "Can follow-ups be online?", a: "Online booking works today. Online consultations with a Google Meet link at booking are among the integrations coming soon." },
+      { q: "Can follow-ups be online?", a: "Yes. The client books the follow-up online from the booking page, and the team records weight on their file." },
     ],
   },
 };

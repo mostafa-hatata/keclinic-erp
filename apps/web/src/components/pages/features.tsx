@@ -46,7 +46,7 @@ export function FeaturesPage({ d }: { d: Dict }) {
                         <span className="flex items-center gap-3">
                           <span className={m.status === "soon" ? "grid size-11 place-items-center rounded-xl bg-violet-50 text-violet-700" : "grid size-11 place-items-center rounded-xl bg-brand-100 text-brand-800"}><Icon className="size-5" /></span>
                           <span className="font-semibold">{m.eyebrow}</span>
-                          {m.status === "soon" ? <span className="soon">{d.common.soon}</span> : m.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
+                          {m.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
                         </span>
                         <h3 className="mt-5 text-xl font-semibold leading-snug tracking-tight">{m.title}</h3>
                         <p className="mt-2 text-sm leading-relaxed text-muted">{m.body}</p>

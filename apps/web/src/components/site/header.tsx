@@ -77,7 +77,7 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
     name: g[l].name,
     items: feats
       .filter((f) => featurePages[f.id].group === g.key)
-      .map<Item>((f) => ({ href: href(l, `/features/${f.id}`), label: f.eyebrow, icon: featureIcons[f.id], badge: f.status === "soon" ? d.common.soon : f.isNew ? d.common.new : undefined })),
+      .map<Item>((f) => ({ href: href(l, `/features/${f.id}`), label: f.eyebrow, icon: featureIcons[f.id], badge: f.isNew ? d.common.new : undefined })),
   }));
 
   const solutions: { title: string; items: Item[]; wide?: boolean }[] = [

@@ -44,7 +44,7 @@ export function FeatureDetailPage({ d, id }: { d: Dict; id: FeatureId }) {
             <BlurFade>
               <span className="mt-5 flex flex-wrap items-center gap-2">
                 <span className="eyebrow-dark"><Icon className="size-3.5" />{f.eyebrow}</span>
-                {f.status === "soon" ? <span className="soon">{d.common.soon}</span> : f.isNew ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">{d.common.new}</span> : null}
+                {f.isNew ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">{d.common.new}</span> : null}
               </span>
             </BlurFade>
             <BlurFade delay={0.05}>
@@ -82,20 +82,7 @@ export function FeatureDetailPage({ d, id }: { d: Dict; id: FeatureId }) {
             </ul>
           </div>
         )}
-        {f.soon.length > 0 && (
-          <div className={cn("rounded-3xl border border-violet-200 bg-violet-50/60 p-8", f.bullets.length === 0 && "lg:col-span-2")}>
-            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">{fp.coming} <span className="soon">{d.common.soon}</span></h2>
-            <ul className="mt-5 space-y-3">
-              {f.soon.map((b) => (
-                <li key={b} className="flex items-start gap-3 text-sm leading-relaxed text-ink/75">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-violet-400" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {f.soon.length === 0 && (
+        {(
           <div className="rounded-3xl bg-ink p-8 text-white">
             <h2 className="text-xl font-semibold tracking-tight">{fp.connected}</h2>
             <p className="mt-3 text-sm leading-relaxed text-white/60">{fp.connectedBody}</p>
@@ -138,13 +125,12 @@ export function FeatureDetailPage({ d, id }: { d: Dict; id: FeatureId }) {
           <Link href={href(l, "/features")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">{fp.all}<Arrow className="size-4" /></Link>
         </div>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {all.filter((x) => x.id !== id).slice(0, 8).map((x) => {
+          {all.filter((x) => x.id !== id && x.status !== "soon").slice(0, 8).map((x) => {
             const XIcon = featureIcons[x.id];
             return (
               <Link key={x.id} href={href(l, `/features/${x.id}`)} className="card flex items-center gap-3 p-4 text-sm font-medium transition hover:-translate-y-0.5 hover:shadow-md">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-800"><XIcon className="size-4.5" /></span>
                 {x.eyebrow}
-                {x.status === "soon" && <span className="soon ms-auto">{d.common.soon}</span>}
               </Link>
             );
           })}

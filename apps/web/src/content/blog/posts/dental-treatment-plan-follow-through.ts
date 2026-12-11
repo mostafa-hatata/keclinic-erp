@@ -33,7 +33,7 @@ export const post: Post = {
 
 ## في كي كلينك
 
-لما تختار [الأسنان](/specialties/dental)، بيتحملك ٩ خدمات بمددها، و[الملف الطبي](/features/medical) فيه خريطة أسنان بترقيم FDI بالحالة والإجراء لكل سن وخطة علاج، وملخص قبل الكشف. [الـ CRM](/features/crm) فيه قواعد جاهزة: استكمال العصب، تركيب الكراون، مرحلة الزراعة، التقويم الشهري، والتنظيف كل ٦ شهور. و[الفواتير](/features/billing) بالدفع الجزئي والمتبقي. أسعار خطة العلاج وموافقة المريض عليها، وطلبات المعمل، جايين قريباً.`,
+لما تختار [الأسنان](/specialties/dental)، بيتحملك ٩ خدمات بمددها، و[الملف الطبي](/features/medical) فيه خريطة أسنان بترقيم FDI بالحالة والإجراء لكل سن وخطة علاج، وملخص قبل الكشف. [الـ CRM](/features/crm) فيه قواعد جاهزة: استكمال العصب، تركيب الكراون، مرحلة الزراعة، التقويم الشهري، والتنظيف كل ٦ شهور. و[الفواتير](/features/billing) بالدفع الجزئي والمتبقي.`,
     faq: [
       { q: "أي دكتور يقدر يكمل خطة دكتور تاني؟", a: "أيوه، الخطة على ملف المريض والخريطة، وأي دكتور في الفريق الطبي يشوفها. وكل تعديل بيتسجل باسم اللي عمله." },
       { q: "أعرف إزاي الفلوس اللي على المرضى؟", a: "كل فاتورة فيها المدفوع والمتبقي، وديون كل المرضى بتظهر في مكان واحد." },
@@ -68,7 +68,7 @@ Every week: who has open treatment and hasn't come for two weeks or more? A call
 
 ## In KeClinic
 
-Pick [dental](/en/specialties/dental) and you get 9 services with durations, and the [medical record](/en/features/medical) has an FDI tooth chart with condition and procedure per tooth, a treatment plan, and a brief before the visit. The [CRM](/en/features/crm) has ready rules: finish the root canal, crown fitting, next implant stage, monthly ortho and 6-monthly cleaning. [Invoices](/en/features/billing) take part-payments and show the balance. Treatment plan prices with patient approval, and lab orders, are coming soon.`,
+Pick [dental](/en/specialties/dental) and you get 9 services with durations, and the [medical record](/en/features/medical) has an FDI tooth chart with condition and procedure per tooth, a treatment plan, and a brief before the visit. The [CRM](/en/features/crm) has ready rules: finish the root canal, crown fitting, next implant stage, monthly ortho and 6-monthly cleaning. [Invoices](/en/features/billing) take part-payments and show the balance.`,
     faq: [
       { q: "Can one doctor continue another doctor's plan?", a: "Yes. The plan is on the patient file and chart, visible to all clinical staff, and every change is logged with who made it." },
       { q: "How do I see what patients owe?", a: "Every invoice shows paid and balance, and every patient's debt shows in one place." },

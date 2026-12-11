@@ -6,7 +6,7 @@
  * Keep `services` and `recalls` in step with those files: they are what a clinic actually gets.
  * "polyclinic" is not a template: it is a clinic that picks several specialties at sign-up.
  *
- * `clinical` lists what works today; `soon` lists only what is being built. Never put a planned
+ * `clinical` lists what works today; `soon` lists what is being built and is never shown on the site. Never put a planned
  * feature in `clinical`.
  */
 export const specialtySlugs = [

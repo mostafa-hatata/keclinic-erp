@@ -45,7 +45,7 @@ export const post: Post = {
 
 ## في كي كلينك و KeMarq
 
-في [الملف الطبي في كي كلينك](/features/medical) صور قبل وبعد وأشعة بتتحفظ على ملف المريض، والفريق الطبي بس اللي بيشوفها، ومش بتتشارك حتى لو ملف المريض اتشارك مع دكتور تاني. والإقرارات الإلكترونية للموافقة [جاية قريباً](/features/patients). ولو محتاج فريق يحوّل النتايج دي لمحتوى محترم يجيب حجوزات، [KeMarq](https://kemarq.net) بيعمل ده للعيادات.`,
+في [الملف الطبي في كي كلينك](/features/medical) صور قبل وبعد وأشعة بتتحفظ على ملف المريض، والفريق الطبي بس اللي بيشوفها، ومش بتتشارك حتى لو ملف المريض اتشارك مع دكتور تاني. ولو محتاج فريق يحوّل النتايج دي لمحتوى محترم يجيب حجوزات، [KeMarq](https://kemarq.net) بيعمل ده للعيادات.`,
     faq: [
       { q: "ينفع أنشر صورة المريض لو هو نشرها بنفسه؟", a: "الأفضل تاخد موافقته المكتوبة برضه قبل ما تعيد نشرها، وتحدد فين هتنشرها." },
       { q: "أعدّل الإضاءة في الصورة؟", a: "صوّر الصورتين في نفس الإضاءة من الأول بدل التعديل. وأي تعديل على المنطقة المعالجة نفسها مش مقبول." },
@@ -91,7 +91,7 @@ A staff member's phone is no place for patient photos. Clinical photos belong in
 
 ## In KeClinic and KeMarq
 
-In [KeClinic's medical record](/en/features/medical) before/after photos and X-rays are kept on the patient file, visible to clinical staff only, and never shared even when a record is shared with another doctor. Electronic consent forms are [coming soon](/en/features/patients). If you need a team to turn those results into respectful content that books patients, [KeMarq](https://kemarq.net) does that for clinics.`,
+In [KeClinic's medical record](/en/features/medical) before/after photos and X-rays are kept on the patient file, visible to clinical staff only, and never shared even when a record is shared with another doctor. If you need a team to turn those results into respectful content that books patients, [KeMarq](https://kemarq.net) does that for clinics.`,
     faq: [
       { q: "Can I repost a patient's photo if they posted it themselves?", a: "It's still best to get their written consent before reposting, stating where you'll publish it." },
       { q: "Can I adjust the lighting in the photo?", a: "Shoot both photos in the same lighting instead of editing. Any edit to the treated area itself is not acceptable." },
