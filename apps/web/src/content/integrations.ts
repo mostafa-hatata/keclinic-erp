@@ -3,7 +3,7 @@
  * when one ships there, flip it to "available" here and add a changelog entry.
  */
 export type IntegrationStatus = "available" | "building" | "soon";
-export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing";
+export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing" | "insurance" | "clinical" | "accounting" | "developers";
 
 export type SiteIntegration = {
   key: string;
@@ -19,9 +19,10 @@ export type SiteIntegration = {
   en: string;
 };
 
-export const integrationCategories: IntegrationCategory[] = ["messaging", "marketing", "payments", "invoicing", "calendar"];
+export const integrationCategories: IntegrationCategory[] = ["developers", "messaging", "marketing", "payments", "insurance", "clinical", "calendar", "accounting", "invoicing"];
 
 export const siteIntegrations: SiteIntegration[] = [
+  { key: "webhooks", name: "Webhooks & API", category: "developers", markets: ["EG", "SA"], status: "available", mono: "</>", tone: "bg-zinc-900 text-white", ar: "Webhooks موقّعة لكل حجز وإلغاء ودفع وعميل محتمل لـ Zapier وMake وn8n، ومفاتيح API لموقعك يحجز من جدول الدكاترة، وسجل إرسال مع إعادة.", en: "Signed webhooks for every booking, cancellation, payment and lead for Zapier, Make and n8n, API keys so your website books from doctors' schedules, and a delivery log with resend." },
   { key: "kechat", name: "KeChat", category: "messaging", markets: ["EG", "SA"], status: "building", family: true, mono: "KC", tone: "bg-emerald-500 text-white", site: "https://kechat.online", ar: "حجز وتأكيد وتذكير ومتابعة على واتساب برقم العيادة، والمحادثات الجديدة بتدخل ليدز.", en: "WhatsApp booking, confirmations, reminders and follow-up on the clinic's number; new chats become leads." },
   { key: "kepixel", name: "KePixel", category: "marketing", markets: ["EG", "SA"], status: "building", family: true, mono: "KP", tone: "bg-indigo-600 text-white", site: "https://kepixel.online", ar: "بيبعت الحجز والزيارة والفاتورة لميتا وجوجل وتيك توك من السيرفر، من غير بيانات طبية.", en: "Sends bookings, visits and invoices to Meta, Google and TikTok server-side, with no medical data." },
   { key: "kemarq", name: "KeMarq", category: "marketing", markets: ["EG", "SA"], status: "soon", family: true, mono: "KM", tone: "bg-rose-500 text-white", site: "https://kemarq.net", ar: "فريق التسويق يشوف نتايج الحملات من كي كلينك مباشرة.", en: "Your marketing team sees campaign results from KeClinic directly." },
@@ -39,4 +40,14 @@ export const siteIntegrations: SiteIntegration[] = [
   { key: "meta-ads", name: "Meta Ads", category: "marketing", markets: ["EG", "SA"], status: "soon", mono: "MA", tone: "bg-blue-600 text-white", ar: "تكلفة الإعلانات جنب الإيراد في تقرير الحملات.", en: "Ad spend next to revenue in the campaigns report." },
   { key: "sms-eg", name: "SMS Egypt", category: "messaging", markets: ["EG"], status: "soon", mono: "SM", tone: "bg-slate-600 text-white", ar: "رسايل SMS للمرضى اللي مش على واتساب.", en: "SMS for patients who aren't on WhatsApp." },
   { key: "unifonic", name: "Unifonic SMS", category: "messaging", markets: ["SA"], status: "soon", mono: "UN", tone: "bg-fuchsia-700 text-white", site: "https://unifonic.com", ar: "رسايل SMS في السعودية.", en: "SMS in Saudi Arabia." },
+  { key: "nphies", name: "NPHIES", category: "insurance", markets: ["SA"], status: "soon", mono: "NP", tone: "bg-cyan-700 text-white", site: "https://nphies.sa", ar: "موافقات ومطالبات التأمين مع منصة نفيس، من غير ما تدخل البيانات مرتين.", en: "Insurance eligibility, approvals and claims through NPHIES, without typing things twice." },
+  { key: "egypt-tpa", name: "Insurance TPAs (Egypt)", category: "insurance", markets: ["EG"], status: "soon", mono: "TP", tone: "bg-sky-800 text-white", ar: "موافقات التأمين ومطالبات شركات إدارة التأمين في مصر من ملف المريض.", en: "Insurance approvals and claims with Egypt's TPAs, straight from the patient file." },
+  { key: "wasfaty", name: "Wasfaty", category: "clinical", markets: ["SA"], status: "soon", mono: "WF", tone: "bg-teal-700 text-white", ar: "الروشتة تتبعت لوصفتي، والمريض يصرفها من أي صيدلية.", en: "Prescriptions go to Wasfaty and the patient collects them at any pharmacy." },
+  { key: "labs", name: "Lab results (HL7 FHIR)", category: "clinical", markets: ["EG", "SA"], status: "soon", mono: "LB", tone: "bg-violet-600 text-white", ar: "نتايج التحاليل توصل ملف المريض لوحدها من المعامل اللي بتدعم HL7 FHIR.", en: "Lab results land in the patient file from labs that support HL7 FHIR." },
+  { key: "google-meet", name: "Google Meet", category: "calendar", markets: ["EG", "SA"], status: "soon", mono: "GM", tone: "bg-green-600 text-white", ar: "كشف أونلاين: رابط ميت يتعمل مع الحجز ويتبعت للمريض.", en: "Online consultations: a Meet link is made with the booking and sent to the patient." },
+  { key: "vezeeta", name: "Vezeeta", category: "calendar", markets: ["EG", "SA"], status: "soon", mono: "VZ", tone: "bg-blue-800 text-white", site: "https://www.vezeeta.com", ar: "حجوزات فيزيتا تنزل في الكالندر، ومفيش حجز مكرر.", en: "Vezeeta bookings land on your calendar, with no double booking." },
+  { key: "wafeq", name: "Wafeq", category: "accounting", markets: ["EG", "SA"], status: "soon", mono: "WQ", tone: "bg-emerald-700 text-white", site: "https://www.wafeq.com", ar: "الفواتير والمصروفات تروح لوافق للمحاسبة.", en: "Invoices and expenses flow to Wafeq for accounting." },
+  { key: "zoho-books", name: "Zoho Books", category: "accounting", markets: ["EG", "SA"], status: "soon", mono: "ZB", tone: "bg-red-600 text-white", site: "https://www.zoho.com/books/", ar: "مزامنة الفواتير والمدفوعات مع زوهو بوكس لمحاسبك.", en: "Invoices and payments sync to Zoho Books for your accountant." },
+  { key: "tamara", name: "Tamara", category: "payments", markets: ["SA"], status: "soon", mono: "TM", tone: "bg-orange-300 text-zinc-900", site: "https://tamara.co", ar: "قسّط مع تمارا على دفعات للإجراءات الكبيرة.", en: "Split larger procedures into instalments with Tamara." },
+  { key: "geidea", name: "Geidea", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "GD", tone: "bg-indigo-900 text-white", site: "https://geidea.net", ar: "ماكينة الكارت تسجّل الدفعة على الفاتورة لوحدها.", en: "The card terminal records the payment on the invoice by itself." },
 ];

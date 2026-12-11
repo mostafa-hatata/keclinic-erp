@@ -14,6 +14,7 @@ import {
   Menu,
   MessageCircle,
   Plug,
+  Sparkles,
   Stethoscope,
   Sun,
   X,
@@ -25,6 +26,7 @@ import { altHref, appLinks, href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { featureIcons } from "./feature-icons";
 import { specialties, specialtyList } from "@/content/specialties";
+import { why } from "@/content/why";
 import { Logo } from "./logo";
 import { specialtyIcons } from "./specialty-icons";
 
@@ -104,6 +106,7 @@ export function Header({ l, path, dark = false }: { l: Locale; path: string; dar
   ];
 
   const resources: Item[] = [
+    { href: href(l, "/why-keclinic"), label: why[l].eyebrow, body: m.whyBody, icon: Sparkles },
     { href: href(l, "/blog"), label: d.nav.blog, body: m.blogBody, icon: BookOpen },
     { href: href(l, "/changelog"), label: d.nav.changelog, body: m.changelogBody, icon: History },
     { href: href(l, "/integrations"), label: m.integrations, body: m.integrationsBody, icon: Plug },

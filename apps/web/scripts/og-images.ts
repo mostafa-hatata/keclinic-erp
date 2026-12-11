@@ -18,6 +18,7 @@ import { legal } from "../src/content/legal";
 import { categories, categoryKeys, posts } from "../src/content/blog";
 import { featureCopy } from "../src/content/features";
 import { specialtyList } from "../src/content/specialties";
+import { why } from "../src/content/why";
 import { ogImage, PAGES } from "../src/lib/site";
 
 const require = createRequire(import.meta.url);
@@ -42,6 +43,7 @@ function pageCards(): Card[] {
       "/egypt": [d.market.eg.eyebrow, d.market.eg.title],
       "/saudi": [d.market.sa.eyebrow, d.market.sa.title],
       "/contact": [d.contact.eyebrow, d.contact.title],
+      "/why-keclinic": [why[l].eyebrow, why[l].title],
       "/integrations": [d.integrationsPage.eyebrow, d.integrationsPage.title],
       "/faq": [d.faqPage.eyebrow, d.faqPage.title],
       "/changelog": [d.changelog.eyebrow, d.changelog.title],

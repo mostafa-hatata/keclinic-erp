@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BellRing, CalendarDays, Check, Clock3, Hourglass, Stethoscope } from "lucide-react";
 import type { Dict } from "@/content/ar";
-import { specialties, specialtyList, type SpecialtySlug } from "@/content/specialties";
+import { specialties, specialtyList, specialtyPosts, type SpecialtySlug } from "@/content/specialties";
+import { getPost } from "@/content/blog";
+import { PostCard } from "@/components/blog/post-card";
 import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
 import { faqPage } from "@/lib/schema";
 import { BlurFade } from "@/components/magic/blur-fade";
@@ -26,6 +28,7 @@ export function SpecialtyDetailPage({ d, slug }: { d: Dict; slug: SpecialtySlug 
     { q: sh.faq.recall(s.name), a: `${sh.faq.recallA} ${s.recalls.join(sep)}.` },
     { q: sh.faq.price, a: sh.faq.priceA },
   ];
+  const related = specialtyPosts[slug].map((x) => getPost(x)).filter((p) => p !== undefined);
   const others = specialtyList.filter((x) => x.slug !== slug);
   return (
     <Shell d={d} path={`/specialties/${slug}`} crumbs={[{ name: d.nav.specialties, path: "/specialties" }, { name: s.name, path: `/specialties/${slug}` }]} ld={[faqPage(faq)]}>
@@ -143,6 +146,15 @@ export function SpecialtyDetailPage({ d, slug }: { d: Dict; slug: SpecialtySlug 
           ))}
         </div>
       </section>
+
+      {related.length > 0 && (
+        <section className="container-x pb-24">
+          <SectionHeading eyebrow={d.nav.blog} title={sh.readMore} />
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {related.map((p) => <PostCard key={p.slug} p={p} d={d} />)}
+          </div>
+        </section>
+      )}
 
       <section className="container-x pb-8">
         <p className="mb-4 text-sm font-semibold">{sh.otherTitle}</p>

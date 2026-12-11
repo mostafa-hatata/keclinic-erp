@@ -502,3 +502,18 @@ export const otherClinics = {
 };
 
 export const specialtyList = specialtySlugs.map((s) => specialties[s]);
+
+/** Blog articles shown on each specialty page, most relevant first (slugs from content/blog/posts). */
+export const specialtyPosts: Record<SpecialtySlug, string[]> = {
+  dental: ["dental-treatment-plan-follow-through", "patient-recall-intervals", "reduce-clinic-no-shows"],
+  pediatrics: ["pediatric-clinic-vaccine-reminders", "clinic-inventory-expiry", "clinic-front-desk-checklist"],
+  obgyn: ["pregnancy-follow-up-scheduling", "patient-recall-intervals", "reduce-clinic-no-shows"],
+  dermatology: ["dermatology-clinic-follow-up", "before-after-content-consent", "patient-recall-intervals"],
+  aesthetics: ["session-packages-guide", "before-after-content-consent", "clinic-ad-roi-per-patient"],
+  physiotherapy: ["physiotherapy-patient-dropout", "session-packages-guide", "patient-recall-intervals"],
+  general: ["gp-clinic-daily-queue", "clinic-front-desk-checklist", "reduce-clinic-no-shows"],
+  ophthalmology: ["eye-clinic-patient-flow", "clinic-website-that-books", "patient-recall-intervals"],
+  nutrition: ["nutrition-clinic-client-retention", "session-packages-guide", "patient-recall-intervals"],
+  psychology: ["therapy-practice-privacy-scheduling", "reduce-clinic-no-shows", "clinic-front-desk-checklist"],
+  polyclinic: ["polyclinic-management-guide", "doctor-commission-models", "clinic-daily-cash-closing"],
+};

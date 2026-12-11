@@ -316,17 +316,17 @@ export const features = [
     isNew: true,
     ar: {
       eyebrow: "التكاملات",
-      title: "متجر تكاملات: واتساب، تتبع الإعلانات، الدفع والفواتير",
+      title: "متجر تكاملات: واتساب، إعلانات، دفع، تأمين ومحاسبة",
       body: "صفحة تكاملات جوه النظام بتوضح كل تكامل وحالته بصراحة. Webhooks وAPI شغالين من النهارده، فتقدر توصّل العيادة بـ Zapier أو Make أو أي سيستم. وأول تكاملين مع عيلة KeFamily بيتبنوا دلوقتي: واتساب مع KeChat، وتتبع الإعلانات مع KePixel.",
       bullets: ["Webhooks موقّعة لكل حجز وإلغاء ودفع وعميل محتمل، لـ Zapier وMake وn8n", "مفاتيح API لموقعك أو أي برنامج يحجز من جدول الدكاترة مباشرة", "سجل إرسال لكل تكامل، وإعادة محاولة تلقائية لمدة يوم كامل"],
-      soon: ["KeChat: حجز وتأكيد وتذكير ومتابعة على واتساب", "KePixel: إرسال الحجوزات الحقيقية لميتا وجوجل وتيك توك", "بوابات دفع: Paymob وFawry وMoyasar وTap وTabby وvalU", "زاتكا (فاتورة) والإيصال الإلكتروني المصري", "جوجل كالندر وتقييمات جوجل"],
+      soon: ["KeChat: حجز وتأكيد وتذكير ومتابعة على واتساب", "KePixel: إرسال الحجوزات الحقيقية لميتا وجوجل وتيك توك", "بوابات دفع وتقسيط: Paymob وFawry وGeidea وMoyasar وTap وTabby وTamara وvalU", "التأمين الطبي: نفيس في السعودية وشركات إدارة التأمين في مصر", "روشتات وصفتي ونتايج المعامل (HL7 FHIR)", "فيزيتا وكشف أونلاين بجوجل ميت", "المحاسبة: وافق وزوهو بوكس", "زاتكا (فاتورة) والإيصال الإلكتروني المصري", "جوجل كالندر وتقييمات جوجل"],
     },
     en: {
       eyebrow: "Integrations",
-      title: "An integrations hub: WhatsApp, ad tracking, payments and e-invoicing",
+      title: "An integrations hub: WhatsApp, ads, payments, insurance and accounting",
       body: "An integrations page inside the app shows every integration and its honest status. Webhooks and an API work today, so you can connect the clinic to Zapier, Make or any system. The first two KeFamily integrations are being built now: WhatsApp with KeChat, and ad tracking with KePixel.",
       bullets: ["Signed webhooks for every booking, cancellation, payment and lead, for Zapier, Make and n8n", "API keys so your website or any app can book straight from the doctors' schedules", "A delivery log for every integration, with automatic retries for a full day"],
-      soon: ["KeChat: WhatsApp booking, confirmation, reminders and follow-up", "KePixel: send real bookings to Meta, Google and TikTok", "Payment gateways: Paymob, Fawry, Moyasar, Tap, Tabby, valU", "ZATCA (Fatoora) and the Egyptian e-receipt", "Google Calendar and Google reviews"],
+      soon: ["KeChat: WhatsApp booking, confirmation, reminders and follow-up", "KePixel: send real bookings to Meta, Google and TikTok", "Payments and instalments: Paymob, Fawry, Geidea, Moyasar, Tap, Tabby, Tamara, valU", "Health insurance: NPHIES in Saudi Arabia and TPAs in Egypt", "Wasfaty prescriptions and lab results (HL7 FHIR)", "Vezeeta and online consultations with Google Meet", "Accounting: Wafeq and Zoho Books", "ZATCA (Fatoora) and the Egyptian e-receipt", "Google Calendar and Google reviews"],
     },
   },
 ] as const satisfies readonly Feature[];
