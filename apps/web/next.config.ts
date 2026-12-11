@@ -17,10 +17,9 @@ const nextConfig: NextConfig = {
           resolveAlias: {
             "motion/react": wp("motion-shim.tsx"),
             "@/components/site/header": wp("header.tsx"),
-            "@/components/sections/tour": wp("tour.tsx"),
             "@/components/site/sticky-cta": wp("sticky-cta.tsx"),
             "@/components/sections/calculator": wp("calculator.tsx"),
-            "./priced-plans": wp("priced-plans.tsx"),
+            "./flex-plan": wp("flex-plan-static.tsx"),
             "./header": wp("header.tsx"),
             "./contact": wp("contact.tsx"),
           },

@@ -134,49 +134,88 @@
     window.addEventListener("scroll", on, { passive: true });
   });
 
-  /* ---------- Product tour ---------- */
-  $$("[data-kc-tabs]").forEach(function (tabs) {
-    var section = tabs.closest("section"), stage = $("[data-kc-stage]", section);
-    var ms = +(stage && stage.getAttribute("data-ms")) || 6500;
-    var btns = $$("[data-kc-tab]", tabs), i = 0, paused = false, t = null;
-    section.style.setProperty("--kc-ms", ms + "ms");
-    var swap = function (el, on) {
-      (el.getAttribute("data-off") || "").split(" ").forEach(function (c) { c && el.classList.toggle(c, !on); });
-      (el.getAttribute("data-on") || "").split(" ").forEach(function (c) { c && el.classList.toggle(c, on); });
+  /* ---------- Product tour (slider) ---------- */
+  $$("[data-slider]").forEach(function (sec) {
+    var ms = +sec.getAttribute("data-interval") || 5500, GAP = 24;
+    var track = $("[data-track]", sec), view = track.parentElement;
+    var slides = $$("[data-slide]", sec), tabs = $$("[data-tab]", sec), dots = $$("[data-dot]", sec);
+    var n = slides.length, i = 0, hover = true, t = null, sign = rtl ? 1 : -1;
+    var onTab = ["border-ink", "bg-ink", "text-white"], offTab = ["border-line", "bg-white", "text-muted", "hover:border-stone-300", "hover:text-ink"];
+    // One progress fill, moved to the active dot.
+    var fill = $("[data-dot] span", sec) || document.createElement("span");
+    fill.className = "absolute inset-0 origin-left bg-brand-500 rtl:origin-right";
+    fill.removeAttribute("style");
+    fill.removeAttribute("data-kc-rv");
+    // The animated pill behind the active tab: the tab itself carries bg-ink here.
+    $$("[data-tab] > span.absolute", sec).forEach(function (p) { p.parentNode.removeChild(p); });
+    track.style.transition = reduce ? "none" : "transform .6s cubic-bezier(.2,.8,.2,1)";
+    slides.forEach(function (s) { s.style.transition = reduce ? "none" : "opacity .5s cubic-bezier(.2,.8,.2,1), transform .5s cubic-bezier(.2,.8,.2,1)"; });
+    var place = function () {
+      var w = slides[0].offsetWidth, cw = view.offsetWidth;
+      track.style.transform = "translateX(" + sign * (i * (w + GAP) - (cw - w) / 2) + "px)";
     };
-    var go = function (n) {
-      i = (n + btns.length) % btns.length;
-      btns.forEach(function (b, j) {
-        var on = j === i;
-        b.setAttribute("aria-selected", String(on));
-        swap(b, on);
-        var ic = $("svg[data-on]", b); if (ic) swap(ic, on);
-        b.classList.remove("kc-run");
-      });
-      $$("[data-kc-text]", section).forEach(function (p) { p.hidden = +p.getAttribute("data-kc-text") !== i; });
-      $$("[data-kc-mock]", section).forEach(function (p) { p.classList.toggle("kc-on", +p.getAttribute("data-kc-mock") === i); });
-      schedule();
-    };
-    var schedule = function () {
+    var run = function () {
       clearTimeout(t);
-      if (paused || reduce) return;
-      var b = btns[i];
-      void b.offsetWidth; // restart the progress bar
-      b.classList.add("kc-run");
+      fill.style.transition = "none";
+      var auto = !reduce && !hover;
+      fill.style.transform = auto ? "scaleX(0)" : "scaleX(1)";
+      if (!auto) return;
+      void fill.offsetWidth;
+      fill.style.transition = "transform " + ms + "ms linear";
+      fill.style.transform = "scaleX(1)";
       t = setTimeout(function () { go(i + 1); }, ms);
     };
-    var pause = function (p) { paused = p; if (p) { clearTimeout(t); btns.forEach(function (b) { b.classList.remove("kc-run"); }); } else schedule(); };
-    btns.forEach(function (b, j) { b.addEventListener("click", function () { paused = true; go(j); pause(true); }); });
-    [tabs, stage].forEach(function (el) {
-      if (!el) return;
-      el.addEventListener("mouseenter", function () { pause(true); });
-      el.addEventListener("mouseleave", function () { pause(false); });
+    var paint = function () {
+      slides.forEach(function (s, j) {
+        var on = j === i;
+        s.style.opacity = on ? "1" : "0.35";
+        s.style.transform = on ? "none" : "scale(0.95)";
+        s.setAttribute("aria-hidden", String(!on));
+        var a = $("a", s); if (a) a.tabIndex = on ? 0 : -1;
+      });
+      tabs.forEach(function (b, j) {
+        var on = j === i;
+        b.setAttribute("aria-selected", String(on));
+        onTab.forEach(function (c) { b.classList.toggle(c, on); });
+        offTab.forEach(function (c) { b.classList.toggle(c, !on); });
+        var ic = $("svg", b);
+        if (ic) { ic.classList.toggle("text-brand-300", on); ic.classList.toggle("text-stone-400", !on); }
+      });
+      dots.forEach(function (d, j) {
+        var on = j === i;
+        d.classList.toggle("w-10", on);
+        d.classList.toggle("w-2", !on);
+        d.classList.toggle("hover:bg-stone-300", !on);
+      });
+      if (dots[i]) dots[i].appendChild(fill);
+      place();
+      run();
+    };
+    var go = function (j) { i = ((j % n) + n) % n; paint(); };
+    tabs.forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-tab")); }); });
+    dots.forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-dot")); }); });
+    slides.forEach(function (s, j) { s.addEventListener("click", function () { if (j !== i) go(j); }); });
+    var prev = $("[data-prev]", sec), next = $("[data-next]", sec);
+    if (prev) prev.addEventListener("click", function () { go(i - 1); });
+    if (next) next.addEventListener("click", function () { go(i + 1); });
+    view.addEventListener("mouseenter", function () { hover = true; run(); });
+    view.addEventListener("mouseleave", function () { hover = false; run(); });
+    // Swipe / drag, 60px threshold.
+    var x0 = null;
+    track.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+    window.addEventListener("pointerup", function (e) {
+      if (x0 === null) return;
+      var v = (e.clientX - x0) * sign; x0 = null;
+      if (v > 60) go(i + 1); else if (v < -60) go(i - 1);
     });
-    // Start when the section is on screen.
+    track.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    window.addEventListener("resize", place);
+    paint();
+    // Autoplay once the section is on screen.
     if ("IntersectionObserver" in window) {
-      var so = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { so.disconnect(); schedule(); } });
-      so.observe(section);
-    } else schedule();
+      var so = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { so.disconnect(); hover = false; run(); } });
+      so.observe(sec);
+    } else { hover = false; run(); }
   });
 
   /* ---------- No-show calculator ---------- */
@@ -213,26 +252,38 @@
   });
 
   /* ---------- Pricing: country switch and flexible plan add-ons ---------- */
-  $$("[data-kc-pricing]").forEach(function (wrap) {
-    $$("[data-kc-set-country]", wrap).forEach(function (b) {
+  $$("[data-country-switch]").forEach(function (sw) {
+    var scope = sw.closest("section") || document;
+    $$("[data-country-option]", sw).forEach(function (b) {
       b.addEventListener("click", function () {
-        var c = b.getAttribute("data-kc-set-country");
-        $$("[data-kc-country]", wrap).forEach(function (d) { d.hidden = d.getAttribute("data-kc-country") !== c; });
-        $$("[data-kc-country]:not([hidden]) [data-kc-rv]", wrap).forEach(function (el) { el.classList.add("kc-in"); });
+        var c = b.getAttribute("data-country-option");
+        $$("[data-country-option]", sw).forEach(function (o) {
+          var on = o === b;
+          o.setAttribute("aria-pressed", String(on));
+          ["bg-ink", "text-white"].forEach(function (k) { o.classList.toggle(k, on); });
+          ["text-muted", "hover:text-ink"].forEach(function (k) { o.classList.toggle(k, !on); });
+        });
+        $$("span[data-country]", scope).forEach(function (s) { s.hidden = s.getAttribute("data-country") !== c; });
       });
     });
   });
   $$("[data-kc-flex]").forEach(function (card) {
-    var cur = card.getAttribute("data-currency"), core = +card.getAttribute("data-core");
-    var money = nf({ style: "currency", currency: cur, maximumFractionDigits: 0 });
+    var prices = JSON.parse(card.getAttribute("data-prices") || "{}");
     var on = { billing: true };
     var selCls = ["border-brand-400", "bg-brand-50", "text-ink"], offCls = ["border-line", "hover:border-brand-300"];
     var dotOn = ["bg-brand-500", "text-white"], dotOff = ["border", "border-line", "text-muted"];
+    var money = function (c, v) { return nf({ style: "currency", currency: prices[c].c, maximumFractionDigits: 0 }).format(v); };
+    var sum = function (c) { var s = prices[c].core; Object.keys(on).forEach(function (k) { if (on[k]) s += prices[c].m[k] || 0; }); return s; };
+    // Each total span reads "<money><per month>": keep the text around the amount.
+    var totals = $$("[data-kc-total] span[data-country]", card).map(function (s) {
+      var c = s.getAttribute("data-country"), m = money(c, sum(c)), txt = s.textContent, k = txt.indexOf(m);
+      return { el: s, c: c, pre: k >= 0 ? txt.slice(0, k) : "", post: k >= 0 ? txt.slice(k + m.length) : "" };
+    });
     var update = function () {
-      var sum = core, n = 0;
-      $$("[data-kc-mod]", card).forEach(function (b) {
-        var k = b.getAttribute("data-kc-mod"), sel = !!on[k];
-        if (sel) { sum += +b.getAttribute("data-price"); n++; }
+      var n = 0;
+      $$("[data-flex-module]", card).forEach(function (b) {
+        var sel = !!on[b.getAttribute("data-flex-module")];
+        if (sel) n++;
         b.setAttribute("aria-pressed", String(sel));
         selCls.forEach(function (c) { b.classList.toggle(c, sel); });
         offCls.forEach(function (c) { b.classList.toggle(c, !sel); });
@@ -243,10 +294,10 @@
         $('[data-kc-icon="off"]', b).classList.toggle("hidden", sel);
       });
       var count = $("[data-kc-count]", card); if (count) count.textContent = nf().format(n);
-      var total = $("[data-kc-total]", card); if (total) total.textContent = total.getAttribute("data-tpl").replace("{n}", money.format(sum));
+      totals.forEach(function (x) { x.el.textContent = x.pre + money(x.c, sum(x.c)) + x.post; });
     };
-    $$("[data-kc-mod]", card).forEach(function (b) {
-      b.addEventListener("click", function () { var k = b.getAttribute("data-kc-mod"); on[k] = !on[k]; update(); });
+    $$("[data-flex-module]", card).forEach(function (b) {
+      b.addEventListener("click", function () { var k = b.getAttribute("data-flex-module"); on[k] = !on[k]; update(); });
     });
   });
 

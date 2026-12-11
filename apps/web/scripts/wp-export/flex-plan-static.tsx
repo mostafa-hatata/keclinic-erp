@@ -1,5 +1,5 @@
-/** WordPress export build only: the flexible plan with data hooks; kc.js toggles add-ons and updates the total. */
-import { PRICES, money, type Country } from "@/content/pricing";
+/** WordPress export build only: the flexible plan with data hooks; kc.js toggles add-ons and updates the totals for both countries. */
+import { PRICES } from "@/content/pricing";
 import { Check, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -14,23 +14,25 @@ type Flex = {
   picked: string;
   note: string;
   cta: string;
+  eyebrow?: string;
 };
 
 /** Flexible plan card: the visitor ticks the add-ons their clinic needs. */
-type Pricing = { core: string; module: (key: string) => string; total: (keys: string[]) => string };
+type Pricing = { core: React.ReactNode; module: (key: string) => React.ReactNode; total: (keys: string[]) => React.ReactNode };
 
-export function FlexPlan({ f, href, locale, pricing, country = "EG" }: { f: Flex; href: string; locale: string; pricing?: Pricing; country?: Country }) {
+export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; locale: string; pricing?: Pricing }) {
   const on = new Set(["billing"]);
   const count = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(on.size);
   return (
-    <div className="card flex h-full flex-col p-8" data-kc-flex data-locale={locale} data-currency={PRICES[country].currency} data-core={PRICES[country].flexCore}>
-      <h2 className="text-lg font-semibold">{f.name}</h2>
+    <div className="card flex h-full flex-col p-7" data-kc-flex data-locale={locale} data-prices={JSON.stringify({ EG: { c: PRICES.EG.currency, core: PRICES.EG.flexCore, m: PRICES.EG.modules }, SA: { c: PRICES.SA.currency, core: PRICES.SA.flexCore, m: PRICES.SA.modules } })}>
+      {f.eyebrow && <p className="text-xs font-semibold text-brand-700">{f.eyebrow}</p>}
+      <h2 className="mt-1 text-lg font-semibold">{f.name}</h2>
       <p className="mt-1 text-sm text-muted">{f.tagline}</p>
       <p className="brand-gradient-text mt-6 text-5xl font-semibold tracking-tight">{f.price}</p>
       {pricing && <p className="mt-2 text-sm text-muted line-through decoration-muted/50">{pricing.core}</p>}
 
       <p className="mt-8 text-xs font-medium uppercase tracking-wide text-muted">{f.always}</p>
-      <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+      <ul className="mt-3 grid gap-2 text-sm">
         {f.core.map((c) => (
           <li key={c} className="flex items-start gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{c}</li>
         ))}
@@ -48,8 +50,7 @@ export function FlexPlan({ f, href, locale, pricing, country = "EG" }: { f: Flex
               key={m.key}
               type="button"
               aria-pressed={sel}
-              data-kc-mod={m.key}
-              data-price={PRICES[country].modules[m.key] ?? 0}
+              data-flex-module={m.key}
               className={cn(
                 "flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-start text-sm transition",
                 sel ? "border-brand-400 bg-brand-50 text-ink" : "border-line hover:border-brand-300",
@@ -65,7 +66,7 @@ export function FlexPlan({ f, href, locale, pricing, country = "EG" }: { f: Flex
           );
         })}
       </div>
-      {pricing && <p className="mt-4 text-sm font-medium text-muted line-through decoration-muted/50" data-kc-total data-tpl={pricing.total([]).replace(money(PRICES[country].flexCore, country, locale), "{n}")}>{pricing.total([...on])}</p>}
+      {pricing && <p className="mt-4 text-sm font-medium text-muted line-through decoration-muted/50" data-kc-total>{pricing.total([...on])}</p>}
       <p className="mt-4 text-xs text-muted">{f.note}</p>
       <a href={href} className="btn-dark mt-6 w-full">{f.cta}</a>
     </div>
