@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    features: ["team", "consents", "crm"],
+    ar: {
+      title: "تسجيل أسهل، وعيادتك بتتجهز لوحدها من ٤ أسئلة",
+      body: "صفحات الدخول وفتح الحساب اتعملت من جديد بالعربي والإنجليزي ونهاري وليلي. وبعد التسجيل بنسألك ٤ أسئلة بس: إنت مين، تخصصك، فريقك قد إيه، ومواعيدك. وعلى حسب إجاباتك العيادة بتتجهز لوحدها.",
+      points: ["خدمات تخصصك بمددها", "كراسي الأسنان أو غرف الكشف وأجهزة الليزر على حسب حجم الفريق", "مواعيد العيادة، والكالندر بتاعك لو بتكشف بنفسك", "إقرارات الموافقة وتذكيرات المتابعة الخاصة بتخصصك"],
+    },
+    en: {
+      title: "Easier sign-up, and your clinic sets itself up from 4 questions",
+      body: "The sign-in and sign-up pages are redesigned in Arabic and English, light and dark. After sign-up we ask just 4 questions: who you are, your specialty, your team size and your hours. Your clinic is then set up from your answers.",
+      points: ["Your specialty's services with their durations", "Dental chairs or treatment rooms, and laser devices, sized to your team", "Opening hours, and your own calendar if you treat patients yourself", "Consent forms and follow-up reminders for your specialty"],
+    },
+  },
+  {
+    date: "2026-12-11",
     features: ["calendar"],
     ar: {
       title: "الكالندر بشكل جديد: كل ميعاد كارت واضح",

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { applyTheme, type Theme } from "@/lib/theme-shared";
 import { cn } from "@/lib/utils";
@@ -70,5 +70,29 @@ export function ThemeSegment({ initial, labels }: { initial: Theme; labels: Reco
         );
       })}
     </div>
+  );
+}
+
+/** One icon button that flips light and dark, for the sign-in and sign-up pages. */
+export function ThemeIconButton({ labels }: { labels: { toDark: string; toLight: string } }) {
+  // the server can't know a "system" choice, so read the real state after mount
+  const [dark, setDark] = useState<boolean | null>(null);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const label = dark ? labels.toLight : labels.toDark;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = !document.documentElement.classList.contains("dark");
+        applyTheme(next ? "dark" : "light");
+        setDark(next);
+      }}
+      aria-label={label}
+      title={label}
+      className="btn-ghost size-9 p-0"
+    >
+      <Sun className="size-4 dark:hidden" aria-hidden />
+      <Moon className="hidden size-4 dark:block" aria-hidden />
+    </button>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { SPECIALTIES, db, doctorWorkspaces, ownPractice } from "@keclinic/db";
+import { SPECIALTIES, db, doctorWorkspaces, ownPractice, recallTemplatesFor } from "@keclinic/db";
+import { CONSENT_PRESETS } from "@/lib/consent-templates";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { AuthShell } from "@/components/auth-shell";
 import { getI18n } from "@/lib/i18n";
@@ -20,11 +21,15 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
     name: locale === "ar" ? sp.nameAr : sp.nameEn,
     featured: sp.featured,
     count: sp.services.length,
+    recalls: recallTemplatesFor([sp.key]).length,
   }));
+  const consents = CONSENT_PRESETS.map((c) => ({ key: c.key, specialties: c.specialties }));
   return (
     <AuthShell brand={t.brand} lang={t.common.language} panel={false}>
       <Wizard
         t={t.onboarding}
+        consents={consents}
+        locale={locale}
         common={t.common}
         fl={freelanceDict[locale].onboarding}
         specialties={specialties}
