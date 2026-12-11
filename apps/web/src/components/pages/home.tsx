@@ -2,11 +2,10 @@ import type { Dict } from "@/content/ar";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { href, type Locale } from "@/lib/site";
-import { BlogTeaser, PricingTeaser } from "@/components/sections/home-teasers";
+import { PricingTeaser } from "@/components/sections/home-teasers";
 import { Hero } from "@/components/sections/hero";
-import { Journey } from "@/components/sections/journey";
 import { Calculator } from "@/components/sections/calculator";
-import { Bento, Compare, Family, Markets, SpecialtyStrip, Specialties, Stats, Steps } from "@/components/sections/home-sections";
+import { Bento, Compare, ProofBar, Specialties, Steps, Tech } from "@/components/sections/home-sections";
 import { CtaBand } from "@/components/site/cta-band";
 import { Faq } from "@/components/site/faq";
 import { SectionHeading } from "@/components/site/section";
@@ -18,20 +17,17 @@ export function HomePage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   return (
     <Shell d={d} path="/" ld={[organization(), website(l), softwareApp(l, d.meta.description), faqPage(d.home.faq.items)]}>
+      {/* Funnel: promise → proof → pain → outcomes → cost of doing nothing → fits my specialty → easy start → technical trust → breadth → price → objections → ask. */}
       <Hero l={l} />
-      <SpecialtyStrip d={d} />
-      <Journey l={l} />
-      <Bento d={d} />
-      <Everything d={d} />
-      <Stats d={d} />
-      <Specialties d={d} />
-      <Markets d={d} />
-      <Calculator l={l} />
+      <ProofBar d={d} />
       <Compare d={d} />
-      <PricingTeaser d={d} />
+      <Bento d={d} />
+      <Calculator l={l} />
+      <Specialties d={d} />
       <Steps d={d} />
-      <Family d={d} />
-      <BlogTeaser d={d} />
+      <Tech d={d} />
+      <Everything d={d} />
+      <PricingTeaser d={d} />
       <section className="container-x grid gap-10 py-24 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <SectionHeading title={d.home.faq.title} />

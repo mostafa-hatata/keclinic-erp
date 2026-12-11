@@ -1,34 +1,18 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
-import { otherClinics, specialtyList } from "@/content/specialties";
+import { ArrowLeft, ArrowRight, Check, CloudUpload, DatabaseBackup, Globe2, KeyRound, ShieldCheck, Users, Webhook, X } from "lucide-react";
+import { specialtyList } from "@/content/specialties";
+import { changelog } from "@/content/changelog";
+import { featureCopy } from "@/content/features";
+import { formatDate } from "@/lib/format";
 import { specialtyIcons } from "@/components/site/specialty-icons";
 import type { Dict } from "@/content/ar";
-import { href, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { BlurFade } from "@/components/magic/blur-fade";
-import { Marquee } from "@/components/magic/marquee";
 import { NumberTicker } from "@/components/magic/number-ticker";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
 import { CalendarMock, DrawerMock, InvoiceMock, PackageMock, ReportMock, StockMock } from "@/components/mock/mocks";
 import { SectionHeading } from "@/components/site/section";
-
-export function SpecialtyStrip({ d }: { d: Dict }) {
-  const l = d.locale as Locale;
-  const all = [...specialtyList.map((x) => x[l].name), ...otherClinics[l]];
-  return (
-    <section className="border-b border-line bg-white py-8">
-      <p className="mb-5 text-center text-sm text-muted">{d.home.strip}</p>
-      <Marquee rtl={d.dir === "rtl"} duration="45s">
-        {all.map((s) => (
-          <span key={s} className="chip whitespace-nowrap px-4 py-2 text-sm">
-            <span className="size-1.5 rounded-full bg-brand-500" />
-            {s}
-          </span>
-        ))}
-      </Marquee>
-    </section>
-  );
-}
 
 export function Bento({ d }: { d: Dict }) {
   const b = d.home.bento;
@@ -83,24 +67,6 @@ export function Bento({ d }: { d: Dict }) {
   );
 }
 
-export function Stats({ d }: { d: Dict }) {
-  return (
-    <section className="relative overflow-hidden bg-ink py-16 text-white">
-      <div aria-hidden className="grid-bg absolute inset-0 opacity-60" />
-      <div className="container-x relative grid grid-cols-2 gap-8 md:grid-cols-4">
-        {d.home.stats.map((s, i) => (
-          <BlurFade key={s.label} delay={i * 0.05} className="text-center">
-            <p className="light-gradient-text text-4xl font-semibold tracking-tight sm:text-5xl">
-              <NumberTicker value={s.value} locale={d.locale} suffix={s.suffix} />
-            </p>
-            <p className="mt-2 text-sm text-white/55">{s.label}</p>
-          </BlurFade>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function Specialties({ d }: { d: Dict }) {
   const s = d.home.specialties;
   const l = d.locale as Locale;
@@ -131,47 +97,6 @@ export function Specialties({ d }: { d: Dict }) {
               </BlurFade>
             );
           })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Markets({ d }: { d: Dict }) {
-  const m = d.home.markets;
-  const l = d.locale as Locale;
-  const cards = [
-    { key: "eg", data: m.eg, path: "/egypt", flag: "🇪🇬", cur: d.common.currencyEg },
-    { key: "sa", data: m.sa, path: "/saudi", flag: "🇸🇦", cur: d.common.currencySa },
-  ];
-  return (
-    <section className="relative overflow-hidden bg-ink py-24 text-white sm:py-28">
-      <div aria-hidden className="grid-bg mask-radial absolute inset-0" />
-      <div aria-hidden className="absolute start-1/4 top-0 size-96 rounded-full bg-brand-500/15 blur-3xl" />
-      <div className="container-x relative">
-        <SectionHeading eyebrow={m.eyebrow} title={m.title} sub={m.sub} dark center />
-        <div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2">
-          {cards.map((c, i) => (
-            <BlurFade key={c.key} delay={i * 0.06}>
-              <SpotlightCard dark className="h-full p-7">
-                <div className="flex items-center justify-between">
-                  <span className="text-4xl" aria-hidden>{c.flag}</span>
-                  <span className="rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-brand-200">{c.cur}</span>
-                </div>
-                <h3 className="mt-5 text-2xl font-semibold">{c.data.name}</h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                  {c.data.points.map((p, j) => (
-                    <li key={p} className="flex items-center gap-2">
-                      <Check className="size-4 shrink-0 text-brand-300" />
-                      {p}
-                      {c.data.soon.includes(j) && <span className="soon">{d.common.soon}</span>}
-                    </li>
-                  ))}
-                </ul>
-                <Link href={href(l, c.path)} className="mt-6 inline-flex text-sm font-semibold text-brand-300 hover:text-brand-200">{m.cta} {d.dir === "rtl" ? "←" : "→"}</Link>
-              </SpotlightCard>
-            </BlurFade>
-          ))}
         </div>
       </div>
     </section>
@@ -235,30 +160,89 @@ export function Steps({ d }: { d: Dict }) {
             </BlurFade>
           ))}
         </ol>
+        <BlurFade className="mt-12 text-center">
+          <a href={appLinks.signUp} className="btn-brand px-7 py-3.5 text-base">
+            {d.home.hero.cta}
+            {d.dir === "rtl" ? <ArrowLeft className="size-4" /> : <ArrowRight className="size-4" />}
+          </a>
+          <p className="mx-auto mt-4 max-w-md text-sm text-muted">{s.help}</p>
+        </BlurFade>
       </div>
     </section>
   );
 }
 
-export function Family({ d }: { d: Dict }) {
-  const f = d.home.family;
+
+/** Right under the hero: honest numbers only (live module count, templates, setup time, no card) and the last release date. */
+export function ProofBar({ d }: { d: Dict }) {
+  const l = d.locale as Locale;
+  const p = d.home.proof;
+  const live = featureCopy(l).filter((f) => f.status === "live").length;
+  const items = [
+    { value: live, suffix: "", label: p.modules },
+    { value: specialtyList.filter((x) => x.slug !== "polyclinic").length, suffix: "", label: p.specialties },
+    { value: 10, suffix: "", label: p.minutes },
+    { value: 0, suffix: "", label: p.card },
+  ];
+  const last = changelog[0];
   return (
-    <section className="py-24 sm:py-28">
+    <section className="border-b border-line bg-white py-10">
       <div className="container-x">
-        <SectionHeading eyebrow={f.eyebrow} title={f.title} sub={f.sub} />
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {f.items.map((x, i) => (
-            <BlurFade key={x.name} delay={i * 0.06}>
-              <a href={x.href} target="_blank" rel="noopener" className="group block h-full">
-                <SpotlightCard className="h-full p-7">
-                  <span className={cn("grid size-12 place-items-center rounded-2xl bg-gradient-to-br text-lg font-bold text-white shadow-lg", x.color)}>{x.name.slice(2, 3)}</span>
-                  <h3 className="mt-5 text-xl font-semibold">{x.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{x.body}</p>
-                  <span className="mt-5 inline-flex text-xs font-medium text-muted group-hover:text-ink">{x.href.replace("https://", "")} ↗</span>
-                </SpotlightCard>
-              </a>
+        <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
+          {items.map((s, i) => (
+            <BlurFade key={s.label} delay={i * 0.05} className="text-center">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                <NumberTicker value={s.value} locale={d.locale} suffix={s.suffix} />
+              </dd>
+              <dd className="mt-1 text-sm text-muted">{s.label}</dd>
             </BlurFade>
           ))}
+        </dl>
+        {last && (
+          <p className="mt-6 text-center text-xs text-muted">
+            {p.updated}:{" "}
+            <Link href={href(l, "/changelog")} className="font-medium text-ink underline decoration-brand-300 underline-offset-4 hover:text-brand-700">
+              {formatDate(last.date, l)} · {last[l].title}
+            </Link>
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const techIcons = { isolation: ShieldCheck, backup: DatabaseBackup, roles: Users, api: Webhook, markets: Globe2, export: CloudUpload } as const;
+
+/** For the technical buyer: security, permissions, API and data ownership, all things that work today. */
+export function Tech({ d }: { d: Dict }) {
+  const t = d.home.tech;
+  const l = d.locale as Locale;
+  const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
+  return (
+    <section className="relative overflow-hidden bg-ink py-24 text-white sm:py-28">
+      <div aria-hidden className="grid-bg mask-radial absolute inset-0" />
+      <div aria-hidden className="absolute end-1/4 top-0 size-96 rounded-full bg-brand-500/15 blur-3xl" />
+      <div className="container-x relative">
+        <SectionHeading eyebrow={t.eyebrow} title={t.title} sub={t.sub} dark />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {t.items.map((x, i) => {
+            const Icon = techIcons[x.key as keyof typeof techIcons] ?? KeyRound;
+            return (
+              <BlurFade key={x.key} delay={(i % 3) * 0.05}>
+                <SpotlightCard dark className="h-full p-6">
+                  <span className="grid size-10 place-items-center rounded-xl bg-brand-500/15 text-brand-300 ring-1 ring-brand-400/20"><Icon className="size-5" /></span>
+                  <h3 className="mt-4 font-semibold">{x.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/60">{x.body}</p>
+                </SpotlightCard>
+              </BlurFade>
+            );
+          })}
+        </div>
+        <div className="mt-10 flex flex-wrap gap-5 text-sm font-semibold">
+          <Link href={href(l, "/features")} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200">{t.features}<Arrow className="size-4" /></Link>
+          <Link href={href(l, "/integrations")} className="inline-flex items-center gap-1.5 text-brand-300 hover:text-brand-200">{t.integrations}<Arrow className="size-4" /></Link>
+          <a href={DEMO_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white">{d.common.bookDemo}<Arrow className="size-4" /></a>
         </div>
       </div>
     </section>
