@@ -28,6 +28,12 @@ const ar = {
   namePh: "د. أحمد محمود",
   next: "بعد كده ٤ أسئلة سريعة، ونجهّزلك العيادة على تخصصك.",
   rights: "كي كلينك",
+  existing: {
+    title: "إنت عندك حساب بالفعل",
+    body: (email: string, clinic: string) => `الإيميل \u2066${email}\u2069 متسجل عندنا وعليه «${clinic}»، فدخلناك عليه. الأسئلة بتظهر للحسابات الجديدة بس.`,
+    open: "افتح عيادتي",
+    other: "سجّل بإيميل تاني",
+  },
   setup: {
     title: "يلا نجهّز عيادتك",
     sub: "٤ أسئلة بس، والباقي علينا.",
@@ -100,6 +106,12 @@ const en: AuthDict = {
   namePh: "Dr. Ahmed Mahmoud",
   next: "Next: 4 quick questions, and we set up your clinic for your specialty.",
   rights: "KeClinic",
+  existing: {
+    title: "You already have an account",
+    body: (email: string, clinic: string) => `${email} is already registered with “${clinic}”, so we signed you in. The setup questions are only for new accounts.`,
+    open: "Open my clinic",
+    other: "Sign up with another email",
+  },
   setup: {
     title: "Let's set up your clinic",
     sub: "Just 4 questions. We do the rest.",
