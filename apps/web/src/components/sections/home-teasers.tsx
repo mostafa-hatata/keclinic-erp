@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Dict } from "@/content/ar";
-import { posts } from "@/content/blog";
-import { PostCard } from "@/components/blog/post-card";
 import { BlurFade } from "@/components/magic/blur-fade";
-import { SectionHeading } from "@/components/site/section";
 import { appLinks, href, type Locale } from "@/lib/site";
 
 /** Home: "free now" pricing teaser, linking to /pricing. */
@@ -50,32 +47,6 @@ export function PricingTeaser({ d }: { d: Dict }) {
           </div>
         </div>
       </BlurFade>
-    </section>
-  );
-}
-
-/** Home: three articles from the blog (featured first). */
-export function BlogTeaser({ d }: { d: Dict }) {
-  const l = d.locale as Locale;
-  const x = d.homeExtra;
-  const Arrow = l === "ar" ? ArrowLeft : ArrowRight;
-  const picks = [...posts.filter((p) => p.featured), ...posts.filter((p) => !p.featured)].slice(0, 3);
-  return (
-    <section className="container-x py-20">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow={x.blogEyebrow} title={x.blogTitle} />
-        <Link href={href(l, "/blog")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
-          {x.blogCta}
-          <Arrow className="size-4" />
-        </Link>
-      </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {picks.map((p, i) => (
-          <BlurFade key={p.slug} delay={i * 0.05}>
-            <PostCard p={p} d={d} />
-          </BlurFade>
-        ))}
-      </div>
     </section>
   );
 }
