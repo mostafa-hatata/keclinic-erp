@@ -31,6 +31,9 @@ import {
   MapPinned,
   FolderLock,
   Coins,
+  CalendarOff,
+  MessageSquareHeart,
+  History,
   Building2,
   WalletCards,
   UserRound,
@@ -38,6 +41,9 @@ import {
 
 export const navIcons = {
   dashboard: LayoutDashboard,
+  timeOff: CalendarOff,
+  feedback: MessageSquareHeart,
+  activity: History,
   appointments: CalendarDays,
   patients: Users,
   invoices: Receipt,

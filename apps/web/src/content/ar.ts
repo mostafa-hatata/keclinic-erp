@@ -348,7 +348,7 @@ export const ar = {
     sub: "دي كل التكاملات اللي بنبنيها بحالتها الحقيقية. مفيش تكامل هنقول عليه شغال قبل ما يشتغل فعلاً.",
     status: { available: "شغال", building: "بيتبني دلوقتي", soon: "قريباً" },
     family: "من عيلة KeFamily",
-    categories: { messaging: "الرسايل", payments: "الدفع", marketing: "التسويق والإعلانات", calendar: "التقويم", invoicing: "الفواتير الإلكترونية", insurance: "التأمين الطبي", clinical: "روشتات ومعامل", accounting: "المحاسبة" },
+    categories: { messaging: "الرسايل", payments: "الدفع", marketing: "التسويق والإعلانات", calendar: "التقويم", invoicing: "الفواتير الإلكترونية", insurance: "التأمين الطبي", clinical: "روشتات ومعامل", accounting: "المحاسبة", developers: "للمطورين" },
     markets: { EG: "مصر", SA: "السعودية" },
     request: "محتاج تكامل مش موجود؟",
     requestBody: "قولنا على واتساب، وبنرتب الأولويات حسب طلبات العيادات.",

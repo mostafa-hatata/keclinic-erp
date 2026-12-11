@@ -8,6 +8,7 @@ import {
   addExpense,
   addPayment,
   adjustStock,
+  adjustVisitMaterials,
   closeCashSession,
   createInvoice,
   createPurchaseOrder,
@@ -318,6 +319,50 @@ export async function setConsumableAction(_: ActionResult | null, form: FormData
         .onConflictDoUpdate({ target: [schema.serviceConsumable.serviceId, schema.serviceConsumable.productId], set: { quantity: q.toFixed(2) } });
     }
   }, ["/services"]);
+}
+
+/**
+ * Corrects the materials a completed visit used. Form fields: `id` (the visit),
+ * `q:<productId>` per product already used, and optionally `addProduct` + `addQty`.
+ */
+export async function adjustVisitMaterialsAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const ctx = await requirePermission("appointment", "update");
+  if (!ctx.features.has("inventory")) return fail("forbidden");
+  const entries = [...form.entries()].filter((e): e is [string, string] => typeof e[1] === "string");
+  const p = z
+    .object({ id, addProduct: z.union([id, z.literal("")]).optional(), addQty: z.union([z.coerce.number().min(0).max(10_000), z.literal("")]).optional() })
+    .safeParse(Object.fromEntries(entries.filter(([k]) => !k.startsWith("q:"))));
+  if (!p.success) return fail("invalid");
+  const items: { productId: string; quantity: number }[] = [];
+  for (const [k, v] of entries) {
+    if (!k.startsWith("q:")) continue;
+    const q = Number(v);
+    if (!Number.isFinite(q) || q < 0 || q > 10_000 || k.length > 66) return fail("invalid");
+    items.push({ productId: k.slice(2), quantity: q });
+  }
+  if (p.data.addProduct && typeof p.data.addQty === "number" && p.data.addQty > 0) {
+    const prev = items.find((it) => it.productId === p.data.addProduct);
+    if (prev) prev.quantity += p.data.addQty;
+    else items.push({ productId: p.data.addProduct, quantity: p.data.addQty });
+  }
+  const [visit] = await db
+    .select({ providerUserId: schema.appointment.providerUserId })
+    .from(schema.appointment)
+    .where(and(eq(schema.appointment.id, p.data.id), eq(schema.appointment.organizationId, ctx.orgId)))
+    .limit(1);
+  if (!visit) return fail("not_found");
+  // a doctor corrects only their own visits
+  if (!can(ctx.role, "appointment", "read_all") && visit.providerUserId !== ctx.user.id) return fail("forbidden");
+  let shortages: { productId: string; shortage: number }[] = [];
+  try {
+    ({ shortages } = await adjustVisitMaterials(db, { organizationId: ctx.orgId, appointmentId: p.data.id, items, userId: ctx.user.id }));
+  } catch (e) {
+    if (e instanceof DomainError) return fail(e.code);
+    throw e;
+  }
+  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.materials", entity: "appointment", entityId: p.data.id, data: { items } });
+  for (const path of ["/appointments", "/reception", "/inventory", "/inventory/movements"]) revalidatePath(path);
+  return shortages.length ? { ok: true, notice: `shortage:${shortages.length}` } : ok;
 }
 
 /* ======================================================= packages & rooms */

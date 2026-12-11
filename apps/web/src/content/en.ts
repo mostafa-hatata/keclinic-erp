@@ -346,7 +346,7 @@ export const en: Dict = {
     sub: "Every integration we're building, with its real status. We never call an integration live before it works.",
     status: { available: "Live", building: "Being built", soon: "Soon" },
     family: "KeFamily",
-    categories: { messaging: "Messaging", payments: "Payments", marketing: "Marketing & ads", calendar: "Calendar", invoicing: "E-invoicing", insurance: "Health insurance", clinical: "Prescriptions & labs", accounting: "Accounting" },
+    categories: { messaging: "Messaging", payments: "Payments", marketing: "Marketing & ads", calendar: "Calendar", invoicing: "E-invoicing", insurance: "Health insurance", clinical: "Prescriptions & labs", accounting: "Accounting", developers: "Developers" },
     markets: { EG: "Egypt", SA: "Saudi Arabia" },
     request: "Need an integration that isn't here?",
     requestBody: "Tell us on WhatsApp; we prioritise by what clinics ask for.",

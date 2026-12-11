@@ -14,6 +14,48 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-11",
+    features: ["integrations"],
+    ar: {
+      title: "Webhooks وAPI: وصّل العيادة بأي سيستم",
+      body: "من صفحة التكاملات تقدر تضيف رابط webhook وكل حجز أو إلغاء أو دفع يوصله لحظياً وموقّع، أو تعمل مفتاح API لموقعك يحجز من جدول الدكاترة.",
+      points: ["يشتغل مع Zapier وMake وn8n", "سجل إرسال وزرار إعادة إرسال", "إعادة محاولة تلقائية لمدة يوم"],
+    },
+    en: {
+      title: "Webhooks and an API: connect the clinic to anything",
+      body: "From the integrations page, add a webhook URL and every booking, cancellation or payment reaches it in real time, signed. Or create an API key so your website books from the doctors' schedules.",
+      points: ["Works with Zapier, Make and n8n", "A delivery log with a resend button", "Automatic retries for a full day"],
+    },
+  },
+  {
+    date: "2026-12-11",
+    features: ["booking", "medical", "patients", "team"],
+    ar: {
+      title: "حاجات المريض والدكتور والتمريض حوالين الزيارة",
+      body: "فكرنا في يوم كل واحد في العيادة وضفنا اللي كان ناقصه: المريض يجهز ويغيّر ميعاده ويقيّم، والدكتور يكتب روشتته وتقاريره في ثواني، والتمريض يسجل العلامات الحيوية، وصاحب العيادة يشوف التقييمات وسجل النشاط.",
+      points: [
+        "استمارة ما قبل الزيارة يملاها المريض من صفحته",
+        "المريض يغيّر ميعاده بنفسه ويقيّم زيارته",
+        "روشتة مطبوعة، روشتات جاهزة، وتحذير الحساسية",
+        "شهادة مرضية وتقرير طبي وخطاب تحويل",
+        "دور التمريض والعلامات الحيوية من الاستقبال",
+        "أجازات الدكاترة، تنبيهات المريض، وسجل النشاط",
+      ],
+    },
+    en: {
+      title: "What patients, doctors and nurses need around the visit",
+      body: "We walked through each person's day at the clinic and added what was missing: patients prepare, move and rate their visits, doctors write prescriptions and reports in seconds, nurses record vitals, and owners see ratings and an activity log.",
+      points: [
+        "A pre-visit form patients fill in from their page",
+        "Patients move their own visit and rate it",
+        "Printed prescriptions, saved prescriptions and allergy warnings",
+        "Sick leave certificates, medical reports and referral letters",
+        "A nurse role and vitals from the front desk",
+        "Doctor time off, patient alerts and an activity log",
+      ],
+    },
+  },
+  {
     date: "2026-12-10",
     features: ["team", "booking"],
     ar: {
@@ -37,6 +79,20 @@ export const changelog: ChangelogEntry[] = [
         "My account: name, password, and signing out other devices",
         "Day mode, night mode, or match the device",
       ],
+    },
+  },
+  {
+    date: "2026-12-10",
+    features: ["inventory"],
+    ar: {
+      title: "الخامات بالكمية الفعلية لكل زيارة",
+      body: "الخصم الأوتوماتيك لما الزيارة تخلص فضل زي ما هو، ودلوقتي الدكتور يقدر يصحح اللي استخدمه فعلاً في أي تخصص.",
+      points: ["تعديل الكمية من الكالندر بعد ما الزيارة تخلص", "الزيادة بتتخصم والفرق بيرجع لنفس الباتش", "علامة حمرا في الاستقبال لو الزيارة صرفت أكتر من الموجود في المخزن"],
+    },
+    en: {
+      title: "Materials by the amount each visit actually used",
+      body: "Consumables still come out of stock automatically when a visit is completed. Now the doctor can correct what was really used, in any specialty.",
+      points: ["Edit quantities from the calendar once the visit is done", "Extra use is deducted and the rest goes back to the same batch", "A red flag on the front desk when a visit used more than was in stock"],
     },
   },
   {

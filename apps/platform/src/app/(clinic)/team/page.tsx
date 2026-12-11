@@ -234,13 +234,13 @@ export default async function TeamPage() {
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
-              <tr><th></th>{(["owner", "admin", "doctor", "reception", "accountant"] as const).map((r) => <th key={r}>{f.roles[r]}</th>)}</tr>
+              <tr><th></th>{(["owner", "admin", "doctor", "nurse", "reception", "accountant"] as const).map((r) => <th key={r}>{f.roles[r]}</th>)}</tr>
             </thead>
             <tbody>
               {perms.map(([label, test]) => (
                 <tr key={label}>
                   <td className="font-medium">{label}</td>
-                  {(["owner", "admin", "doctor", "reception", "accountant"] as const).map((r) => (
+                  {(["owner", "admin", "doctor", "nurse", "reception", "accountant"] as const).map((r) => (
                     <td key={r}>{test(r) ? <Check className="size-4 text-emerald-600" /> : <Minus className="size-4 text-zinc-300" />}</td>
                   ))}
                 </tr>
