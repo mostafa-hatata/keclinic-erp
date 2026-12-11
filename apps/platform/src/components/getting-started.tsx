@@ -6,6 +6,12 @@ import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { shellDictionaries } from "@/lib/dict-shell";
 import type { Locale } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
+import type { TutorialId } from "@/lib/dict-tutorials";
+import { tutorialsDict } from "@/lib/dict-tutorials";
+import { TutorialPlayer, WatchButton, useTutorial } from "@/components/tutorial-player";
+
+/** The how-to video behind each step, when there is one. */
+const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", patient: "patients" };
 
 export type StartStep = { key: "services" | "resources" | "patient" | "booking" | "cash"; href: string; done: boolean };
 
@@ -13,6 +19,7 @@ export type StartStep = { key: "services" | "resources" | "patient" | "booking" 
 export function GettingStarted({ locale, steps }: { locale: Locale; steps: StartStep[] }) {
   const s = shellDictionaries[locale].start;
   const [hidden, setHidden] = useState(true);
+  const [playing, play] = useTutorial();
   useEffect(() => setHidden(localStorage.getItem("kc-start-hidden") === "1"), []);
   const done = steps.filter((x) => x.done).length;
   const total = steps.length;
@@ -22,9 +29,11 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
   const c = 2 * Math.PI * r;
   if (done === total) return null;
   return (
+    <>
+    <TutorialPlayer locale={locale} id={playing} onClose={() => play(null)} />
     <AnimatePresence>
       {!hidden && (
-        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginTop: 0 }} className="card overflow-hidden">
+        <motion.section data-kc="start" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginTop: 0 }} className="card overflow-hidden">
           <div className="flex items-center gap-4 border-b border-line px-5 py-4">
             <svg viewBox="0 0 56 56" className="size-14 shrink-0 -rotate-90">
               <circle cx="28" cy="28" r={r} className="fill-none stroke-stone-100" strokeWidth="6" />
@@ -34,6 +43,7 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
               <h2 className="font-semibold">{s.title}</h2>
               <p className="text-sm text-muted">{s.sub} · <span className="font-medium text-brand-700">{s.done(fmt.format(done), fmt.format(total))}</span></p>
             </div>
+            <WatchButton locale={locale} id="welcome" onPlay={play} label={tutorialsDict[locale].watchTour} className="hidden sm:inline-flex" />
             <button type="button" onClick={() => { localStorage.setItem("kc-start-hidden", "1"); setHidden(true); }} aria-label={s.hide} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-black/5">
               <X className="size-4" />
             </button>
@@ -42,8 +52,8 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
             {steps.map((st, i) => {
               const txt = s.steps[st.key];
               return (
-                <li key={st.key} className="border-b border-line sm:border-e lg:border-b-0 [&:last-child]:border-e-0">
-                  <Link href={st.href} className={cn("group flex h-full items-start gap-3 p-4 transition hover:bg-brand-50/50", st.done && "opacity-60")}>
+                <li key={st.key} className="flex flex-col border-b border-line sm:border-e lg:border-b-0 [&:last-child]:border-e-0">
+                  <Link href={st.href} className={cn("group flex flex-1 items-start gap-3 p-4 transition hover:bg-brand-50/50", st.done && "opacity-60")}>
                     <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold", st.done ? "bg-emerald-500 text-white" : "bg-stone-100 text-ink/60 ring-1 ring-line")}>
                       {st.done ? <Check className="size-4" /> : fmt.format(i + 1)}
                     </span>
@@ -53,6 +63,7 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
                     </span>
                     {!st.done && <Arrow className="mt-1 size-4 shrink-0 text-brand-500 opacity-0 transition group-hover:opacity-100" />}
                   </Link>
+                  {videoFor[st.key] && !st.done && <WatchButton locale={locale} id={videoFor[st.key]!} onPlay={play} className="mb-4 -mt-1 ms-14 self-start" />}
                 </li>
               );
             })}
@@ -60,5 +71,6 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
         </motion.section>
       )}
     </AnimatePresence>
+    </>
   );
 }

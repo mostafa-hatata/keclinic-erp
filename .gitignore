@@ -8,3 +8,4 @@ dist
 *.log
 coverage
 *.tsbuildinfo
+apps/platform/scripts/tutorials/.cache/
