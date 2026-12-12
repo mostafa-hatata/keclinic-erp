@@ -50,9 +50,9 @@ export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: Tu
             {/* eslint-disable-next-line jsx-a11y/media-has-caption -- captions are the <track>s below */}
             <video key={id} className="aspect-video w-full bg-black" src={tutorialSrc(id).video} poster={tutorialSrc(id).poster} controls autoPlay playsInline preload="metadata" crossOrigin="anonymous">
               <track kind="captions" srcLang="ar" label="العربية" src={tutorialSrc(id).ar} default={locale === "ar"} />
-              <track kind="captions" srcLang="en" label="English" src={tutorialSrc(id).en} />
+              <track kind="captions" srcLang="en" label="English" src={tutorialSrc(id).en} default={locale !== "ar" && !tutorialFor(id)?.voiced} />
             </video>
-            <p className="px-4 py-2 text-end text-[11px] text-white/40">{d.credit}</p>
+            {tutorialFor(id)?.voiced && <p className="px-4 py-2 text-end text-[11px] text-white/40">{d.credit}</p>}
           </motion.div>
         </motion.div>
       )}

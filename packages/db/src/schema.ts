@@ -872,3 +872,7 @@ export * from "./schema-care";
 /* =============================================================== admin */
 
 export * from "./schema-admin";
+
+/* =========================================================== marketing */
+
+export * from "./schema-marketing";

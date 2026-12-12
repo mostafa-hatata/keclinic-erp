@@ -1,7 +1,14 @@
 # Admin dashboard (admin.keclinic.online)
 
 The platform owner's console. Same `apps/platform` app; `proxy.ts` serves `admin.<domain>/*` from `/admin/*`, and
-`requireSuperAdmin()` returns 404 to anyone whose verified email is not in `SUPER_ADMIN_EMAILS`.
+access is checked on every page and action (`getAdminAccess` / `requireSuperAdmin(min)` in `server/tenant.ts`).
+
+## Who gets in
+
+- **Owners**: the emails in `SUPER_ADMIN_EMAILS` (set in Coolify; keep it to the owner's Google email only). Only owners see the **Admin team** page.
+- **Admin team** (`/admin/team`, table `admin_member`): people an owner adds, as *Full access* (can change things) or *View only*. Removing someone also signs them out everywhere.
+- Everyone must sign in **with Google** using that exact email (verified email and a linked Google account). A password account with the same email is refused.
+- A signed-in person who isn't allowed sees a "This area is private" page with a Google button; no admin data is sent.
 
 Languages: Arabic, English, Russian, German (`lib/dict-admin.ts`), picked from the sidebar. It sets the shared `lang` cookie.
 
@@ -16,10 +23,11 @@ Languages: Arabic, English, Russian, German (`lib/dict-admin.ts`), picked from t
 | Features `/admin/features` | Each feature: how many clinics have it, your overrides; turn on or off for all clinics, or reset to plans. Core modules (appointments, patients, services, team) and opt-in AI have no bulk switch |
 | Announcements `/admin/announcements` | Banner at the top of every clinic's app, per language, tone, country, start and end (Cairo time), pause or delete |
 | Activity log `/admin/activity` | Audit log across clinics, filter by action group; never shows the payload (medical details stay in the clinic) |
+| Admin team `/admin/team` | Owner only: give or remove admin access, full or view-only |
 | System `/admin/system` | Which integrations and keys are configured, launch-period flag, version, uptime, database size and biggest tables |
 
 "Monthly value" uses the same math as the clinic's own Plan & billing page (`lib/admin-metrics.ts`, `monthlyListPrice`).
 While `FREE_LAUNCH` is on nobody is charged; the dashboard says so in a banner.
 
-Data: `admin_note` and `announcement` tables (`packages/db/src/schema-admin.ts`, migration 0011). Every admin action is
+Data: `admin_note` and `announcement` tables and `admin_member` (`packages/db/src/schema-admin.ts`, migrations 0011 and 0012). Every admin action is
 written to `audit_log` with an `admin.*` action.

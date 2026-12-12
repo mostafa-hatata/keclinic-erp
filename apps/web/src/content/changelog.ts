@@ -14,6 +14,34 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-12",
+    features: ["website", "marketing"],
+    ar: {
+      title: "قسم التسويق: موقع لعيادتك و٩ أدوات تانية",
+      body: "في القايمة قسم جديد اسمه «التسويق» فيه ١٠ إضافات تشغّل كل واحدة لوحدها. أولهم موقع للعيادة بـ ٥ تصميمات وألوانك ومحتوى مكتوب لتخصصك، وجنبه أدوات تجيب مرضى جداد وترجّع القدام.",
+      points: ["موقع العيادة: ٥ تصميمات، ٨ ألوان، و١١ تخصص", "تقييمات جوجل، روابط وQR، وفورم حالات", "خطة سوشيال، تهاني المناسبات، ورجوع المنقطعين", "تحليلات المرضى الجداد والرجوع والموقع"],
+    },
+    en: {
+      title: "Marketing: a website for your clinic and 9 more tools",
+      body: "The menu has a new Marketing section with 10 add-ons you switch on one by one. First is a clinic website with 5 designs, your colours and copy written for your specialty, next to tools that bring new patients and bring old ones back.",
+      points: ["Clinic website: 5 designs, 8 colour pairs, 11 specialties", "Google reviews, tracked links and QR, lead forms", "Social planner, holiday greetings and win-back", "Analytics for new patients, retention and your website"],
+    },
+  },
+  {
+    date: "2026-12-12",
+    features: ["calendar", "cash", "inventory", "team"],
+    ar: {
+      title: "٤ فيديوهات شرح جديدة: الحجز والخزنة والمخزن والفريق",
+      body: "في «فيديوهات الشرح» وفي «ابدأ عيادتك» بقى فيه فيديو لكل خطوة أساسية، بترجمة عربي.",
+      points: ["احجز ميعاد من الكالندر", "افتح الخزنة واعمل فاتورة وحصّل", "ضيف منتج وحد إعادة الطلب", "ضيف فريقك بصلاحياتهم"],
+    },
+    en: {
+      title: "4 new how-to videos: booking, cash drawer, stock and team",
+      body: "Video tutorials and \"Get your clinic running\" now have a video for every key step, with captions.",
+      points: ["Book an appointment from the calendar", "Open the cash drawer, invoice and collect", "Add a product and a reorder level", "Add your team with their permissions"],
+    },
+  },
+  {
     date: "2026-12-11",
     features: ["team"],
     ar: {

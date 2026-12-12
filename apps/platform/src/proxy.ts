@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-const PUBLIC = ["/sign-in", "/sign-up", "/api/auth", "/api/health", "/api/v1", "/api/integrations", "/suspended", "/book", "/p", "/s"];
+const PUBLIC = ["/sign-in", "/sign-up", "/api/auth", "/api/health", "/api/v1", "/api/integrations", "/suspended", "/book", "/p", "/s", "/site", "/r", "/f", "/go"];
 
 /**
  * Host routing + optimistic auth check (the real check happens in requireClinic).

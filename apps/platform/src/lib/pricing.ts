@@ -1,4 +1,5 @@
 import { intlTag } from "@/lib/locale";
+import type { MarketingFeature } from "@/server/plans";
 /**
  * Proposed prices, shown everywhere as "after launch" while FREE_LAUNCH is on: nobody pays yet.
  * Monthly, per clinic (AI is per doctor). Keep in step with apps/web/src/content/pricing.ts.
@@ -11,6 +12,9 @@ import { intlTag } from "@/lib/locale";
  * Margin rule: every line must keep > 95% margin over its variable cost. The only real
  * variable cost is AI, so its monthly spend per doctor is capped at 5% of its price
  * (AI_USD_CAP below), enforced in server/actions/medical.ts.
+ *
+ * Marketing add-ons (Dec 2026): no per-use cost (messages go through the clinic's own WhatsApp or
+ * KeChat), so the only cost is hosting a one-page site and a few tables. The bundle caps the total.
  */
 export type Country = "EG" | "SA";
 
@@ -21,6 +25,20 @@ export const PRICES = {
     flexCore: 299,
     modules: { billing: 149, packages: 79, inventory: 149, reports: 99, crm: 199 },
     aiPerDoctor: 149,
+    marketing: {
+      mkt_website: 349,
+      mkt_reviews: 99,
+      mkt_links: 69,
+      mkt_forms: 69,
+      mkt_social: 99,
+      mkt_occasions: 79,
+      mkt_winback: 99,
+      mkt_acquisition: 79,
+      mkt_retention: 79,
+      mkt_traffic: 69,
+    },
+    /** All ten marketing add-ons together (instead of 1,090 one by one) */
+    marketingBundle: 699,
   },
   SA: {
     currency: "SAR",
@@ -28,8 +46,31 @@ export const PRICES = {
     flexCore: 129,
     modules: { billing: 49, packages: 25, inventory: 49, reports: 35, crm: 69 },
     aiPerDoctor: 29,
+    marketing: {
+      mkt_website: 129,
+      mkt_reviews: 35,
+      mkt_links: 25,
+      mkt_forms: 25,
+      mkt_social: 35,
+      mkt_occasions: 29,
+      mkt_winback: 35,
+      mkt_acquisition: 29,
+      mkt_retention: 29,
+      mkt_traffic: 25,
+    },
+    marketingBundle: 249,
   },
-} as const satisfies Record<Country, { currency: string; fixed: number; flexCore: number; modules: Record<string, number>; aiPerDoctor: number }>;
+} as const satisfies Record<
+  Country,
+  { currency: string; fixed: number; flexCore: number; modules: Record<string, number>; aiPerDoctor: number; marketing: Record<MarketingFeature, number>; marketingBundle: number }
+>;
+
+/** Monthly cost of the marketing add-ons a clinic has on: the bundle price once it is cheaper. */
+export function marketingCost(country: Country, active: readonly MarketingFeature[]) {
+  const p = PRICES[country];
+  const sum = active.reduce((s, k) => s + p.marketing[k], 0);
+  return Math.min(sum, p.marketingBundle);
+}
 
 /** Max AI spend per doctor per month in USD: 5% of the add-on price (149 EGP ≈ $2.98 at 50 EGP/USD, 29 SAR ≈ $7.7). */
 export const AI_USD_CAP: Record<Country, number> = { EG: 0.14, SA: 0.38 };

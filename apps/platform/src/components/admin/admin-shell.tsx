@@ -14,6 +14,7 @@ import {
   Megaphone,
   Menu,
   ServerCog,
+  ShieldCheck,
   ToggleRight,
   Users,
   WalletCards,
@@ -34,6 +35,7 @@ const icons = {
   announcements: Megaphone,
   activity: Activity,
   system: ServerCog,
+  team: ShieldCheck,
 } as const;
 export type AdminIcon = keyof typeof icons;
 export type AdminNavGroup = { label: string; items: { href: string; label: string; icon: AdminIcon; badge?: number }[] };

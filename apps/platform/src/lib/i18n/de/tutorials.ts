@@ -9,7 +9,7 @@ export const deTutorials: DeepPartial<TutorialsDict> = {
   watch: "Ansehen",
   close: "Schließen",
   credit: "Stimme von ElevenLabs",
-  captions: "Arabische Untertitel",
+  captionsOnly: "Untertitel",
   minutes: (s: number) => (s < 60 ? `${s} Sek.` : `1 Min. ${s - 60} Sek.`),
   items: {
     welcome: { t: "Eine Tour durch KeClinic", h: "Startseite, Menü und Schnellsuche" },

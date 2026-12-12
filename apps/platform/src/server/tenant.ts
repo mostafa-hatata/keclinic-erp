@@ -79,12 +79,41 @@ export async function requireFeature(feature: Feature) {
   return ctx;
 }
 
-/** Admin area gate. Reads the session fresh from the database (no cookie cache) and 404s for everyone else. */
-export async function requireSuperAdmin() {
+export type AdminRole = "owner" | "admin" | "viewer";
+const RANK: Record<AdminRole, number> = { viewer: 1, admin: 2, owner: 3 };
+
+/**
+ * Who may open the admin area, read fresh from the database (no cookie cache):
+ * owners are the SUPER_ADMIN_EMAILS, others are people an owner added on the Team page.
+ * Everyone must have a verified email and a Google account linked to it, so a password
+ * account that claims the same email never gets in. Returns null for everyone else.
+ */
+export const getAdminAccess = cache(async () => {
   const s = await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
-  if (!s) redirect("/sign-in");
-  if (!isSuperAdmin(s.user.email) || !s.user.emailVerified) notFound();
-  return s;
+  if (!s) return { session: null, role: null } as const;
+  const email = s.user.email.toLowerCase();
+  const [google] = await db
+    .select({ id: schema.account.id })
+    .from(schema.account)
+    .where(and(eq(schema.account.userId, s.user.id), eq(schema.account.providerId, "google")))
+    .limit(1);
+  let role: AdminRole | null = null;
+  if (s.user.emailVerified && google) {
+    if (isSuperAdmin(email)) role = "owner";
+    else {
+      const [m] = await db.select({ role: schema.adminMember.role }).from(schema.adminMember).where(eq(schema.adminMember.email, email)).limit(1);
+      if (m) role = m.role === "admin" ? "admin" : "viewer";
+    }
+  }
+  return { session: s, role, google: !!google };
+});
+
+/** Admin area gate for pages and actions: 404 for anyone below `min`. */
+export async function requireSuperAdmin(min: AdminRole = "viewer") {
+  const a = await getAdminAccess();
+  if (!a.session) redirect("/sign-in");
+  if (!a.role || RANK[a.role] < RANK[min]) notFound();
+  return { ...a.session, adminRole: a.role };
 }
 
 export async function userHasClinic(userId: string) {
