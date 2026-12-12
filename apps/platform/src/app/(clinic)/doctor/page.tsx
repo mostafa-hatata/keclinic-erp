@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { BriefcaseMedical, CalendarDays, Coins, Link2, MapPin, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { db, doctorAgenda, doctorEarnings } from "@keclinic/db";
@@ -40,8 +41,8 @@ export default async function DoctorHubPage() {
   const totals = new Map<string, number>();
   for (const e of earnings) totals.set(e.currency, (totals.get(e.currency) ?? 0) + e.earned);
 
-  const fmtDay = (dt: Date) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: tz }).format(dt);
-  const fmtTime = (dt: Date) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(dt);
+  const fmtDay = (dt: Date) => new Intl.DateTimeFormat(intlTag(locale), { weekday: "long", day: "numeric", month: "short", timeZone: tz }).format(dt);
+  const fmtTime = (dt: Date) => new Intl.DateTimeFormat(intlTag(locale), { hour: "numeric", minute: "2-digit", timeZone: tz }).format(dt);
   const byDay = new Map<string, typeof agenda>();
   for (const a of agenda) {
     const k = todayIn(tz, a.startsAt);

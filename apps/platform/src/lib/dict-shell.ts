@@ -1,4 +1,7 @@
 /** Strings for the app shell (sidebar, top bar, command palette) and the getting-started card. */
+import { withFallback } from "./locale";
+import { ruShell } from "./i18n/ru/shell";
+import { deShell } from "./i18n/de/shell";
 const ar = {
   search: "ابحث أو اكتب أمر…",
   searchPatients: (q: string) => `دوّر على مريض: «${q}»`,
@@ -77,4 +80,4 @@ const en: ShellDict = {
   emptyChart: "Once you record payments, collections show here",
 };
 
-export const shellDictionaries = { ar, en };
+export const shellDictionaries = { ar, en, ru: withFallback(en, ruShell), de: withFallback(en, deShell) };

@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-11",
+    features: ["team"],
+    ar: {
+      title: "كي كلينك بقى بالروسي والألماني كمان",
+      body: "البرنامج والموقع بقوا بأربع لغات: عربي وإنجليزي وروسي وألماني. كل واحد في الفريق يختار لغته من قايمة الحساب، والعيادة نفسها بتفضل شغالة عادي.",
+      points: ["كل شاشات البرنامج بالروسي والألماني", "قايمة لغات فيها الأربع لغات في البرنامج والموقع", "صفحات الموقع بالروسي على /ru وبالألماني على /de"],
+    },
+    en: {
+      title: "KeClinic now speaks Russian and German too",
+      body: "The app and the website now come in four languages: Arabic, English, Russian and German. Each person on the team picks their own language from the account menu, and the clinic keeps working as before.",
+      points: ["Every app screen in Russian and German", "A language menu with all four languages in the app and on the site", "Website pages in Russian at /ru and in German at /de"],
+    },
+  },
+  {
+    date: "2026-12-11",
     features: ["team", "patients"],
     ar: {
       title: "فيديوهات شرح جوه البرنامج",

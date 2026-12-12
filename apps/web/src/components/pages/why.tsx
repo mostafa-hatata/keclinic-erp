@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { why, whyRows } from "@/content/why";
-import { href, type Locale } from "@/lib/site";
+import { href, type Locale, intlTag } from "@/lib/site";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { CtaBand } from "@/components/site/cta-band";
 import { PageHero } from "@/components/site/page-hero";
@@ -75,7 +75,7 @@ export function WhyPage({ d }: { d: Dict }) {
           <ol className="mt-5 space-y-3 text-sm">
             {w.switchItems.map((x, i) => (
               <li key={x} className="flex items-start gap-3">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">{(i + 1).toLocaleString(l === "ar" ? "ar-EG" : "en")}</span>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">{(i + 1).toLocaleString(intlTag(l))}</span>
                 {x}
               </li>
             ))}

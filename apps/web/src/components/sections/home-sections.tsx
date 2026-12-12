@@ -4,7 +4,7 @@ import { specialtyList } from "@/content/specialties";
 import { featureCopy } from "@/content/features";
 import { specialtyIcons } from "@/components/site/specialty-icons";
 import type { Dict } from "@/content/ar";
-import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, href, type Locale, intlTag } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { NumberTicker } from "@/components/magic/number-ticker";
@@ -98,7 +98,7 @@ export function Steps({ d }: { d: Dict }) {
           {s.items.map((x, i) => (
             <BlurFade as="li" key={x.title} delay={i * 0.08} className="relative text-center">
               <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-ink text-lg font-semibold text-brand-300 shadow-lg shadow-black/20">
-                {new Intl.NumberFormat(d.locale === "ar" ? "ar-EG" : "en").format(i + 1)}
+                {new Intl.NumberFormat(intlTag(d.locale)).format(i + 1)}
               </span>
               <h3 className="mt-5 text-lg font-semibold">{x.title}</h3>
               <p className="mt-1.5 text-sm text-muted">{x.body}</p>

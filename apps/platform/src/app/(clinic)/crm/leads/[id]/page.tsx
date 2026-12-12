@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq } from "drizzle-orm";
@@ -40,7 +41,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   ]);
   const closed = l.stage === "converted" || l.stage === "lost";
   const firstName = l.fullName.split(/\s+/)[0];
-  const hello = locale === "ar" ? `أهلاً ${firstName}، معاك ${ctx.clinicName} 🌸` : `Hi ${firstName}, this is ${ctx.clinicName}.`;
+  const hello = pick(locale, { ar: `أهلاً ${firstName}، معاك ${ctx.clinicName} 🌸`, en: `Hi ${firstName}, this is ${ctx.clinicName}.`, ru: `Здравствуйте, ${firstName}! Это ${ctx.clinicName}.`, de: `Hallo ${firstName}, hier ist ${ctx.clinicName}.` });
   const utm = (l.utm ?? null) as Record<string, string> | null;
   const tomorrow = localInput(new Date(Date.now() + 86_400_000), tz);
 

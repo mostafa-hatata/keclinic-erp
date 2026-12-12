@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
@@ -9,7 +10,7 @@ import { TutorialPlayer, useTutorial } from "@/components/tutorial-player";
 export function TutorialGrid({ locale }: { locale: Locale }) {
   const d = tutorialsDict[locale];
   const [playing, play] = useTutorial();
-  const tag = locale === "ar" ? "ar-EG" : "en-US";
+  const tag = intlTag(locale);
   return (
     <>
       <TutorialPlayer locale={locale} id={playing} onClose={() => play(null)} />

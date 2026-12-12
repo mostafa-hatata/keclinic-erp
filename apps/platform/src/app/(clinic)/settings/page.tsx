@@ -53,7 +53,7 @@ export default async function SettingsPage() {
           </div>
           <div>
             <p className="label">{st.clinicLanguage}</p>
-            <LanguagePicker value={ctx.settings.defaultLocale === "en" ? "en" : "ar"} action={setClinicLocale} disabled={!editable} />
+            <LanguagePicker value={ctx.settings.defaultLocale === "en" ? "en" : "ar"} action={setClinicLocale} disabled={!editable} options={["ar", "en"]} />
             <p className="mt-1.5 text-xs text-muted">{st.clinicLanguageHint}</p>
           </div>
         </div>

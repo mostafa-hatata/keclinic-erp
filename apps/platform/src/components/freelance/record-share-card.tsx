@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import { Share2 } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { Section } from "@/components/ui/page-header";
@@ -16,7 +17,7 @@ export async function RecordShareCard({ ctx, patientId }: { ctx: ClinicContext; 
   const errors = { ...m.errors, ...f.errors, ...freelanceDict[locale].errors };
   const shares = await listPatientShares(patientId);
   const write = can(ctx.role, "medical", "write");
-  const date = (x: Date) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium" }).format(x);
+  const date = (x: Date) => new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" }).format(x);
   return (
     <Section title={<span className="flex items-center gap-2"><Share2 className="size-4 text-brand-600" />{d.title}</span>}>
       <div className="space-y-4 p-5">

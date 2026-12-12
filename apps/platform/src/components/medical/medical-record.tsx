@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 import { AlertTriangle, CalendarClock, ClipboardList, HeartPulse, ImageIcon, Pill, Sparkles, Stethoscope, Trash2 } from "lucide-react";
@@ -288,7 +289,7 @@ export async function MedicalRecord({ ctx, patientId, locale }: { ctx: ClinicCon
             {canWrite && (
               <details className="border-t border-line px-5 py-3 [&[open]>summary]:mb-3">
                 <summary className="cursor-pointer text-sm font-medium text-brand-700">{d.editProfile}</summary>
-                <ActionForm action={saveMedicalProfile} submitLabel={locale === "ar" ? "حفظ" : "Save"} pendingLabel="…" errors={d.errors} className="grid gap-3">
+                <ActionForm action={saveMedicalProfile} submitLabel={pick(locale, { ar: "حفظ", en: "Save", ru: "Сохранить", de: "Speichern" })} pendingLabel="…" errors={d.errors} className="grid gap-3">
                   <input type="hidden" name="patientId" value={patientId} />
                   <label><span className="label">{d.allergies} <span className="text-muted">({d.listHint})</span></span><input className="input" name="allergies" defaultValue={p?.allergies.join(", ")} maxLength={1000} /></label>
                   <label><span className="label">{d.conditions}</span><input className="input" name="conditions" defaultValue={p?.conditions.join(", ")} maxLength={1000} /></label>

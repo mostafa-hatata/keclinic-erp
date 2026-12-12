@@ -12,6 +12,10 @@
  * Honesty rule: `live` bullets must work in the app today. Anything that waits on
  * a partner (KeChat, KePixel, payment gateways, ZATCA, ETA) goes in `soon`.
  */
+import type { Locale } from "@/lib/site";
+import { withFallback } from "./i18n/merge";
+import { ruFeatures } from "./i18n/ru/features";
+import { deFeatures } from "./i18n/de/features";
 
 export type FeatureStatus = "live" | "soon";
 
@@ -199,14 +203,14 @@ export const features = [
       eyebrow: "مساعد ذكي (إضافة)",
       title: "ملخص ذكي للتاريخ المرضي في ثواني",
       body: "إضافة اختيارية: الدكتور يدوس زرار ويطلعله ملخص قصير للتاريخ المرضي قبل ما يدخل للمريض. بيتبعت التاريخ الطبي من غير اسم المريض ولا تليفونه، ومش بيتستخدم في تدريب أي نماذج.",
-      bullets: ["بيشتغل بس لما الدكتور يطلبه", "من غير اسم أو تليفون أو صور المريض", "حد أقصى للتكلفة لكل دكتور في الشهر", "عربي أو إنجليزي"],
+      bullets: ["بيشتغل بس لما الدكتور يطلبه", "من غير اسم أو تليفون أو صور المريض", "حد أقصى للتكلفة لكل دكتور في الشهر", "عربي أو إنجليزي أو روسي أو ألماني"],
       soon: [],
     },
     en: {
       eyebrow: "AI assistant (add-on)",
       title: "A smart summary of the medical history in seconds",
       body: "An optional add-on: the doctor presses a button and gets a short summary of the history before seeing the patient. The medical history is sent without the patient's name or phone, and is never used to train models.",
-      bullets: ["Runs only when the doctor asks", "No name, phone or photos sent", "A monthly cost cap per doctor", "Arabic or English"],
+      bullets: ["Runs only when the doctor asks", "No name, phone or photos sent", "A monthly cost cap per doctor", "Arabic, English, Russian or German"],
       soon: [],
     },
   },
@@ -278,14 +282,14 @@ export const features = [
       eyebrow: "الفريق والعمولات",
       title: "أكتر من دكتور، مواعيد شغل، وعمولات بتتحسب لوحدها",
       body: "ضيف الدكاترة والاستقبال والمحاسب، كل واحد بصلاحياته. كل دكتور يشوف مواعيده هو بس، وليه مواعيد شغل (حتى لو على فترتين)، وعمولته على الخدمات وجلسات الباكدجات بتتحسب أوتوماتيك.",
-      bullets: ["أدوار جاهزة: مالك، مدير، دكتور، تمريض، استقبال، محاسب", "كل دكتور يشوف مواعيده ومرضاه بس", "مواعيد شغل لكل دكتور بفترات مقسومة", "عمولة بنسبة لكل دكتور، على الخدمات وجلسات الباكدجات", "سجل نشاط كامل تشوفه: مين عمل إيه وامتى", "دخول بجوجل", "أجازات الدكاترة بتاريخ معين، والحجز أونلاين بيقفل فيها لوحده", "فروع العيادة بعنوان وتليفون ولوكيشن لكل فرع", "وضع نهاري وليلي، وكل واحد في الفريق يختار", "أول ما تفتح حساب: ٤ أسئلة (مين، التخصص، حجم الفريق، المواعيد) والعيادة بتتجهز لوحدها بالخدمات والغرف والأجهزة والإقرارات والمتابعات", "فيديوهات شرح قصيرة جوه البرنامج بصوت إنجليزي وترجمة عربي: جولة في البرنامج، الأسعار، وإضافة مريض"],
+      bullets: ["أدوار جاهزة: مالك، مدير، دكتور، تمريض، استقبال، محاسب", "كل دكتور يشوف مواعيده ومرضاه بس", "مواعيد شغل لكل دكتور بفترات مقسومة", "عمولة بنسبة لكل دكتور، على الخدمات وجلسات الباكدجات", "سجل نشاط كامل تشوفه: مين عمل إيه وامتى", "دخول بجوجل", "أجازات الدكاترة بتاريخ معين، والحجز أونلاين بيقفل فيها لوحده", "فروع العيادة بعنوان وتليفون ولوكيشن لكل فرع", "وضع نهاري وليلي، وكل واحد في الفريق يختار", "أول ما تفتح حساب: ٤ أسئلة (مين، التخصص، حجم الفريق، المواعيد) والعيادة بتتجهز لوحدها بالخدمات والغرف والأجهزة والإقرارات والمتابعات", "فيديوهات شرح قصيرة جوه البرنامج بصوت إنجليزي وترجمة عربي: جولة في البرنامج، الأسعار، وإضافة مريض", "الواجهة بالعربي والإنجليزي والروسي والألماني: كل واحد في الفريق يختار لغته"],
       soon: ["مواعيد ومخزون وخزنة لكل فرع لوحده"],
     },
     en: {
       eyebrow: "Team & commissions",
       title: "Several doctors, working hours, and commissions worked out for you",
       body: "Add doctors, reception and accountants, each with their own permissions. Each doctor sees only their own appointments, has working hours (split shifts too), and their commission on services and package sessions is calculated automatically.",
-      bullets: ["Ready roles: owner, admin, doctor, nurse, reception, accountant", "Doctors see only their own appointments and patients", "Working hours per doctor, with split shifts", "A commission percentage per doctor, on services and package sessions", "A full activity log you can read: who did what and when", "Google sign-in", "Doctor time off on specific dates, closed for online booking automatically", "Clinic branches with an address, phone and map link each", "Day and night mode, each person on the team picks", "On sign-up, 4 questions (who, specialty, team size, hours) and the clinic sets itself up: services, rooms, devices, consent forms and recalls", "Short how-to videos inside the app, with an English voice and Arabic captions: a tour of the app, setting prices, and adding a patient"],
+      bullets: ["Ready roles: owner, admin, doctor, nurse, reception, accountant", "Doctors see only their own appointments and patients", "Working hours per doctor, with split shifts", "A commission percentage per doctor, on services and package sessions", "A full activity log you can read: who did what and when", "Google sign-in", "Doctor time off on specific dates, closed for online booking automatically", "Clinic branches with an address, phone and map link each", "Day and night mode, each person on the team picks", "On sign-up, 4 questions (who, specialty, team size, hours) and the clinic sets itself up: services, rooms, devices, consent forms and recalls", "Short how-to videos inside the app, with an English voice and Arabic captions: a tour of the app, setting prices, and adding a patient", "The app in Arabic, English, Russian and German: each person on the team picks their language"],
       soon: ["A calendar, stock and cash drawer per branch"],
     },
   },
@@ -473,6 +477,12 @@ export const features = [
 
 export type FeatureId = (typeof features)[number]["id"];
 
-export function featureCopy(l: "ar" | "en") {
-  return features.map((f) => ({ id: f.id as FeatureId, status: f.status as FeatureStatus, since: f.since, isNew: "isNew" in f ? f.isNew : false, ...(f[l] as FeatureCopy) }));
+const tr = { ru: ruFeatures, de: deFeatures };
+
+/** Each feature's copy in one language; Russian and German sit on top of English. */
+export function featureCopy(l: Locale) {
+  return features.map((f) => {
+    const copy = l === "ar" || l === "en" ? (f[l] as FeatureCopy) : withFallback(f.en as FeatureCopy, tr[l][f.id as FeatureId]);
+    return { id: f.id as FeatureId, status: f.status as FeatureStatus, since: f.since, isNew: "isNew" in f ? f.isNew : false, ...copy };
+  });
 }

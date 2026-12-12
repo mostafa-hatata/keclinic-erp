@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/locale";
 import { AlertTriangle } from "lucide-react";
 import type { CareDict } from "@/lib/dict-care";
 import { ageOn, daysBetween } from "@/lib/care";
@@ -34,7 +35,7 @@ function Signature({ label }: { label: string }) {
   );
 }
 
-export function RxSheet({ rx, d, locale }: { rx: Rx; d: CareDict; locale: "ar" | "en" }) {
+export function RxSheet({ rx, d, locale }: { rx: Rx; d: CareDict; locale: Locale }) {
   const tz = rx.head.timezone;
   const age = ageOn(rx.patient.birthDate, todayIn(tz));
   const first = rx.lines[0]!;
@@ -70,7 +71,7 @@ export function RxSheet({ rx, d, locale }: { rx: Rx; d: CareDict; locale: "ar" |
   );
 }
 
-export function DocSheet({ data, d, locale }: { data: Doc; d: CareDict; locale: "ar" | "en" }) {
+export function DocSheet({ data, d, locale }: { data: Doc; d: CareDict; locale: Locale }) {
   const { doc, patient, head, doctor } = data;
   const tz = head.timezone;
   const fd = (x: string | Date) => formatDate(x, tz, locale);

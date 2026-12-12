@@ -1,9 +1,10 @@
+import { pick, type Locale } from "@/lib/locale";
 import type { RoiRow } from "@keclinic/db";
 import type { CrmDict } from "@/lib/dict-crm";
 import { cn, formatMoney, formatNumber } from "@/lib/utils";
 
 /** Leads, conversions, revenue and cost metrics per campaign / source. */
-export function RoiTable({ rows, c, cur, locale }: { rows: RoiRow[]; c: CrmDict; cur: string; locale: string }) {
+export function RoiTable({ rows, c, cur, locale }: { rows: RoiRow[]; c: CrmDict; cur: string; locale: Locale }) {
   if (rows.length === 0) return <p className="px-5 py-10 text-center text-sm text-muted">{c.campaigns.emptyHint}</p>;
   const sorted = [...rows].sort((a, b) => b.revenue - a.revenue || b.leads - a.leads);
   const tot = sorted.reduce((s, r) => ({ leads: s.leads + r.leads, converted: s.converted + r.converted, revenue: s.revenue + r.revenue, spend: s.spend + r.spend }), { leads: 0, converted: 0, revenue: 0, spend: 0 });
@@ -47,7 +48,7 @@ export function RoiTable({ rows, c, cur, locale }: { rows: RoiRow[]; c: CrmDict;
             </tr>
           ))}
           <tr className="bg-stone-50 font-semibold">
-            <td>{locale === "ar" ? "الإجمالي" : "Total"}</td>
+            <td>{pick(locale, { ar: "الإجمالي", en: "Total", ru: "Итого", de: "Gesamt" })}</td>
             {cell(tot)}
           </tr>
         </tbody>

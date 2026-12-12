@@ -1,4 +1,7 @@
-export type Locale = "ar" | "en";
+import { withFallback, type Locale } from "./locale";
+import { ruCore } from "./i18n/ru/core";
+import { deCore } from "./i18n/de/core";
+export type { Locale } from "./locale";
 
 const ar = {
   brand: "كي كلينك",
@@ -12,7 +15,7 @@ const ar = {
     next: "التالي",
     loading: "جاري التحميل…",
     none: "لا يوجد",
-    language: "English",
+    language: "اللغة",
     signOut: "تسجيل الخروج",
     active: "مفعّل",
     inactive: "متوقف",
@@ -175,7 +178,7 @@ const en: Dict = {
     next: "Next",
     loading: "Loading…",
     none: "None",
-    language: "العربية",
+    language: "Language",
     signOut: "Sign out",
     active: "Active",
     inactive: "Off",
@@ -324,4 +327,4 @@ const en: Dict = {
   },
 };
 
-export const dictionaries: Record<Locale, Dict> = { ar, en };
+export const dictionaries: Record<Locale, Dict> = { ar, en, ru: withFallback(en, ruCore), de: withFallback(en, deCore) };

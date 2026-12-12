@@ -1,4 +1,7 @@
 /** Texts for freelance doctors: their hub, places, earnings, shared records, and the clinic side of it. */
+import { withFallback } from "./locale";
+import { ruFreelance } from "./i18n/ru/freelance";
+import { deFreelance } from "./i18n/de/freelance";
 const ar = {
   nav: { group: "شغلي كدكتور", hub: "يومي في كل مكان", earnings: "أرباحي", places: "أماكن شغلي", shared: "ملفات متشاركة معايا" },
   hub: {
@@ -255,5 +258,5 @@ const en: FreelanceDict = {
   },
 };
 
-export const freelanceDict = { ar, en } as const;
+export const freelanceDict = { ar, en, ru: withFallback(en, ruFreelance), de: withFallback(en, deFreelance) };
 export type { FreelanceDict };

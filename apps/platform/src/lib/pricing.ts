@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 /**
  * Proposed prices, shown everywhere as "after launch" while FREE_LAUNCH is on: nobody pays yet.
  * Monthly, per clinic (AI is per doctor). Keep in step with apps/web/src/content/pricing.ts.
@@ -34,5 +35,5 @@ export const PRICES = {
 export const AI_USD_CAP: Record<Country, number> = { EG: 0.14, SA: 0.38 };
 
 export function formatPrice(amount: number, country: Country, locale: string) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: PRICES[country].currency, maximumFractionDigits: 0 }).format(amount);
+  return new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: PRICES[country].currency, maximumFractionDigits: 0 }).format(amount);
 }

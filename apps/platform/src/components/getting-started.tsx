@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -23,7 +24,7 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
   useEffect(() => setHidden(localStorage.getItem("kc-start-hidden") === "1"), []);
   const done = steps.filter((x) => x.done).length;
   const total = steps.length;
-  const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US");
+  const fmt = new Intl.NumberFormat(intlTag(locale));
   const Arrow = locale === "ar" ? ChevronLeft : ChevronRight;
   const r = 22;
   const c = 2 * Math.PI * r;

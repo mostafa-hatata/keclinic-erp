@@ -1,4 +1,5 @@
 "use server";
+import { toLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { and, eq, ne } from "drizzle-orm";
@@ -163,7 +164,7 @@ export async function setClinicLocale(form: FormData): Promise<void> {
 
 export async function setMyLocale(form: FormData): Promise<void> {
   const ctx = await requireClinic();
-  const locale = form.get("locale") === "en" ? "en" : "ar";
+  const locale = toLocale(form.get("locale"));
   (await cookies()).set("lang", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   await db.update(schema.user).set({ locale }).where(eq(schema.user.id, ctx.user.id));
   revalidatePath("/", "layout");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dict } from "@/content/ar";
-import { appLinks, DEMO_URL, href, waLink, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, hasPage, href, waLink, type Locale, blogLocale } from "@/lib/site";
 import { categories, categoryKeys } from "@/content/blog";
 import { featureCopy, type FeatureId } from "@/content/features";
 import { specialties } from "@/content/specialties";
@@ -9,6 +9,7 @@ import { Logo } from "./logo";
 
 export function Footer({ d }: { d: Dict }) {
   const l = d.locale as Locale;
+  const bl = blogLocale(l);
   const feats = featureCopy(l);
   const pick = (id: FeatureId) => {
     const f = feats.find((x) => x.id === id)!;
@@ -42,7 +43,7 @@ export function Footer({ d }: { d: Dict }) {
       title: d.menu.resources,
       links: [
         { href: href(l, "/blog"), label: d.nav.blog },
-        ...categoryKeys.map((k) => ({ href: href(l, `/blog/category/${k}`), label: categories[k][l].name })),
+        ...(hasPage(l, "/blog") ? categoryKeys : []).map((k) => ({ href: href(l, `/blog/category/${k}`), label: categories[k][bl].name })),
         { href: href(l, "/changelog"), label: d.nav.changelog },
         { href: href(l, "/integrations"), label: d.menu.integrations },
         { href: href(l, "/faq"), label: d.menu.faq },

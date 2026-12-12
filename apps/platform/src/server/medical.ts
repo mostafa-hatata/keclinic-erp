@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/locale";
 import "server-only";
 import { createHash } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -51,7 +52,7 @@ export async function loadMedicalRecord(ctx: ClinicContext, patientId: string) {
 export type MedicalRecord = NonNullable<Awaited<ReturnType<typeof loadMedicalRecord>>>;
 
 /** The exact payload the AI would receive for this record, and its hash. */
-export function aiPayload(rec: MedicalRecord, locale: "ar" | "en", modes: ChartMode[] = rec.modes) {
+export function aiPayload(rec: MedicalRecord, locale: Locale, modes: ChartMode[] = rec.modes) {
   const input = buildAiInput(
     {
       birthDate: rec.patient.birthDate,

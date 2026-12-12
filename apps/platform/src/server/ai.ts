@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/locale";
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -40,7 +41,7 @@ const FOCUS: Record<ChartMode, string> = {
     "General chart: active diagnoses, current medications and recent prescriptions, the latest vitals and their trend, and pending follow-ups or tests.",
 };
 
-function systemPrompt(modes: ChartMode[], locale: "ar" | "en") {
+function systemPrompt(modes: ChartMode[], locale: Locale) {
   return [
     "You help a doctor in a clinic prepare for a patient who is back. You receive the patient's recorded history as JSON (no identity data).",
     "Write a brief the doctor can read in 20 seconds before seeing the patient: what was done last time, what is due now, and what to watch out for.",
@@ -49,7 +50,11 @@ function systemPrompt(modes: ChartMode[], locale: "ar" | "en") {
     "Keep each list item to one short line. Dates as written in the record (YYYY-MM-DD).",
     locale === "ar"
       ? "Write in clear, simple Arabic that doctors in Egypt and Saudi Arabia use. Keep drug, product, device and procedure names in English as recorded."
-      : "Write in clear, simple English.",
+      : locale === "ru"
+        ? "Write in clear, simple Russian. Keep drug, product, device and procedure names as recorded."
+        : locale === "de"
+          ? "Write in clear, simple German. Keep drug, product, device and procedure names as recorded."
+          : "Write in clear, simple English.",
   ].join("\n");
 }
 
@@ -59,7 +64,7 @@ export class AiError extends Error {
   }
 }
 
-export async function summarizeHistory(input: AiInput, modes: ChartMode[], locale: "ar" | "en") {
+export async function summarizeHistory(input: AiInput, modes: ChartMode[], locale: Locale) {
   if (!env.anthropicApiKey) throw new AiError("not_configured");
   const client = new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 60_000 });
   let res: Anthropic.Message;

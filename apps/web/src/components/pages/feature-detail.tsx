@@ -5,7 +5,7 @@ import { getPost } from "@/content/blog";
 import { featurePages, featureGroups } from "@/content/feature-pages";
 import { featureCopy, type FeatureId } from "@/content/features";
 import { faqPage } from "@/lib/schema";
-import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, hasPage, href, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { BrowserFrame } from "@/components/magic/browser-frame";
@@ -108,7 +108,7 @@ export function FeatureDetailPage({ d, id }: { d: Dict; id: FeatureId }) {
         <Faq items={copy.faq} />
       </section>
 
-      {posts.length > 0 && (
+      {posts.length > 0 && hasPage(l, "/blog") && (
         <section className="border-y border-line bg-white py-20">
           <div className="container-x">
             <h2 className="text-2xl font-semibold tracking-tight">{fp.guides}</h2>
