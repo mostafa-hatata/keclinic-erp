@@ -2,15 +2,19 @@ import type { TutorialId } from "@/lib/dict-tutorials";
 
 /**
  * The how-to videos in public/tutorials, made by scripts/tutorials/record.mjs.
- * booking, cash, inventory and team are scripted in scenes.mjs but wait for
- * ElevenLabs credits: record them, then add them here.
+ * `voiced: false` = captions only (no ElevenLabs credits yet): the player turns
+ * captions on for everyone. Re-record with a voice and flip it to true.
  */
-export type Tutorial = { id: TutorialId; seconds: number };
+export type Tutorial = { id: TutorialId; seconds: number; voiced: boolean };
 
 export const TUTORIALS: Tutorial[] = [
-  { id: "welcome", seconds: 38 },
-  { id: "services", seconds: 29 },
-  { id: "patients", seconds: 24 },
+  { id: "welcome", seconds: 38, voiced: true },
+  { id: "services", seconds: 29, voiced: true },
+  { id: "patients", seconds: 24, voiced: true },
+  { id: "booking", seconds: 28, voiced: false },
+  { id: "cash", seconds: 40, voiced: false },
+  { id: "inventory", seconds: 37, voiced: false },
+  { id: "team", seconds: 33, voiced: false },
 ];
 
 export const tutorialSrc = (id: TutorialId) => ({

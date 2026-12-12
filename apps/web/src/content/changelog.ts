@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-12",
+    features: ["calendar", "cash", "inventory", "team"],
+    ar: {
+      title: "٤ فيديوهات شرح جديدة: الحجز والخزنة والمخزن والفريق",
+      body: "في «فيديوهات الشرح» وفي «ابدأ عيادتك» بقى فيه فيديو لكل خطوة أساسية، بترجمة عربي.",
+      points: ["احجز ميعاد من الكالندر", "افتح الخزنة واعمل فاتورة وحصّل", "ضيف منتج وحد إعادة الطلب", "ضيف فريقك بصلاحياتهم"],
+    },
+    en: {
+      title: "4 new how-to videos: booking, cash drawer, stock and team",
+      body: "Video tutorials and \"Get your clinic running\" now have a video for every key step, with captions.",
+      points: ["Book an appointment from the calendar", "Open the cash drawer, invoice and collect", "Add a product and a reorder level", "Add your team with their permissions"],
+    },
+  },
+  {
     date: "2026-12-11",
     features: ["team"],
     ar: {

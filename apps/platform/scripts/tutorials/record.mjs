@@ -1,6 +1,9 @@
 // Records the tutorial videos from the real app with an ElevenLabs voiceover.
 //
-//   node scripts/tutorials/record.mjs [--base http://localhost:3001] [--only welcome,services] [--dry]
+//   node scripts/tutorials/record.mjs [--base http://localhost:3001] [--only welcome,services] [--silent booking] [--dry]
+//
+// Every scene is always played (later ones need the patient, booking... made by
+// earlier ones); --only limits which ones are written to public/tutorials.
 //
 // Needs a running platform (next dev or start) on an empty local database,
 // Playwright with Chromium, ffmpeg, and ELEVENLABS_API_KEY (unless --dry, which
@@ -24,6 +27,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const BASE = arg("--base", "http://localhost:3001");
 const ONLY = arg("--only", "")?.split(",").filter(Boolean);
 const DRY = process.argv.includes("--dry");
+// scenes to make without a voice (captions only), e.g. while ElevenLabs credits are out
+const SILENT = arg("--silent", "")?.split(",").filter(Boolean) ?? [];
 const VOICE = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL"; // "Sarah", a premade voice
 const MODEL = process.env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
 const W = 1280, H = 720;
@@ -33,8 +38,9 @@ mkdirSync(CACHE, { recursive: true });
 const probe = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
 
 /** Narration for one line, cached by text so re-runs cost no credits. */
-async function speak(text) {
-  if (DRY) return { file: null, dur: text.split(/\s+/).length / 2.6 };
+async function speak(text, silent = DRY) {
+  // without a voice, leave time to read the caption instead
+  if (silent) return { file: null, dur: Math.max(2.5, text.split(/\s+/).length / 2.3) };
   const file = join(CACHE, createHash("sha1").update(`${VOICE}|${MODEL}|${text}`).digest("hex") + ".mp3");
   if (!existsSync(file)) {
     const headers = { "content-type": "application/json", accept: "audio/mpeg" };
@@ -111,11 +117,12 @@ function cues(text, start, dur) {
   });
 }
 
-async function record(browser, scene, cookies) {
+async function record(browser, scene, cookies, write) {
   const tmp = join(CACHE, "raw", scene.id);
   rmSync(tmp, { recursive: true, force: true });
   const lines = [];
-  for (const st of scene.steps) lines.push(await speak(st.say));
+  const silent = DRY || SILENT.includes(scene.id);
+  for (const st of scene.steps) lines.push(await speak(st.say, silent));
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: tmp, size: { width: W, height: H } } });
   await ctx.addCookies(cookies);
   await ctx.addInitScript(CURSOR_SCRIPT);
@@ -135,6 +142,7 @@ async function record(browser, scene, cookies) {
   await h.sleep(900);
   const length = (Date.now() - t0) / 1000;
   await ctx.close();
+  if (!write) return null;
   const raw = join(tmp, readdirSync(tmp).find((f) => f.endsWith(".webm")));
   const skip = (t0 - born) / 1000;
 
@@ -155,12 +163,15 @@ async function record(browser, scene, cookies) {
     writeFileSync(join(OUT, `${scene.id}.${lang}.vtt`), `WEBVTT\n\n${body.join("\n\n")}\n`);
   }
   console.log(`${scene.id}: ${length.toFixed(1)}s`);
-  return { id: scene.id, seconds: Math.round(length) };
+  return { id: scene.id, seconds: Math.round(length), voiced: !silent };
 }
 
 const browser = await chromium.launch();
 const cookies = await newClinic(browser);
 const made = [];
-for (const s of scenes) if (!ONLY?.length || ONLY.includes(s.id)) made.push(await record(browser, s, cookies));
+for (const s of scenes) {
+  const r = await record(browser, s, cookies, !ONLY?.length || ONLY.includes(s.id));
+  if (r) made.push(r);
+}
 await browser.close();
 console.log(JSON.stringify(made));

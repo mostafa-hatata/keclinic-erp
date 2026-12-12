@@ -9,7 +9,7 @@ export const ruTutorials: DeepPartial<TutorialsDict> = {
   watch: "Смотреть",
   close: "Закрыть",
   credit: "Озвучка: ElevenLabs",
-  captions: "Арабские субтитры",
+  captionsOnly: "Субтитры",
   minutes: (s: number) => (s < 60 ? `${s} сек` : `1 мин ${s - 60} сек`),
   items: {
     welcome: { t: "Обзор KeClinic", h: "Главный экран, меню и быстрый поиск" },
