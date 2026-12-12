@@ -473,6 +473,46 @@ export const features = [
       soon: ["A WhatsApp message with points after each visit (KeChat)"],
     },
   },
+  {
+    id: "website",
+    status: "live",
+    since: "2026-12-12",
+    isNew: true,
+    ar: {
+      eyebrow: "موقع العيادة (إضافة)",
+      title: "موقع لعيادتك في دقايق: ٥ تصميمات وألوانك ومحتوى لتخصصك",
+      body: "اختار تصميم من خمسة، وظبّط ألوانك، والموقع بيتكتب لوحده حسب تخصصك: أسنان، جلدية، أطفال، نسا، عيون، علاج طبيعي وغيرهم. الخدمات والأسعار والدكاترة والمواعيد بتتسحب من البرنامج، وفيه زرار حجز وفورم بيدخل الحالة على الـCRM على طول.",
+      bullets: ["٥ تصميمات تبدّل بينهم في أي وقت", "٨ ألوان جاهزة أو أي لون تختاره", "نصوص وأسئلة شائعة مكتوبة لـ ١١ تخصص", "الخدمات والأسعار والدكاترة والمواعيد من البرنامج", "زرار حجز أونلاين أو واتساب، وفورم «سيب رقمك»", "معاينة على الموبايل والكمبيوتر قبل النشر", "إضافة بـ ٣٤٩ ج.م في الشهر في مصر و١٢٩ ر.س في السعودية"],
+      soon: ["دومين خاص باسم العيادة"],
+    },
+    en: {
+      eyebrow: "Clinic website (add-on)",
+      title: "A website for your clinic in minutes: 5 designs, your colours, copy for your specialty",
+      body: "Pick one of five designs, set your colours, and the site writes itself for your specialty: dental, dermatology, paediatrics, OB/GYN, eyes, physiotherapy and more. Services, prices, doctors and hours come from the app, with a booking button and a form that drops the lead straight into the CRM.",
+      bullets: ["5 designs you can switch between at any time", "8 ready colour pairs or any colour you like", "Copy and FAQ written for 11 specialties", "Services, prices, doctors and hours from the app", "Online booking or WhatsApp button, and a call-me-back form", "Preview on phone and desktop before publishing", "Add-on: EGP 349 a month in Egypt, SAR 129 in Saudi Arabia"],
+      soon: ["Your own domain name"],
+    },
+  },
+  {
+    id: "marketing",
+    status: "live",
+    since: "2026-12-12",
+    isNew: true,
+    ar: {
+      eyebrow: "أدوات التسويق والتحليلات (إضافات)",
+      title: "١٠ أدوات تجيب مرضى جداد وترجّع القدام",
+      body: "قسم «التسويق» في البرنامج فيه أدوات تشغّل كل واحدة لوحدها: تقييمات جوجل، روابط وQR بتعرف كل واحد جاب كام، فورم حالات لموقعك أو صفحتك، خطة سوشيال بأفكار لتخصصك، تهاني أعياد الميلاد والمناسبات، رجوع المرضى المنقطعين، وتحليلات للمرضى الجداد والرجوع وزيارات موقعك.",
+      bullets: ["طلب تقييم جوجل بعد كل زيارة، والزعلان يوصلك إنت الأول", "روابط قصيرة وكود QR مع عدد الضغطات", "فورم تضيفه في أي موقع وكل رد بيبقى حالة في الـCRM", "أفكار بوستات لتخصصك وجدول نشر", "رسايل أعياد الميلاد ورمضان والأعياد باسم المريض", "قايمة اللي ماجوش من ٣ أو ٦ أو ١٢ شهر، ومين رجع بعد الرسالة", "تحليلات: المرضى الجداد ومصادرهم، الرجوع وقيمة المريض، الموقع والحجز", "كل أداة من ٦٩ ج.م أو ٢٥ ر.س في الشهر، والعشرة مع بعض بـ ٦٩٩ ج.م أو ٢٤٩ ر.س"],
+      soon: [],
+    },
+    en: {
+      eyebrow: "Marketing tools & analytics (add-ons)",
+      title: "10 tools that bring new patients and bring old ones back",
+      body: "The app's Marketing section has tools you switch on one by one: Google reviews, links and QR codes that show what each brought, a lead form for your site or page, a social planner with ideas for your specialty, birthday and holiday greetings, win-back for lapsed patients, and analytics for new patients, retention and your site visits.",
+      bullets: ["Ask for a Google review after every visit; unhappy patients reach you first", "Short links and QR codes with click counts", "A form for any website; every answer becomes a CRM lead", "Post ideas for your specialty and a posting calendar", "Birthday, Ramadan and Eid messages in the patient's name", "Patients with no visit in 3, 6 or 12 months, and who came back after the message", "Analytics: new patients and sources, retention and patient value, website and bookings", "From EGP 69 or SAR 25 a month per tool; all ten for EGP 699 or SAR 249"],
+      soon: [],
+    },
+  },
 ] as const satisfies readonly Feature[];
 
 export type FeatureId = (typeof features)[number]["id"];

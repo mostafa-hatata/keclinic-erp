@@ -5,7 +5,7 @@ import { activityLevel, asAdminLocale, monthlyListPrice, pickText, sumByCurrency
 const base = { country: "EG" as const, kind: "clinic" as const, plan: "trial" as const, planType: "fixed" as const, modules: [], aiOn: false, doctors: 1 };
 
 test("fixed plan uses the fixed price", () => {
-  assert.deepEqual(monthlyListPrice(base), { plan: 899, ai: 0, total: 899, currency: "EGP" });
+  assert.deepEqual(monthlyListPrice(base), { plan: 899, ai: 0, marketing: 0, total: 899, currency: "EGP" });
 });
 
 test("flex plan adds only the modules that are on", () => {
@@ -20,6 +20,13 @@ test("AI is per doctor, and solo practices use the freelance price", () => {
 
 test("suspended clinics count as zero", () => {
   assert.equal(monthlyListPrice({ ...base, plan: "suspended" }).total, 0);
+});
+
+test("marketing add-ons are added, capped at the bundle price", () => {
+  assert.equal(monthlyListPrice({ ...base, features: ["mkt_website", "mkt_reviews", "crm"] }).total, 899 + 349 + 99);
+  const all = ["mkt_website", "mkt_reviews", "mkt_links", "mkt_forms", "mkt_social", "mkt_occasions", "mkt_winback", "mkt_acquisition", "mkt_retention", "mkt_traffic"];
+  assert.equal(monthlyListPrice({ ...base, features: all }).marketing, 699);
+  assert.equal(monthlyListPrice({ ...base, country: "SA", features: all }).marketing, 249);
 });
 
 test("sums per currency", () => {

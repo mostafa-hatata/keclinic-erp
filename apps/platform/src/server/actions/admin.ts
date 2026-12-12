@@ -7,7 +7,7 @@ import { db, newId, schema } from "@keclinic/db";
 import { ADMIN_LOCALES, ADMIN_TZ } from "@/lib/admin-metrics";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
-import { FEATURES, FLEX_KEY } from "@/server/plans";
+import { FEATURES, FLEX_KEY, OPT_IN_FEATURES } from "@/server/plans";
 import { isSuperAdmin } from "@/lib/env";
 import { requireSuperAdmin } from "@/server/tenant";
 
@@ -68,7 +68,7 @@ export async function adminResetFeatures(form: FormData) {
   const id = orgId.parse(form.get("orgId"));
   await db
     .delete(schema.clinicFeature)
-    .where(and(eq(schema.clinicFeature.organizationId, id), inArray(schema.clinicFeature.feature, [...FEATURES].filter((f) => f !== "ai_assistant"))));
+    .where(and(eq(schema.clinicFeature.organizationId, id), inArray(schema.clinicFeature.feature, [...FEATURES].filter((f) => !(OPT_IN_FEATURES as readonly string[]).includes(f)))));
   await audit({ organizationId: id, userId: s.user.id, action: "admin.features_reset", entity: "organization", entityId: id });
   done(id);
 }

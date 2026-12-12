@@ -44,6 +44,17 @@ import {
   Building2,
   WalletCards,
   UserRound,
+  Rocket,
+  Star,
+  QrCode,
+  FormInput,
+  Share2,
+  Cake,
+  RotateCcw,
+  TrendingUp,
+  Repeat,
+  MousePointerClick,
+  AppWindow,
 } from "lucide-react";
 
 export const navIcons = {
@@ -93,5 +104,16 @@ export const navIcons = {
   clinic: Building2,
   billing: WalletCards,
   profile: UserRound,
+  marketing: Rocket,
+  mkt_website: AppWindow,
+  mkt_reviews: Star,
+  mkt_links: QrCode,
+  mkt_forms: FormInput,
+  mkt_social: Share2,
+  mkt_occasions: Cake,
+  mkt_winback: RotateCcw,
+  mkt_acquisition: TrendingUp,
+  mkt_retention: Repeat,
+  mkt_traffic: MousePointerClick,
 } as const;
 export type NavIcon = keyof typeof navIcons;

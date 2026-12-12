@@ -474,6 +474,50 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  website: {
+    group: "growth",
+    posts: ["clinic-website-that-books", "clinic-marketing-plan"],
+    ar: {
+      title: "عمل موقع لعيادتك بتصميم جاهز ومحتوى لتخصصك · كي كلينك",
+      description: "موقع عيادة في دقايق: ٥ تصميمات، ألوانك، نصوص لـ ١١ تخصص، والخدمات والأسعار والدكاترة والمواعيد من البرنامج، مع زرار حجز وفورم بيدخل الحالات على الـCRM.",
+      faq: [
+        { q: "محتاج أعرف برمجة أو تصميم؟", a: "لأ. بتختار التصميم والألوان، والنصوص بتتكتب حسب تخصصك، والخدمات والأسعار بتتسحب من البرنامج. تقدر تغيّر العنوان والنبذة بكلامك." },
+        { q: "لو غيّرت سعر خدمة في البرنامج، الموقع بيتغير؟", a: "أيوه، الموقع بيقرا الخدمات والأسعار والمواعيد من البرنامج على طول، فمش محتاج تعدّل في مكانين." },
+        { q: "الحالات اللي بتسيب رقمها بتروح فين؟", a: "بتتسجل حالة جديدة في الـCRM ومعاها المصدر، والاستقبال يقدر يكلمها على طول." },
+      ],
+    },
+    en: {
+      title: "Build a clinic website with ready designs and copy for your specialty · KeClinic",
+      description: "A clinic website in minutes: 5 designs, your colours, copy for 11 specialties, and services, prices, doctors and hours from the app, with a booking button and a form that sends leads to the CRM.",
+      faq: [
+        { q: "Do I need to know code or design?", a: "No. You pick the design and colours, the copy is written for your specialty, and services and prices come from the app. You can change the headline and about text in your own words." },
+        { q: "If I change a price in the app, does the site change?", a: "Yes. The site reads services, prices and hours from the app, so you never edit two places." },
+        { q: "Where do call-me-back requests go?", a: "Each one becomes a new CRM lead with its source, so reception can call right away." },
+      ],
+    },
+  },
+  marketing: {
+    group: "growth",
+    posts: ["clinic-marketing-plan", "utm-links-clinic-campaigns", "clinic-content-ideas", "patient-recall-intervals"],
+    ar: {
+      title: "أدوات تسويق للعيادات: تقييمات جوجل وQR وفورم وتحليلات · كي كلينك",
+      description: "١٠ إضافات تسويق للعيادات: طلب تقييمات جوجل، روابط وQR بتتبع، فورم حالات، خطة سوشيال، تهاني المناسبات، رجوع المنقطعين، وتحليلات المرضى الجداد والرجوع والموقع.",
+      faq: [
+        { q: "لازم أشترك في الأدوات العشرة؟", a: "لأ، كل أداة بتتشغل لوحدها وتدفع عليها بالشهر، ولو شغّلتهم كلهم بتدفع سعر الباقة بس." },
+        { q: "الرسايل بتتبعت إزاي؟", a: "من واتساب العيادة بضغطة لكل مريض والرسالة مكتوبة باسمه، ولو KeChat متوصل تقدر تبعت للكل مرة واحدة." },
+        { q: "التقييمات بتروح جوجل كلها؟", a: "أي مريض يقدر يكتب على جوجل. اللي مش مبسوط بيلاقي كمان فورم يوصلك إنت الأول عشان تتواصل معاه." },
+      ],
+    },
+    en: {
+      title: "Clinic marketing tools: Google reviews, QR, lead forms and analytics · KeClinic",
+      description: "10 marketing add-ons for clinics: Google review requests, tracked links and QR, lead forms, a social planner, holiday greetings, win-back, and analytics for new patients, retention and your website.",
+      faq: [
+        { q: "Do I have to take all ten tools?", a: "No. Each tool is switched on by itself and billed monthly; with all of them on you pay the bundle price only." },
+        { q: "How are messages sent?", a: "From the clinic's WhatsApp in one tap per patient, written with their name. With KeChat connected you can send to everyone at once." },
+        { q: "Do all reviews go to Google?", a: "Any patient can review you on Google. Unhappy patients also get a form that reaches you first so you can follow up." },
+      ],
+    },
+  },
 };
 
 export const featurePages = localizeRecord(basePages, ruFeaturePages, deFeaturePages);

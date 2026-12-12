@@ -134,4 +134,16 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Patienten sammeln Punkte auf ihre Zahlungen, und wenn eine von ihnen empfohlene Person zum ersten Mal zahlt, bekommen beide Bonuspunkte. Punkte werden zu Guthaben. Anzahlungen und Vorauszahlungen werden als Patientenguthaben geführt, mit dem jede Rechnung bezahlt oder das erstattet werden kann.",
     bullets: ["Punkte auf jede Zahlung zum von Ihnen gewählten Satz", "Ein Bonus für den Empfehlenden und den neuen Patienten", "Punkte in Guthaben umwandeln", "Anzahlungen und Vorauszahlungen in der Kasse erfasst", "Jede Rechnung mit Guthaben bezahlen und Guthaben erstatten", "Top-Patienten nach Punkten und neueste Empfehlungen"],
   },
+  website: {
+    eyebrow: "Praxis-Website (Zusatzmodul)",
+    title: "Eine Website für Ihre Praxis in Minuten: 5 Designs, Ihre Farben, Texte für Ihr Fachgebiet",
+    body: "Wählen Sie eines von 5 Designs und Ihre Markenfarben, und die Website füllt sich mit Leistungen, Preisen, Ärzten, Öffnungszeiten und Adresse aus dem System. Die Texte passen sich Ihrem Fachgebiet an, der Termin-Button führt zur Online-Buchung und jede Anfrage landet im CRM.",
+    bullets: ["5 Designs, fertige Farbpaletten oder eigene Farben", "Texte und FAQ für Ihr Fachgebiet", "Leistungen, Preise, Ärzte und Zeiten aus dem System", "Online-Buchung und Anfrageformular auf jeder Seite", "Für das Handy gebaut, mit Termin-Button unten", "349 EGP oder 129 SAR im Monat"],
+  },
+  marketing: {
+    eyebrow: "Marketing & Analysen (Zusatzmodule)",
+    title: "10 Marketing-Werkzeuge und Berichte, aktivieren Sie nur, was Sie brauchen",
+    body: "Google-Bewertungen, Kurzlinks und QR-Codes, Anfrageformulare, ein Posting-Kalender, Geburtstags- und Feiertagsnachrichten, Rückgewinnung inaktiver Patienten und Berichte darüber, woher Patienten kommen und wie lange sie bleiben. Jedes Werkzeug lässt sich einzeln aktivieren.",
+    bullets: ["Nach jedem Besuch um eine Google-Bewertung bitten; unzufriedene Patienten erreichen zuerst Sie", "Kurzlinks und QR-Codes mit Klickzählung", "Ein Formular für jede Website; jede Antwort wird ein CRM-Lead", "Post-Ideen für Ihr Fachgebiet und ein Kalender", "Geburtstags- und Feiertagsgrüße mit dem Namen des Patienten", "Patienten ohne Besuch seit 3, 6 oder 12 Monaten und wer zurückkam", "Analysen: neue Patienten und Quellen, Bindung, Website und Buchungen", "Ab 69 EGP oder 25 SAR im Monat pro Werkzeug; alle zehn für 699 EGP oder 249 SAR"],
+  },
 };

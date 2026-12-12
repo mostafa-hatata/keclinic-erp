@@ -127,7 +127,7 @@ export const listClinics = cache(async (): Promise<AdminClinic[]> => {
       features,
       overrides: ov,
       modules,
-      price: monthlyListPrice({ country, kind, plan, planType, modules, aiOn: features.has("ai_assistant"), doctors }),
+      price: monthlyListPrice({ country, kind, plan, planType, modules, aiOn: features.has("ai_assistant"), doctors, features }),
     };
   });
 });
