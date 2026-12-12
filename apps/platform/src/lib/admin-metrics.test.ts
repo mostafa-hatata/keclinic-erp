@@ -22,7 +22,7 @@ test("suspended clinics count as zero", () => {
   assert.equal(monthlyListPrice({ ...base, plan: "suspended" }).total, 0);
 });
 
-test("marketing add-ons are added, capped at the bundle price", () => {
+test("marketing add-ons are added at list price under 3 tools, capped at the bundle price", () => {
   assert.equal(monthlyListPrice({ ...base, features: ["mkt_website", "mkt_reviews", "crm"] }).total, 899 + 349 + 99);
   const all = ["mkt_website", "mkt_reviews", "mkt_links", "mkt_forms", "mkt_social", "mkt_occasions", "mkt_winback", "mkt_acquisition", "mkt_retention", "mkt_traffic"];
   assert.equal(monthlyListPrice({ ...base, features: all }).marketing, 699);

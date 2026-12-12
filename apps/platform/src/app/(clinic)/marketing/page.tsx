@@ -6,7 +6,8 @@ import { marketingDict } from "@/lib/dict-marketing";
 import { getI18n } from "@/lib/i18n";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { can } from "@/lib/permissions";
-import { PRICES, formatPrice, marketingCost } from "@/lib/pricing";
+import { intlTag } from "@/lib/locale";
+import { MARKETING_DISCOUNTS, PRICES, formatPrice, marketingQuote } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { setAddon } from "@/server/actions/marketing";
 import { MARKETING_FEATURES } from "@/server/plans";
@@ -25,6 +26,11 @@ export default async function MarketingHub({ searchParams }: { searchParams: Pro
   const active = MARKETING_FEATURES.filter((k) => ctx.features.has(k));
   const sum = MARKETING_FEATURES.reduce((s, k) => s + pr.marketing[k], 0);
   const allOn = active.length === MARKETING_FEATURES.length;
+  const quote = marketingQuote(country, active);
+  const num = (n: number) => n.toLocaleString(intlTag(locale));
+  const pctS = (n: number) => (locale === "ar" ? `${num(n)}٪` : `${n}%`);
+  const tiers = [...MARKETING_DISCOUNTS].reverse();
+  const next = tiers.find((t) => active.length < t.min);
 
   const toggle = (key: string, on: boolean, label: string, cls: string) => (
     <form action={setAddon}>
@@ -90,13 +96,28 @@ export default async function MarketingHub({ searchParams }: { searchParams: Pro
           <div>
             <p className="flex items-center gap-2 text-lg font-bold"><Sparkles className="size-5 text-brand-600" />{h.bundleTitle}</p>
             <p className="mt-1 text-sm text-muted">{h.bundleBody(money(pr.marketingBundle), money(sum))}</p>
-            {active.length > 0 && <p className="mt-2 text-sm font-medium">{h.monthly(money(marketingCost(country, active)))}</p>}
+            {active.length > 0 && <p className="mt-2 text-sm font-medium">{h.monthly(money(quote.total))}</p>}
           </div>
           {allOn ? (
             <span className="badge bg-emerald-50 text-emerald-700"><Check className="size-3.5" />{h.bundleOn}</span>
           ) : manage ? (
             toggle("all", true, `${h.bundleCta} · ${money(pr.marketingBundle)}${h.perMonth}`, "btn-primary")
           ) : null}
+        </div>
+        <div className="relative mt-5 border-t border-line pt-4">
+          <p className="text-sm font-semibold">{h.discountTitle}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {tiers.map((t) => (
+              <span key={t.min} className={cn("badge", active.length >= t.min && !allOn ? "bg-emerald-50 text-emerald-700" : "bg-black/[0.04] text-muted")}>
+                {active.length >= t.min && !allOn && <Check className="size-3.5" />}{h.discountTier(num(t.min), pctS(t.pct))}
+              </span>
+            ))}
+            <span className={cn("badge", allOn ? "bg-emerald-50 text-emerald-700" : "bg-black/[0.04] text-muted")}>
+              {allOn && <Check className="size-3.5" />}{h.discountAll(num(MARKETING_FEATURES.length), money(pr.marketingBundle))}
+            </span>
+          </div>
+          {quote.saved > 0 && <p className="mt-2 text-sm text-emerald-700">{h.discountNow(pctS(Math.round((quote.saved / quote.sum) * 100)), money(quote.saved))}</p>}
+          {next && manage && <p className="mt-1 text-xs text-muted">{h.discountNext(num(next.min - active.length), pctS(next.pct))}</p>}
         </div>
       </section>
       {group("tool")}
