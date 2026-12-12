@@ -3,24 +3,25 @@ import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Compass, X } from "lucide-react";
 import { shellDictionaries } from "@/lib/dict-shell";
 import type { Locale } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
-import type { TutorialId } from "@/lib/dict-tutorials";
 import { tutorialsDict } from "@/lib/dict-tutorials";
 import { TutorialPlayer, WatchButton, useTutorial } from "@/components/tutorial-player";
-
-/** The how-to video behind each step, when there is one. */
-const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", patient: "patients", booking: "booking", cash: "cash" };
+import { SetupGuide, videoFor } from "@/components/setup-guide";
 
 export type StartStep = { key: "services" | "resources" | "patient" | "booking" | "cash"; href: string; done: boolean };
 
 /** First-run checklist: keeps the "first patient in 10 minutes" promise visible until it's met. */
-export function GettingStarted({ locale, steps }: { locale: Locale; steps: StartStep[] }) {
+export function GettingStarted({ locale, steps, name }: { locale: Locale; steps: StartStep[]; name: string }) {
   const s = shellDictionaries[locale].start;
   const [hidden, setHidden] = useState(true);
   const [playing, play] = useTutorial();
+  const [guide, setGuide] = useState(false);
+  const [started, setStarted] = useState(false);
+  useEffect(() => setStarted(localStorage.getItem("kc-guide") !== null), [guide]);
+  const g = tutorialsDict[locale].guide;
   useEffect(() => setHidden(localStorage.getItem("kc-start-hidden") === "1"), []);
   const done = steps.filter((x) => x.done).length;
   const total = steps.length;
@@ -32,9 +33,10 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
   return (
     <>
     <TutorialPlayer locale={locale} id={playing} onClose={() => play(null)} />
+    <SetupGuide locale={locale} steps={steps} name={name} open={guide} onOpenChange={setGuide} />
     <AnimatePresence>
       {!hidden && (
-        <motion.section data-kc="start" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginTop: 0 }} className="card overflow-hidden">
+        <motion.section data-kc="start" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginTop: 0 }} className="card overflow-hidden ring-2 ring-brand-300/70 shadow-lg shadow-brand-500/10">
           <div className="flex items-center gap-4 border-b border-line px-5 py-4">
             <svg viewBox="0 0 56 56" className="size-14 shrink-0 -rotate-90">
               <circle cx="28" cy="28" r={r} className="fill-none stroke-stone-100" strokeWidth="6" />
@@ -44,7 +46,11 @@ export function GettingStarted({ locale, steps }: { locale: Locale; steps: Start
               <h2 className="font-semibold">{s.title}</h2>
               <p className="text-sm text-muted">{s.sub} · <span className="font-medium text-brand-700">{s.done(fmt.format(done), fmt.format(total))}</span></p>
             </div>
-            <WatchButton locale={locale} id="welcome" onPlay={play} label={tutorialsDict[locale].watchTour} className="hidden sm:inline-flex" />
+            <WatchButton locale={locale} id="welcome" onPlay={play} label={tutorialsDict[locale].watchTour} className="hidden lg:inline-flex" />
+            <button type="button" onClick={() => setGuide(true)} className="btn-primary shrink-0 px-4">
+              <Compass className="size-4" />
+              <span className="hidden sm:inline">{started ? g.resume : g.start}</span>
+            </button>
             <button type="button" onClick={() => { localStorage.setItem("kc-start-hidden", "1"); setHidden(true); }} aria-label={s.hide} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-black/5">
               <X className="size-4" />
             </button>
