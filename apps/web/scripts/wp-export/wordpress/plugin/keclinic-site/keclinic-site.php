@@ -275,12 +275,16 @@ add_action('rest_api_init', function () {
 		$ids = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'meta_key' => '_kc_og', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC']);
 		$off = (int) $r->get_param('offset');
 		$lim = (int) ($r->get_param('limit') ?: 10);
+		// Images come from the live Next site by default, or from the repo (raw GitHub, apps/web/public) at a given commit.
+		$base = KC_LIVE;
+		$sha = (string) $r->get_param('sha');
+		if (preg_match('/^[0-9a-f]{40}$/', $sha)) $base = 'https://raw.githubusercontent.com/mostafa-hatata/keclinic-erp/' . $sha . '/apps/web/public';
 		$out = [];
 		foreach (array_slice($ids, $off, $lim) as $id) {
 			$og = get_post_meta($id, '_kc_og', true);
 			if (!$og || get_post_thumbnail_id($id)) continue;
 			$existing = get_posts(['post_type' => 'attachment', 'meta_key' => '_kc_og_src', 'meta_value' => $og, 'numberposts' => 1, 'fields' => 'ids']);
-			$att = $existing ? $existing[0] : media_sideload_image(KC_LIVE . $og, $id, get_the_title($id), 'id');
+			$att = $existing ? $existing[0] : media_sideload_image($base . $og, $id, get_the_title($id), 'id');
 			if (is_wp_error($att)) { $out[] = $og . ' ERROR ' . $att->get_error_message(); continue; }
 			update_post_meta($att, '_kc_og_src', $og);
 			set_post_thumbnail($id, $att);
