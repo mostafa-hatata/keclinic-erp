@@ -8,6 +8,7 @@ import { ADMIN_LOCALES, ADMIN_TZ } from "@/lib/admin-metrics";
 import { zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
 import { FEATURES, FLEX_KEY } from "@/server/plans";
+import { isSuperAdmin } from "@/lib/env";
 import { requireSuperAdmin } from "@/server/tenant";
 
 const orgId = z.string().min(1).max(64);
@@ -17,7 +18,7 @@ const done = (orgIdValue?: string) => {
 };
 
 export async function adminSetPlan(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   const plan = z.enum(["trial", "starter", "pro", "suspended"]).parse(form.get("plan"));
   await db.update(schema.clinicSettings).set({ plan }).where(eq(schema.clinicSettings.organizationId, id));
@@ -26,7 +27,7 @@ export async function adminSetPlan(form: FormData) {
 }
 
 export async function adminSetPlanType(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   const type = z.enum(["fixed", "flex"]).parse(form.get("planType"));
   await db
@@ -38,7 +39,7 @@ export async function adminSetPlanType(form: FormData) {
 }
 
 export async function adminExtendTrial(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   await db
     .update(schema.clinicSettings)
@@ -49,7 +50,7 @@ export async function adminExtendTrial(form: FormData) {
 }
 
 export async function adminSetFeature(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   const feature = z.enum(FEATURES).parse(form.get("feature"));
   const enabled = form.get("enabled") === "true";
@@ -63,7 +64,7 @@ export async function adminSetFeature(form: FormData) {
 
 /** Removes the admin's per-clinic feature switches (keeps the plan type marker). */
 export async function adminResetFeatures(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   await db
     .delete(schema.clinicFeature)
@@ -74,7 +75,7 @@ export async function adminResetFeatures(form: FormData) {
 
 /** Turn a feature on or off for every clinic, or reset everyone to their plan ("reset"). */
 export async function adminBulkFeature(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const feature = z.enum(FEATURES).parse(form.get("feature"));
   const mode = z.enum(["on", "off", "reset"]).parse(form.get("mode"));
   if (mode !== "reset" && ["appointments", "patients", "services", "team", "ai_assistant"].includes(feature)) return;
@@ -93,7 +94,7 @@ export async function adminBulkFeature(form: FormData) {
 }
 
 export async function adminAddNote(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const id = orgId.parse(form.get("orgId"));
   const body = z.string().trim().min(1).max(4000).parse(form.get("body"));
   await db.insert(schema.adminNote).values({ id: newId("anote"), organizationId: id, authorEmail: s.user.email, body });
@@ -102,7 +103,7 @@ export async function adminAddNote(form: FormData) {
 }
 
 export async function adminPinNote(form: FormData) {
-  await requireSuperAdmin();
+  await requireSuperAdmin("admin");
   const id = z.string().min(1).max(64).parse(form.get("id"));
   const pinned = form.get("pinned") === "true";
   const [n] = await db.update(schema.adminNote).set({ pinned }).where(eq(schema.adminNote.id, id)).returning({ org: schema.adminNote.organizationId });
@@ -110,7 +111,7 @@ export async function adminPinNote(form: FormData) {
 }
 
 export async function adminDeleteNote(form: FormData) {
-  await requireSuperAdmin();
+  await requireSuperAdmin("admin");
   const id = z.string().min(1).max(64).parse(form.get("id"));
   const [n] = await db.delete(schema.adminNote).where(eq(schema.adminNote.id, id)).returning({ org: schema.adminNote.organizationId });
   done(n?.org);
@@ -118,7 +119,7 @@ export async function adminDeleteNote(form: FormData) {
 
 /** Signs a user out on every device (deletes their sessions). The admin can't sign themself out this way. */
 export async function adminRevokeSessions(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("owner");
   const userId = z.string().min(1).max(64).parse(form.get("userId"));
   if (userId === s.user.id) return;
   await db.delete(schema.session).where(eq(schema.session.userId, userId));
@@ -135,7 +136,7 @@ const when = z
   .refine((d) => !d || !Number.isNaN(d.getTime()));
 
 export async function adminCreateAnnouncement(form: FormData) {
-  const s = await requireSuperAdmin();
+  const s = await requireSuperAdmin("admin");
   const message = Object.fromEntries(ADMIN_LOCALES.map((l) => [l, text.parse(form.get(`m_${l}`) || undefined)]).filter(([, v]) => v));
   if (Object.keys(message).length === 0) return;
   const tone = z.enum(["info", "warn", "success"]).parse(form.get("tone") || "info");
@@ -150,7 +151,7 @@ export async function adminCreateAnnouncement(form: FormData) {
 }
 
 export async function adminToggleAnnouncement(form: FormData) {
-  await requireSuperAdmin();
+  await requireSuperAdmin("admin");
   const id = z.string().min(1).max(64).parse(form.get("id"));
   const active = form.get("active") === "true";
   await db.update(schema.announcement).set({ active }).where(eq(schema.announcement.id, id));
@@ -158,7 +159,7 @@ export async function adminToggleAnnouncement(form: FormData) {
 }
 
 export async function adminDeleteAnnouncement(form: FormData) {
-  await requireSuperAdmin();
+  await requireSuperAdmin("admin");
   const id = z.string().min(1).max(64).parse(form.get("id"));
   await db.delete(schema.announcement).where(eq(schema.announcement.id, id));
   revalidatePath("/", "layout");
@@ -170,4 +171,40 @@ export async function adminSetLocale(form: FormData) {
   const l = z.enum(ADMIN_LOCALES).parse(form.get("locale"));
   (await cookies()).set("lang", l, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
+}
+
+const email = z.string().trim().toLowerCase().email().max(254);
+
+/** Owner only: let someone into the admin area (they must sign in with Google using this email). */
+export async function adminAddMember(form: FormData) {
+  const s = await requireSuperAdmin("owner");
+  const e = email.parse(form.get("email"));
+  const role = z.enum(["admin", "viewer"]).parse(form.get("role"));
+  if (isSuperAdmin(e)) return;
+  await db
+    .insert(schema.adminMember)
+    .values({ email: e, role, addedByEmail: s.user.email })
+    .onConflictDoUpdate({ target: schema.adminMember.email, set: { role } });
+  await audit({ organizationId: null, userId: s.user.id, action: "admin.member_added", entity: "admin_member", entityId: e, data: { role } });
+  revalidatePath("/admin/team");
+}
+
+export async function adminSetMemberRole(form: FormData) {
+  const s = await requireSuperAdmin("owner");
+  const e = email.parse(form.get("email"));
+  const role = z.enum(["admin", "viewer"]).parse(form.get("role"));
+  await db.update(schema.adminMember).set({ role }).where(eq(schema.adminMember.email, e));
+  await audit({ organizationId: null, userId: s.user.id, action: "admin.member_role", entity: "admin_member", entityId: e, data: { role } });
+  revalidatePath("/admin/team");
+}
+
+/** Owner only: take someone's admin access away and sign them out of every device. */
+export async function adminRemoveMember(form: FormData) {
+  const s = await requireSuperAdmin("owner");
+  const e = email.parse(form.get("email"));
+  await db.delete(schema.adminMember).where(eq(schema.adminMember.email, e));
+  const [u] = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, e)).limit(1);
+  if (u) await db.delete(schema.session).where(eq(schema.session.userId, u.id));
+  await audit({ organizationId: null, userId: s.user.id, action: "admin.member_removed", entity: "admin_member", entityId: e });
+  revalidatePath("/admin/team");
 }

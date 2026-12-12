@@ -44,3 +44,16 @@ export const announcement = pgTable(
   },
   (t) => [index("announcement_active_idx").on(t.active, t.startsAt)],
 );
+
+/**
+ * People the owner lets into the admin area. Owners themselves come from SUPER_ADMIN_EMAILS
+ * and are not stored here. Everyone must sign in with Google using this exact email.
+ */
+export const adminMember = pgTable("admin_member", {
+  /** Lower-case email */
+  email: text("email").primaryKey(),
+  /** admin: can change things; viewer: can only look */
+  role: text("role").notNull().default("viewer"),
+  addedByEmail: text("added_by_email").notNull(),
+  createdAt: createdAt(),
+});
