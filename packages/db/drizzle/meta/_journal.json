@@ -78,6 +78,13 @@
       "when": 1796933935769,
       "tag": "0010_competitor_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797025257142,
+      "tag": "0011_admin_dashboard",
+      "breakpoints": true
     }
   ]
 }
