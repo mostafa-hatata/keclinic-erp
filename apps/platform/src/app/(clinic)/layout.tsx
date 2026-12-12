@@ -3,6 +3,7 @@ import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { cookies } from "next/headers";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import { KeChatPromo, PROMO_COOKIE } from "@/components/kechat-promo";
+import { ClinicAnnouncements } from "@/components/admin/announcement-banner";
 import { kechat } from "@/server/integrations/config";
 import { connectionsFor } from "@/server/integrations/connections";
 import type { NavGroup } from "@/components/sidebar-nav";
@@ -237,6 +238,7 @@ export default async function ClinicLayout({ children }: { children: React.React
       themeLabels={ad.theme}
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
     >
+      <ClinicAnnouncements country={ctx.settings.country} locale={locale} />
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
       {showPromo && <KeChatPromo text={integrationsDict[locale].promo} live={kechat.live} href={kechat.live ? "/integrations/kechat/connect" : "/integrations/kechat"} dir={locale === "ar" ? "rtl" : "ltr"} />}
     </AppShell>
