@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-12",
+    features: ["team"],
+    ar: {
+      title: "جولة إعداد بتمسك إيدك أول ما تدخل",
+      body: "أول ما تفتح عيادتك، بتظهر لك جولة بتعدّي معاك على كل خطوة: إيه فايدتها، فيديو قصير بيوريك، وزرار «اعملها دلوقتي». تقدر تتخطاها أو تكمّلها بعدين من الصفحة الرئيسية.",
+      points: ["خطوة بخطوة مع «التالي» و«السابق» و«تخطي»", "بترجع لك عند أول خطوة لسه ما خلصتش", "زرار «كمّل الإعداد» في الصفحة الرئيسية"],
+    },
+    en: {
+      title: "A guided setup that walks you through day one",
+      body: "When you first open your clinic, a guided setup takes you through each step: why it matters, a short video, and a Do it now button. Skip it, or pick it up later from your home screen.",
+      points: ["Step by step, with Next, Back and Skip", "Comes back at the first step you haven't finished", "A Continue setup button on your home screen"],
+    },
+  },
+  {
+    date: "2026-12-12",
     features: ["marketing"],
     ar: {
       title: "خصم على أدوات التسويق، وأسعارها في صفحة الأسعار",
