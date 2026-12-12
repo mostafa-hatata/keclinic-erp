@@ -7,10 +7,14 @@ import { asAdminLocale, intlTag, monthKey, monthlyListPrice, type AdminLocale } 
 import { adminT } from "@/lib/dict-admin";
 import { roleHas } from "@/lib/freelance";
 import type { Country } from "@/lib/pricing";
+import { requireSuperAdmin } from "./tenant";
 import { FLEX_KEY, OPTIONAL_MODULES, resolveFeatures, type Plan } from "./plans";
 
 /** The admin's language: any of ar/en/ru/de from the shared `lang` cookie. */
 export const getAdminI18n = cache(async () => {
+  // Every admin page reads its strings here, so this is also each page's own access check
+  // (a layout alone is not an auth boundary in the App Router).
+  await requireSuperAdmin();
   const locale: AdminLocale = asAdminLocale((await cookies()).get("lang")?.value);
   const tag = intlTag(locale);
   const nf = new Intl.NumberFormat(tag);
