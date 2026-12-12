@@ -2,7 +2,7 @@
 import type { Dict } from "@/content/ar";
 import { getDict } from "@/content";
 import type { Locale } from "@/lib/site";
-import { appLinks } from "@/lib/site";
+import { appLinks, intlTag } from "@/lib/site";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { SectionHeading } from "@/components/site/section";
 
@@ -40,7 +40,7 @@ export function Calculator({ l }: { l: Locale }) {
   const visits = 400;
   const rate = 15;
   const value = 800;
-  const fmt = new Intl.NumberFormat(d.locale === "ar" ? "ar-EG" : "en-US");
+  const fmt = new Intl.NumberFormat(intlTag(d.locale));
   const cur = market === "eg" ? d.common.currencyEg : d.common.currencySa;
   const loss = visits * (rate / 100) * value;
   return (

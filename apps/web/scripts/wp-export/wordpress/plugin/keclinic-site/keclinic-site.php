@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: KeClinic Site
- * Description: Languages (English at /, Arabic at /ar), hreflang, JSON-LD, redirects from the old Next.js URLs, llms.txt, and the importer for the keclinic.online export bundle.
+ * Description: Languages (English at /, Arabic at /ar, Russian at /ru, German at /de), hreflang, JSON-LD, redirects from the old Next.js URLs, llms.txt, and the importer for the keclinic.online export bundle.
  * Version: 1.0.0
  * Author: KeClinic
  */
@@ -14,7 +14,7 @@ define('KC_LIVE', 'https://keclinic.online');
 /* ---------- Language ---------- */
 
 function kc_path_lang($path) {
-	return preg_match('#^/ar(/|$)#', $path) ? 'ar' : 'en';
+	return preg_match('#^/(ar|ru|de)(/|$)#', $path, $m) ? $m[1] : 'en';
 }
 
 /** Language of the current request: the page's own setting, else the URL. */
@@ -39,20 +39,40 @@ add_filter('language_attributes', function ($out) {
 add_filter('locale', function ($locale) {
 	if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST)) return $locale;
 	$path = wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-	return kc_path_lang($path) === 'ar' ? 'ar' : $locale;
+	$map = ['ar' => 'ar', 'ru' => 'ru_RU', 'de' => 'de_DE'];
+	return $map[kc_path_lang($path)] ?? $locale;
 });
 
-/** The same page in the other language (URL), or that language's home page. */
-function kc_alt_url($post_id = 0) {
+const KC_LANGS = ['en', 'ar', 'ru', 'de'];
+
+/** Post ids of this page in every language, keyed by language (the page itself included). */
+function kc_versions($post_id = 0) {
 	$post_id = $post_id ?: get_queried_object_id();
-	$alt = $post_id ? (int) get_post_meta($post_id, '_kc_alt', true) : 0;
-	if ($alt && get_post_status($alt) === 'publish') return get_permalink($alt);
-	return kc_lang() === 'ar' ? home_url('/') : home_url('/ar');
+	if (!$post_id) return [];
+	$out = [kc_lang() => $post_id];
+	$alts = get_post_meta($post_id, '_kc_alts', true);
+	if (is_array($alts)) {
+		foreach ($alts as $l => $id) if ($id && get_post_status($id) === 'publish') $out[$l] = (int) $id;
+	}
+	return $out;
+}
+
+/** The same page in another language (URL), or that language's home page. */
+function kc_alt_url($lang = null, $post_id = 0) {
+	if ($lang === null) $lang = kc_lang() === 'ar' ? 'en' : 'ar';
+	$v = kc_versions($post_id);
+	if (!empty($v[$lang])) return get_permalink($v[$lang]);
+	return home_url($lang === 'en' ? '/' : '/' . $lang);
 }
 
 /** Replace the export's placeholders. */
 function kc_fill($html) {
-	return strtr($html, ['{{site}}' => untrailingslashit(home_url()), '{{alt}}' => esc_url(kc_alt_url())]);
+	$map = ['{{site}}' => untrailingslashit(home_url())];
+	if (strpos($html, '{{alt') !== false) {
+		$map['{{alt}}'] = esc_url(kc_alt_url());
+		foreach (KC_LANGS as $l) $map['{{alt:' . $l . '}}'] = esc_url(kc_alt_url($l));
+	}
+	return strtr($html, $map);
 }
 
 /* ---------- Head: hreflang, JSON-LD, locale ---------- */
@@ -60,12 +80,10 @@ function kc_fill($html) {
 add_action('wp_head', function () {
 	if (!is_singular()) return;
 	$id = get_queried_object_id();
-	$alt = (int) get_post_meta($id, '_kc_alt', true);
-	$lang = kc_lang();
-	if ($alt && get_post_status($alt) === 'publish') {
-		$urls = [$lang => get_permalink($id), ($lang === 'ar' ? 'en' : 'ar') => get_permalink($alt)];
-		foreach ($urls as $l => $u) echo '<link rel="alternate" hreflang="' . $l . '" href="' . esc_url($u) . "\" />\n";
-		echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($urls['en']) . "\" />\n";
+	$v = kc_versions($id);
+	if (count($v) > 1) {
+		foreach (KC_LANGS as $l) if (!empty($v[$l])) echo '<link rel="alternate" hreflang="' . $l . '" href="' . esc_url(get_permalink($v[$l])) . "\" />\n";
+		if (!empty($v['en'])) echo '<link rel="alternate" hreflang="x-default" href="' . esc_url(get_permalink($v['en'])) . "\" />\n";
 	}
 	$ld = get_post_meta($id, '_kc_ld', true);
 	if (is_array($ld)) {
@@ -76,7 +94,7 @@ add_action('wp_head', function () {
 
 // Our pages carry their own structured data (Organization, breadcrumbs, FAQ, Article, SoftwareApplication).
 add_filter('wpseo_json_ld_output', '__return_false');
-add_filter('wpseo_locale', function ($l) { return kc_lang() === 'ar' ? 'ar_EG' : 'en_US'; });
+add_filter('wpseo_locale', function ($l) { return ['ar' => 'ar_EG', 'ru' => 'ru_RU', 'de' => 'de_DE'][kc_lang()] ?? 'en_US'; });
 add_filter('wpseo_opengraph_type', function ($t) {
 	if (!is_singular()) return $t;
 	$type = get_post_meta(get_queried_object_id(), '_kc_type', true);
@@ -181,7 +199,8 @@ function kc_import_page($p) {
 	update_post_meta($id, '_kc_path', $path);
 	update_post_meta($id, '_kc_old', $p['old']);
 	update_post_meta($id, '_kc_lang', $p['lang']);
-	update_post_meta($id, '_kc_alt_path', (string) $p['alt']);
+	update_post_meta($id, '_kc_alt_paths', isset($p['alts']) ? (array) $p['alts'] : (!empty($p['alt']) ? [($p['lang'] === 'ar' ? 'en' : 'ar') => $p['alt']] : []));
+	delete_post_meta($id, '_kc_alt_path');
 	update_post_meta($id, '_kc_type', (string) $p['type']);
 	update_post_meta($id, '_kc_og', (string) $p['og']);
 	update_post_meta($id, '_kc_ld', wp_slash($p['ld']));
@@ -271,13 +290,17 @@ add_action('rest_api_init', function () {
 	}]);
 });
 
-/** Pair every page with its other-language version. */
+/** Pair every page with its versions in the other languages. */
 function kc_link_all() {
-	$ids = get_posts(['post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_kc_alt_path', 'numberposts' => -1, 'fields' => 'ids']);
+	$ids = get_posts(['post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_kc_alt_paths', 'numberposts' => -1, 'fields' => 'ids']);
 	foreach ($ids as $id) {
-		$alt = get_post_meta($id, '_kc_alt_path', true);
-		$alt_id = $alt ? kc_find($alt) : 0;
-		if ($alt_id) update_post_meta($id, '_kc_alt', $alt_id); else delete_post_meta($id, '_kc_alt');
+		$alts = [];
+		foreach ((array) get_post_meta($id, '_kc_alt_paths', true) as $l => $path) {
+			$alt_id = $path ? kc_find($path) : 0;
+			if ($alt_id) $alts[$l] = $alt_id;
+		}
+		update_post_meta($id, '_kc_alts', $alts);
+		delete_post_meta($id, '_kc_alt');
 	}
 	$home = kc_find('/');
 	if ($home) {

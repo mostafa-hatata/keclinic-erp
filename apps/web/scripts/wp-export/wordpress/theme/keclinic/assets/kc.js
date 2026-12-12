@@ -6,8 +6,9 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var rtl = document.documentElement.dir === "rtl";
-  var lang = document.documentElement.lang === "ar" ? "ar" : "en";
-  var nf = function (opts) { return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-US", opts); };
+  var lang = /^(ar|ru|de)$/.test(document.documentElement.lang) ? document.documentElement.lang : "en";
+  var intlTag = { ar: "ar-EG", ru: "ru-RU", de: "de-DE", en: "en-US" }[lang];
+  var nf = function (opts) { return new Intl.NumberFormat(intlTag, opts); };
 
   /* ---------- Header ---------- */
   var header = $("header");
@@ -71,12 +72,25 @@
       if (p && (here === p || here.indexOf(p + "/") === 0)) a.classList.add("kc-current");
     });
     $$("[data-kc-trigger]", header).forEach(function (t) {
-      var base = t.getAttribute("data-kc-base"), p = (lang === "ar" ? "/ar" : "") + base;
+      var base = t.getAttribute("data-kc-base"), p = (lang === "en" ? "" : "/" + lang) + base;
       if (here === p || here.indexOf(p + "/") === 0) t.classList.add("kc-current");
     });
     window.addEventListener("scroll", setSolid, { passive: true });
     setSolid();
   }
+
+  /* ---------- Language menu ---------- */
+  $$("[data-kc-lang]").forEach(function (box) {
+    var btn = $("[data-kc-lang-btn]", box), menu = $("[data-kc-lang-menu]", box), chev = btn.querySelector("svg:last-child");
+    var set = function (open) {
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (chev) chev.classList.toggle("rotate-180", open);
+    };
+    btn.addEventListener("click", function () { set(menu.hidden); });
+    document.addEventListener("mousedown", function (e) { if (!box.contains(e.target)) set(false); });
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+  });
 
   /* ---------- Reveal on scroll ---------- */
   var rv = $$("[data-kc-rv]");

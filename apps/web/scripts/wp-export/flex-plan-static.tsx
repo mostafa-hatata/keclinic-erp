@@ -2,6 +2,7 @@
 import { PRICES } from "@/content/pricing";
 import { Check, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { intlTag } from "@/lib/site";
 
 type Flex = {
   name: string;
@@ -22,7 +23,7 @@ type Pricing = { core: React.ReactNode; module: (key: string) => React.ReactNode
 
 export function FlexPlan({ f, href, locale, pricing }: { f: Flex; href: string; locale: string; pricing?: Pricing }) {
   const on = new Set(["billing"]);
-  const count = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(on.size);
+  const count = new Intl.NumberFormat(intlTag(locale)).format(on.size);
   return (
     <div className="card flex h-full flex-col p-7" data-kc-flex data-locale={locale} data-prices={JSON.stringify({ EG: { c: PRICES.EG.currency, core: PRICES.EG.flexCore, m: PRICES.EG.modules }, SA: { c: PRICES.SA.currency, core: PRICES.SA.flexCore, m: PRICES.SA.modules } })}>
       {f.eyebrow && <p className="text-xs font-semibold text-brand-700">{f.eyebrow}</p>}

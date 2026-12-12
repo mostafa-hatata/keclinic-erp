@@ -1,6 +1,6 @@
 /**
  * Packs the WP_EXPORT build (.next-wp) into one JSON file the WordPress importer reads.
- * New URL scheme on WordPress: English at the root, Arabic under /ar.
+ * New URL scheme on WordPress: English at the root, Arabic under /ar, Russian and German stay under /ru and /de.
  *   node scripts/wp-export/bundle.mjs <out-dir>
  */
 import fs from "node:fs";
@@ -23,6 +23,7 @@ const urls = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => {
 export function newPath(p) {
   if (p === "/en") return "/";
   if (p.startsWith("/en/")) return p.slice(3);
+  if (/^\/(ru|de)(\/|$)/.test(p)) return p;
   if (p === "/") return "/ar";
   return "/ar" + p;
 }
@@ -44,7 +45,7 @@ const rewrite = (html) =>
       const [base, rest = ""] = p.split(/(?=[?#])/);
       return `${a}="${newPath(base)}${rest}"`;
     })
-    .replace(/\/(ar\/)?__ALT__/g, "{{alt}}");
+    .replace(/\/(?:(?:ar|ru|de)\/)?__ALT_(\w+)__/g, "{{alt:$1}}");
 
 const fileFor = (p) => {
   const rel = p === "/" ? "index" : p.slice(1);
@@ -63,19 +64,19 @@ const stripScripts = (h) => h.replace(/<script(?![^>]*application\/ld\+json)[\s\
 
 const pages = urls.map(({ loc, alt }) => {
   const html = fileFor(loc);
-  const lang = loc === "/en" || loc.startsWith("/en/") ? "en" : "ar";
+  const lang = loc.match(/^\/(en|ru|de)(\/|$)/)?.[1] ?? "ar";
   const head = html.slice(0, html.indexOf("</head>"));
   const body = html.slice(html.indexOf("<body"));
   const mainOpen = body.indexOf("<main");
   const mainStart = body.indexOf(">", mainOpen) + 1;
   const mainEnd = body.lastIndexOf("</main>");
   const ld = [...body.slice(0, body.indexOf("<header")).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const other = lang === "en" ? alt.ar : alt.en;
   return {
     old: loc,
     path: newPath(loc),
     lang,
-    alt: other ? newPath(other) : null,
+    // Every other language this page exists in: { ar: "/ar/x", ru: "/ru/x", ... }.
+    alts: Object.fromEntries(Object.entries(alt).filter(([l]) => l !== "x-default" && l !== lang).map(([l, p]) => [l, newPath(p)])),
     title: attr(head, /<title>([^<]*)<\/title>/),
     desc: attr(head, /<meta name="description" content="([^"]*)"/),
     og: attr(head, /<meta property="og:image" content="([^"]*)"/)?.replace(SITE, ""),
@@ -89,7 +90,7 @@ const pages = urls.map(({ loc, alt }) => {
 
 // Site chrome per language, from each home page.
 const chrome = {};
-for (const [lang, p] of [["en", "/en"], ["ar", "/"]]) {
+for (const [lang, p] of [["en", "/en"], ["ar", "/"], ["ru", "/ru"], ["de", "/de"]]) {
   const body = fileFor(p).slice(fileFor(p).indexOf("<body"));
   const afterMain = body.slice(body.lastIndexOf("</main>") + 7);
   const footer = between(afterMain, "<footer", "</footer>");
