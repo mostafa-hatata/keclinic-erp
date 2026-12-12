@@ -62,7 +62,6 @@ export const features = [
     id: "reception",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "الاستقبال",
       title: "شاشة استقبال وطابور بأرقام وشاشة تليفزيون",
@@ -82,7 +81,6 @@ export const features = [
     id: "booking",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "الحجز أونلاين",
       title: "صفحة حجز أونلاين وبوابة للمريض",
@@ -178,7 +176,6 @@ export const features = [
     id: "medical",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "الملف الطبي",
       title: "ملف طبي لكل تخصص، وملخص قبل ما تدخل للمريض",
@@ -198,7 +195,6 @@ export const features = [
     id: "ai",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "مساعد ذكي (إضافة)",
       title: "ملخص ذكي للتاريخ المرضي في ثواني",
@@ -218,7 +214,6 @@ export const features = [
     id: "crm",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "CRM والمتابعة",
       title: "ليدز ومتابعات ورجوع المرضى، وعائد كل حملة",
@@ -257,7 +252,6 @@ export const features = [
     id: "patients",
     status: "live",
     since: "2026-12-09",
-    isNew: true,
     ar: {
       eyebrow: "المرضى",
       title: "ملف كامل لكل مريض",
@@ -277,7 +271,6 @@ export const features = [
     id: "team",
     status: "live",
     since: "2026-12-09",
-    isNew: true,
     ar: {
       eyebrow: "الفريق والعمولات",
       title: "أكتر من دكتور، مواعيد شغل، وعمولات بتتحسب لوحدها",
@@ -297,7 +290,6 @@ export const features = [
     id: "freelance",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "الدكتور الفري لانس",
       title: "حساب واحد للدكتور اللي بيشتغل في أكتر من مكان",
@@ -317,7 +309,6 @@ export const features = [
     id: "integrations",
     status: "live",
     since: "2026-12-10",
-    isNew: true,
     ar: {
       eyebrow: "التكاملات",
       title: "Webhooks وAPI: وصّل العيادة بأي سيستم",
@@ -337,7 +328,6 @@ export const features = [
     id: "waitlist",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "قائمة الانتظار والمواعيد المتكررة",
       title: "ميعاد اتلغى؟ النظام يقولك مين يستاهله",
@@ -357,7 +347,6 @@ export const features = [
     id: "plans",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "خطط العلاج",
       title: "خطة علاج بسعرها، والمريض يوافق عليها من موبايله",
@@ -377,7 +366,6 @@ export const features = [
     id: "consents",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "الإقرارات الإلكترونية",
       title: "إقرار موافقة يتوقع على التابلت أو من موبايل المريض",
@@ -397,7 +385,6 @@ export const features = [
     id: "labs",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "المعامل وملفات المريض",
       title: "تابع شغل المعامل، واحفظ التحاليل والأشعة على ملف المريض",
@@ -417,7 +404,6 @@ export const features = [
     id: "insurance",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "التأمين الطبي",
       title: "نصيب التأمين ونصيب المريض، والمطالبة لحد ما الفلوس توصل",
@@ -437,7 +423,6 @@ export const features = [
     id: "promos",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "أكواد الخصم",
       title: "أكواد خصم للعروض والمؤثرين، والخصم يتحسب لوحده",
@@ -457,7 +442,6 @@ export const features = [
     id: "loyalty",
     status: "live",
     since: "2026-12-11",
-    isNew: true,
     ar: {
       eyebrow: "النقاط والترشيحات ورصيد المريض",
       title: "المريض ياخد نقاط ويرشّح صحابه، والعربون يبقى رصيد",
@@ -477,7 +461,6 @@ export const features = [
     id: "website",
     status: "live",
     since: "2026-12-12",
-    isNew: true,
     ar: {
       eyebrow: "موقع العيادة (إضافة)",
       title: "موقع لعيادتك في دقايق: ٥ تصميمات وألوانك ومحتوى لتخصصك",
@@ -497,7 +480,6 @@ export const features = [
     id: "marketing",
     status: "live",
     since: "2026-12-12",
-    isNew: true,
     ar: {
       eyebrow: "أدوات التسويق والتحليلات (إضافات)",
       title: "١٠ أدوات تجيب مرضى جداد وترجّع القدام",
