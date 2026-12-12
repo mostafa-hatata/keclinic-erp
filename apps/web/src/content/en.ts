@@ -232,7 +232,7 @@ export const en: Dict = {
       items: [
         { q: "How much is it?", a: "The Fixed plan with every module is EGP 899 a month in Egypt and SAR 349 in Saudi Arabia. Flexible starts at EGP 299 or SAR 129 and you add only what you need. Freelance doctors pay EGP 199 or SAR 59." },
         { q: "Will my front desk manage it?", a: "Yes. It's in plain Arabic, English, Russian or German, and any daily task takes three clicks or fewer. If you need help, our team is with you on WhatsApp." },
-        { q: "Can I move my data from another system?", a: "Yes. Send us your patients and services (Excel) and our team will help you import them." },
+        { q: "Can I move my data from another system?", a: "Yes. You add your patients yourself from an Excel or CSV file with a ready template, and see duplicates and errors before saving. Our team helps with the rest." },
         { q: "Is my data safe?", a: "Each clinic's data is fully separated, backed up daily off-server with encryption, and every change is logged with who made it." },
         { q: "Do I need to install anything?", a: "No. KeClinic runs in the browser on computers, tablets and phones." },
         { q: "Several doctors and devices?", a: "Yes. Every doctor and every device or room gets a column in the calendar, and the same device can't be booked twice." },

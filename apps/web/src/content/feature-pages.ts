@@ -261,7 +261,7 @@ const basePages: Record<FeatureId, FeaturePage> = {
       title: "ملف المريض الكامل: زيارات وفواتير وباكدجات ومصدره · كي كلينك",
       description: "كل حاجة عن المريض في صفحة واحدة: زياراته وفواتيره وباكدجاته واللي عليه وغيابه ومصدره وملفه الطبي ومتابعاته، وزرار واتساب يفتح الشات على طول.",
       faq: [
-        { q: "أقدر أنقل مرضايا من Excel؟", a: "أيوه، ابعتلنا ملف المرضى والخدمات وفريقنا يساعدك تنقلهم." },
+        { q: "أقدر أنقل مرضايا من Excel؟", a: "أيوه. من صفحة المرضى اضغط «استيراد»، نزّل التيمبليت أو ارفع ملفك القديم، وهتشوف الجداد والمكرر والأخطاء قبل ما يتحفظوا. والمكرر بيتعرف بالموبايل حتى لو مكتوب بشكل مختلف. ولو محتاج مساعدة فريقنا معاك." },
         { q: "البحث بيبقى إزاي؟", a: "بالاسم أو رقم الموبايل من أي مكان في النظام." },
       ],
     },
@@ -269,7 +269,7 @@ const basePages: Record<FeatureId, FeaturePage> = {
       title: "Complete patient profiles: visits, invoices, packages and source · KeClinic",
       description: "Everything about a patient on one page: visits, invoices, packages, balance, no-shows, source, medical record and follow-ups, with a WhatsApp button that opens the chat.",
       faq: [
-        { q: "Can I import my patients from Excel?", a: "Yes. Send us your patients and services file and our team helps you import them." },
+        { q: "Can I import my patients from Excel?", a: "Yes. On the Patients page press Import, download the template or upload your old file, and you see new patients, duplicates and errors before anything is saved. Duplicates are matched by mobile number even when it's written differently. Our team can help too." },
         { q: "How does search work?", a: "By name or phone number, from anywhere in the app." },
       ],
     },

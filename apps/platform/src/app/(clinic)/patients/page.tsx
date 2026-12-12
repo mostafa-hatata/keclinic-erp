@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import { Search, Users } from "lucide-react";
+import { Download, Search, Upload, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { db, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
+import { patientIoDict } from "@/lib/dict-patient-io";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { createPatient } from "@/server/actions/clinic";
@@ -12,7 +13,7 @@ import { requirePermission } from "@/server/tenant";
 export const metadata = { title: "Patients" };
 
 export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ q?: string; new?: string }> }) {
-  const [ctx, { t }, { q, new: openNew }] = await Promise.all([requirePermission("patient", "read"), getI18n(), searchParams]);
+  const [ctx, { t, locale }, { q, new: openNew }] = await Promise.all([requirePermission("patient", "read"), getI18n(), searchParams]);
   const term = (q ?? "").trim().slice(0, 60);
   const like = `%${term.replace(/[%_\\]/g, "\\$&")}%`;
   const rows = await db
@@ -27,10 +28,24 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
     .orderBy(desc(schema.patient.createdAt))
     .limit(100);
   const p = t.patients;
+  const io = patientIoDict[locale];
 
   return (
     <div className="space-y-6">
-      <PageHeader title={p.title} icon={Users} subtitle={`${rows.length}${rows.length === 100 ? "+" : ""}`} />
+      <PageHeader title={p.title} icon={Users} subtitle={`${rows.length}${rows.length === 100 ? "+" : ""}`}>
+        {can(ctx.role, "patient", "import") && (
+          <Link href="/patients/import" className="btn-outline"><Upload className="size-4" aria-hidden /> {io.import}</Link>
+        )}
+        {can(ctx.role, "patient", "export") && (
+          <details className="relative">
+            <summary className="btn-outline cursor-pointer list-none"><Download className="size-4" aria-hidden /> {io.export}</summary>
+            <div className="absolute end-0 z-20 mt-1 w-44 overflow-hidden rounded-xl bg-surface shadow-lg ring-1 ring-line">
+              <a href="/api/patients/export?format=xlsx" className="block px-4 py-2 text-sm hover:bg-black/5" download>{io.exportExcel}</a>
+              <a href="/api/patients/export?format=csv" className="block px-4 py-2 text-sm hover:bg-black/5" download>{io.exportCsv}</a>
+            </div>
+          </details>
+        )}
+      </PageHeader>
 
       {can(ctx.role, "patient", "create") && (
         <details className="card p-5 [&[open]>summary]:mb-4" open={(rows.length === 0 && !term) || !!openNew}>
@@ -65,7 +80,12 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
           <input name="q" defaultValue={term} placeholder={p.searchPlaceholder} className="flex-1 bg-transparent py-1.5 text-sm outline-none" />
         </form>
         {rows.length === 0 ? (
-          <p className="p-10 text-center text-sm text-muted">{p.empty}</p>
+          <div className="p-10 text-center text-sm text-muted">
+            <p>{p.empty}</p>
+            {!term && can(ctx.role, "patient", "import") && (
+              <Link href="/patients/import" className="mt-2 inline-block font-medium text-brand-700 hover:underline">{io.title}</Link>
+            )}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="data-table">

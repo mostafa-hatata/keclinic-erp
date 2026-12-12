@@ -7,7 +7,8 @@ import { defaultStatements, adminAc, ownerAc } from "better-auth/plugins/organiz
  */
 export const statements = {
   ...defaultStatements,
-  patient: ["read", "create", "update", "delete"],
+  /** import/export: the whole patient list in and out as a spreadsheet (owner and admin) */
+  patient: ["read", "create", "update", "delete", "import", "export"],
   /** read_all: every doctor's appointments; without it a doctor sees only their own */
   appointment: ["read", "read_all", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
@@ -24,7 +25,7 @@ export const statements = {
 export const ac = createAccessControl(statements);
 
 const all = {
-  patient: ["read", "create", "update", "delete"],
+  patient: ["read", "create", "update", "delete", "import", "export"],
   appointment: ["read", "read_all", "create", "update", "delete"],
   service: ["read", "create", "update", "delete"],
   billing: ["read", "collect", "manage"],

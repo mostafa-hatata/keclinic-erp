@@ -232,7 +232,7 @@ export const de: Dict = {
       items: [
         { q: "Was kostet es?", a: "Der Komplett-Tarif mit allen Modulen kostet 899 EGP im Monat in Ägypten und 349 SAR in Saudi-Arabien. Der Flex-Tarif beginnt bei 299 EGP oder 129 SAR, und Sie fügen nur hinzu, was Sie brauchen. Freiberufliche Ärzte zahlen 199 EGP oder 59 SAR." },
         { q: "Kommt unser Empfang damit zurecht?", a: "Ja. Die Oberfläche ist einfach und auf Arabisch, Englisch, Russisch und Deutsch verfügbar, und jede tägliche Aufgabe braucht höchstens drei Klicks. Bei Fragen hilft unser Team per WhatsApp." },
-        { q: "Kann ich Daten aus einem anderen System übernehmen?", a: "Ja. Schicken Sie uns Ihre Patienten und Leistungen (Excel), unser Team hilft beim Import." },
+        { q: "Kann ich Daten aus einem anderen System übernehmen?", a: "Ja. Patienten übernehmen Sie selbst aus einer Excel- oder CSV-Datei mit fertiger Vorlage und sehen Dubletten und Fehler vor dem Speichern. Bei allem anderen hilft unser Team." },
         { q: "Sind meine Daten sicher?", a: "Die Daten jeder Praxis sind vollständig getrennt, werden täglich verschlüsselt außerhalb des Servers gesichert, und jede Änderung wird mit Namen protokolliert." },
         { q: "Muss ich etwas installieren?", a: "Nein. KeClinic läuft im Browser auf Computer, Tablet und Handy." },
         { q: "Mehrere Ärzte und Geräte?", a: "Ja. Jeder Arzt und jedes Gerät oder jeder Raum bekommt eine Spalte im Kalender, und dasselbe Gerät kann nicht doppelt gebucht werden." },
