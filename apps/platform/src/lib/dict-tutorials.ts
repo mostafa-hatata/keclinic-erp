@@ -14,7 +14,7 @@ const ar = {
   watch: "اتفرج",
   close: "إغلاق",
   credit: "الصوت من ElevenLabs",
-  captions: "ترجمة عربي",
+  captionsOnly: "بالترجمة",
   minutes: (s: number) => (s < 60 ? `${s} ثانية` : `دقيقة و${s - 60} ثانية`),
   items: {
     welcome: { t: "جولة في كي كلينك", h: "الصفحة الرئيسية والقايمة والبحث السريع" },
@@ -37,7 +37,7 @@ const en: TutorialsDict = {
   watch: "Watch",
   close: "Close",
   credit: "Voice by ElevenLabs",
-  captions: "Arabic captions",
+  captionsOnly: "Captions",
   minutes: (s: number) => (s < 60 ? `${s} sec` : `1 min ${s - 60} sec`),
   items: {
     welcome: { t: "A tour of KeClinic", h: "Home screen, menu and quick search" },

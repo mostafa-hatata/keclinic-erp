@@ -25,6 +25,7 @@ export function TutorialGrid({ locale }: { locale: Locale }) {
                     <Play className="size-6 translate-x-0.5 fill-current" />
                   </span>
                 </span>
+                {!t.voiced && <span className="absolute bottom-2 start-2 rounded-md bg-night/80 px-1.5 py-0.5 text-[11px] font-medium text-white">{d.captionsOnly}</span>}
                 <span className="absolute bottom-2 end-2 rounded-md bg-night/80 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
                   {`${new Intl.NumberFormat(tag).format(Math.floor(t.seconds / 60))}:${new Intl.NumberFormat(tag, { minimumIntegerDigits: 2 }).format(t.seconds % 60)}`}
                 </span>
