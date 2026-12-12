@@ -2,12 +2,13 @@
 /**
  * Pricing: three plans side by side (freelance doctor, all-in clinic in the middle, flexible), the monthly
  * prices for Egypt and Saudi Arabia (both rendered; the switch shows one via `hidden`, hooks: data-country-switch,
- * data-country), and the AI add-on.
+ * data-country), the AI add-on and the marketing add-ons with their package discount.
  */
 import { useState } from "react";
-import { Check, Sparkles, Stethoscope } from "lucide-react";
+import { Check, Rocket, Sparkles, Stethoscope } from "lucide-react";
 import type { Dict } from "@/content/ar";
-import { PRICES, money, type Country } from "@/content/pricing";
+import { MARKETING_DISCOUNTS, MARKETING_TOOLS, PRICES, money, type Country } from "@/content/pricing";
+import { intlTag } from "@/lib/site";
 import { FREELANCE, freelanceCopy } from "@/content/pricing-freelance";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { BorderBeam } from "@/components/magic/border-beam";
@@ -29,6 +30,9 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
     </>
   );
   const m = (n: number, c: Country) => money(n, c, locale);
+  const mk = t.marketing;
+  const num = (n: number) => n.toLocaleString(intlTag(locale));
+  const pct = (n: number) => (locale === "ar" ? `${num(n)}٪` : `${n}%`);
   return (
     <>
       <div data-country-switch className="relative z-10 mx-auto mb-12 flex w-fit flex-wrap items-center justify-center gap-2 rounded-full border border-line bg-white py-1 ps-4 pe-1 text-sm shadow-lg shadow-black/5">
@@ -110,6 +114,32 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
           <div className="text-end">
             <p className="text-2xl font-semibold text-violet-700"><By v={(c) => m(PRICES[c].aiPerDoctor, c)} /></p>
             <p className="text-sm text-muted">{t.ai.perDoctor}</p>
+          </div>
+        </div>
+      </BlurFade>
+      <BlurFade delay={0.1}>
+        <div id="marketing" className="card mx-auto mt-6 max-w-6xl scroll-mt-24 p-7">
+          <div className="max-w-2xl">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Rocket className="size-5 text-brand-600" />{mk.title}</h2>
+            <p className="mt-2 text-sm text-muted">{mk.body}</p>
+          </div>
+          <ul className="mt-6 grid gap-x-8 gap-y-2.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {MARKETING_TOOLS.map((k) => (
+              <li key={k} className="flex items-baseline justify-between gap-3 border-b border-dashed border-line pb-2">
+                <span className="flex items-center gap-2"><Check className="size-4 shrink-0 self-center text-emerald-600" />{mk.tools[k]}</span>
+                <span className="whitespace-nowrap font-semibold tabular-nums"><By v={(c) => m(PRICES[c].marketing[k], c)} /><span className="text-xs font-normal text-muted">{mk.perMonth}</span></span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-brand-50/70 p-4">
+            <p className="text-sm font-semibold">{mk.discountTitle}</p>
+            {MARKETING_DISCOUNTS.map((d) => (
+              <span key={d.min} className="rounded-full bg-white px-3 py-1 text-sm font-medium text-emerald-700 shadow-sm">{mk.tier.replace("{n}", num(d.min)).replace("{pct}", pct(d.pct))}</span>
+            ))}
+            <span className="rounded-full bg-ink px-3 py-1 text-sm font-medium text-white shadow-sm">
+              {mk.all}: <By v={(c) => m(PRICES[c].marketingBundle, c)} />{mk.perMonth}{" "}
+              <span className="text-white/60 line-through decoration-white/40"><By v={(c) => m(Object.values(PRICES[c].marketing).reduce((a, b) => a + b, 0), c)} /></span>
+            </span>
           </div>
         </div>
       </BlurFade>

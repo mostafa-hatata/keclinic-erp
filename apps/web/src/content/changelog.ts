@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-12",
+    features: ["marketing"],
+    ar: {
+      title: "خصم على أدوات التسويق، وأسعارها في صفحة الأسعار",
+      body: "كل ما تشغّل أدوات تسويق أكتر، تدفع أقل: خصم ١٥٪ على ٣ أدوات أو أكتر، و٢٥٪ على ٥ أو أكتر، والعشرة مع بعض بـ ٦٩٩ ج.م. وسعر كل أداة بقى موجود في صفحة الأسعار.",
+      points: ["خصم ١٥٪ من ٣ أدوات و٢٥٪ من ٥ أدوات", "الخصم بيظهر في صفحة التسويق وفي الفاتورة", "سعر كل أداة في صفحة الأسعار لمصر والسعودية"],
+    },
+    en: {
+      title: "A discount on marketing tools, and their prices on the pricing page",
+      body: "The more marketing tools you turn on, the less you pay: 15% off with 3 or more, 25% off with 5 or more, and all ten for EGP 699. Every tool's price is now on the pricing page.",
+      points: ["15% off from 3 tools, 25% off from 5 tools", "The discount shows on the marketing page and your bill", "Every tool's price on the pricing page, for Egypt and Saudi Arabia"],
+    },
+  },
+  {
+    date: "2026-12-12",
     features: ["website", "marketing"],
     ar: {
       title: "قسم التسويق: موقع لعيادتك و٩ أدوات تانية",
