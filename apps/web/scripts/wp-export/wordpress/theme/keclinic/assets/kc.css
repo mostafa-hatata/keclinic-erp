@@ -13,6 +13,8 @@ header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > div > a:not(.btn-brand) { co
 header[data-kc-dark]:not(.kc-solid) [data-kc-bar] > div > a:not(.btn-brand):hover { background-color: rgb(255 255 255 / .1); }
 header[data-kc-dark]:not(.kc-solid) [data-kc-burger] { color: #fff; }
 header[data-kc-dark]:not(.kc-solid) [data-kc-burger]:hover { background-color: rgb(255 255 255 / .1); }
+header[data-kc-dark]:not(.kc-solid) [data-kc-lang-btn] { color: rgb(255 255 255 / .75); }
+header[data-kc-dark]:not(.kc-solid) [data-kc-lang-btn]:hover { background-color: rgb(255 255 255 / .1); color: #fff; }
 header .kc-current { color: var(--color-ink, #0b0b10); font-weight: 500; }
 header[data-kc-dark]:not(.kc-solid) .kc-current { color: #fff; }
 [data-kc-trigger][aria-expanded="true"] svg { transform: rotate(180deg); }
