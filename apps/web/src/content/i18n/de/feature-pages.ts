@@ -106,7 +106,7 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
     title: "Vollständige Patientenprofile: Besuche, Rechnungen, Pakete und Quelle · KeClinic",
     description: "Alles über einen Patienten auf einer Seite: Besuche, Rechnungen, Pakete, offene Beträge, Ausfälle, Quelle, Patientenakte und Nachfass-Aufgaben, mit einem WhatsApp-Button, der den Chat öffnet.",
     faq: [
-      { q: "Kann ich meine Patienten aus Excel importieren?", a: "Ja. Schicken Sie uns Ihre Patienten- und Leistungsdatei, unser Team hilft beim Import." },
+      { q: "Kann ich meine Patienten aus Excel importieren?", a: "Ja. Auf der Seite „Patienten“ auf „Importieren“ tippen, Vorlage herunterladen oder Ihre alte Datei hochladen: Neue Patienten, Dubletten und Fehler sehen Sie vor dem Speichern. Dubletten werden über die Handynummer erkannt, auch wenn sie anders geschrieben ist. Unser Team hilft auch gern." },
       { q: "Wie funktioniert die Suche?", a: "Nach Name oder Telefonnummer, von überall in der App." },
     ],
   },

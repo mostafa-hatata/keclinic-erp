@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-12",
+    features: ["patients"],
+    ar: {
+      title: "ضيف مرضاك القدام من Excel، وصدّرهم في أي وقت",
+      body: "من صفحة المرضى اضغط «استيراد»: نزّل التيمبليت أو ارفع ملفك القديم، وهتشوف كل صف قبل ما يتحفظ. ومن «تصدير» تنزّل كل مرضاك في ملف Excel أو CSV.",
+      points: ["تيمبليت Excel وCSV جاهز، والاسم والموبايل بس إجباريين", "الأرقام المصرية والسعودية بأي شكل: بالصفر، بكود الدولة، أو بأرقام عربي", "المكرر بيتعرف بالموبايل، وتختار تسيبه أو تكمّل خاناته الفاضية", "لحد ٥٠٠٠ مريض في الملف الواحد"],
+    },
+    en: {
+      title: "Bring your existing patients in from Excel, and export them any time",
+      body: "On the Patients page press Import: download the template or upload your old file, and you see every row before it's saved. Export downloads all your patients as Excel or CSV.",
+      points: ["A ready Excel and CSV template; only name and mobile are required", "Egyptian and Saudi numbers in any form: with the 0, the country code or Arabic digits", "Duplicates are matched by mobile; leave them or fill their empty fields", "Up to 5,000 patients per file"],
+    },
+  },
+  {
+    date: "2026-12-12",
     features: ["marketing"],
     ar: {
       title: "خصم على أدوات التسويق، وأسعارها في صفحة الأسعار",

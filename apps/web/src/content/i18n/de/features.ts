@@ -72,7 +72,7 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     eyebrow: "Patienten",
     title: "Ein vollständiges Profil für jeden Patienten",
     body: "Besuche, Rechnungen, Pakete, offene Beträge und Ausfälle, woher der Patient am ersten Tag kam, dazu Patientenakte und Nachfass-Aufgaben. Ein WhatsApp-Button öffnet sofort den Chat.",
-    bullets: ["Schnellsuche nach Name oder Telefon", "Patientenquelle (Anzeige, Empfehlung, ohne Termin)", "Vollständiger Verlauf von Besuchen und Rechnungen", "Recall-Datum und offene Aufgaben im Profil", "Ein wichtiger Hinweis und Tags (VIP, Rollstuhl, ängstlich …), die das ganze Team sieht, auch am Empfang"],
+    bullets: ["Schnellsuche nach Name oder Telefon", "Patientenquelle (Anzeige, Empfehlung, ohne Termin)", "Vollständiger Verlauf von Besuchen und Rechnungen", "Recall-Datum und offene Aufgaben im Profil", "Ein wichtiger Hinweis und Tags (VIP, Rollstuhl, ängstlich …), die das ganze Team sieht, auch am Empfang", "Bestehende Patienten aus Excel oder CSV mit fertiger Vorlage übernehmen, Dubletten und Fehler vor dem Speichern sehen", "Alle Patienten jederzeit als Excel oder CSV exportieren"],
   },
   team: {
     eyebrow: "Team & Provisionen",
