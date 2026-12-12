@@ -1,4 +1,7 @@
 /** Texts for the medical history, charts, photos and AI assistant. */
+import { withFallback } from "./locale";
+import { ruMedical } from "./i18n/ru/medical";
+import { deMedical } from "./i18n/de/medical";
 const ar = {
   title: "التاريخ المرضي",
   brief: "قبل ما تدخل للمريض",
@@ -331,5 +334,5 @@ const en: typeof ar = {
   },
 };
 
-export const medDictionaries = { ar, en };
+export const medDictionaries = { ar, en, ru: withFallback(en, ruMedical), de: withFallback(en, deMedical) };
 export type MedDict = typeof ar;

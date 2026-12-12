@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { BarChart3, FileText, HandCoins, PiggyBank, TrendingUp, AlertCircle, Percent } from "lucide-react";
 import { db, financeReport } from "@keclinic/db";
@@ -30,7 +31,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   // fill every day of the range so the line has no gaps
   const byDay = new Map(rep.daily.map((d) => [d.day, d.total]));
   const days: { label: string; value: number }[] = [];
-  const dayFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const dayFmt = new Intl.DateTimeFormat(intlTag(locale), { day: "numeric", month: "short", timeZone: "UTC" });
   for (let d = fromDay; d <= today && days.length < 400; d = addDays(d, 1)) {
     days.push({ label: dayFmt.format(new Date(`${d}T12:00:00Z`)), value: byDay.get(d) ?? 0 });
   }
@@ -52,7 +53,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <StatCard label={rp.collected} value={rep.collected} currency={cur} locale={locale} icon={TrendingUp} tone="good" beam />
         <StatCard label={rp.outstanding} value={rep.outstanding} currency={cur} locale={locale} icon={AlertCircle} tone="warn" href="/finance/invoices?s=unpaid" />
         <StatCard label={rp.expenses} value={rep.expenses} currency={cur} locale={locale} icon={HandCoins} tone="bad" />
-        <StatCard label={rp.net} value={rep.net} currency={cur} locale={locale} icon={PiggyBank} tone="info" hint={rep.discounts > 0 ? <span className="inline-flex items-center gap-1"><Percent className="size-3" />{rp.discounts}: {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(rep.discounts)}</span> : undefined} />
+        <StatCard label={rp.net} value={rep.net} currency={cur} locale={locale} icon={PiggyBank} tone="info" hint={rep.discounts > 0 ? <span className="inline-flex items-center gap-1"><Percent className="size-3" />{rp.discounts}: {new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(rep.discounts)}</span> : undefined} />
       </div>
 
       <Section title={rp.daily}>

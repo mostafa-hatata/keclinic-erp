@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useId, useMemo, useState } from "react";
 
 /**
@@ -9,7 +10,7 @@ import { useId, useMemo, useState } from "react";
 type Fmt = { currency?: string; locale: string };
 function useFmt({ currency, locale }: Fmt) {
   return useMemo(() => {
-    const f = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { style: currency ? "currency" : "decimal", currency, maximumFractionDigits: 0 });
+    const f = new Intl.NumberFormat(intlTag(locale), { style: currency ? "currency" : "decimal", currency, maximumFractionDigits: 0 });
     return (n: number) => f.format(n);
   }, [currency, locale]);
 }

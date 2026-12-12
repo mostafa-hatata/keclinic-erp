@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
@@ -34,8 +35,8 @@ export default async function ReschedulePage({ params, searchParams }: { params:
   const date = isDateString(sp.date) && days.includes(sp.date) ? sp.date : days[0]!;
   const duration = Math.max(5, Math.round((a.a.endsAt.getTime() - a.a.startsAt.getTime()) / 60_000));
   const slots = (await daySlots(ctx.p.organizationId, tz, date, duration, [a.a.providerUserId], a.a.id, a.a.workplaceId ?? undefined)).get(a.a.providerUserId) ?? [];
-  const dayLabel = (x: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(`${x}T12:00:00Z`));
-  const timeLabel = (m: number) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).format(new Date(`2000-01-01T${hhmm(m)}:00Z`));
+  const dayLabel = (x: string) => new Intl.DateTimeFormat(intlTag(locale), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(`${x}T12:00:00Z`));
+  const timeLabel = (m: number) => new Intl.DateTimeFormat(intlTag(locale), { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).format(new Date(`2000-01-01T${hhmm(m)}:00Z`));
 
   return (
     <PublicShell clinic={ctx.clinic} langLabel={t.common.language} footer={f.booking.poweredBy}>

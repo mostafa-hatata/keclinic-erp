@@ -1,3 +1,4 @@
+import { intlTag, pick } from "@/lib/locale";
 import Link from "next/link";
 import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import {
@@ -151,7 +152,7 @@ export default async function Dashboard() {
   ];
 
   const byDay = new Map(daily.map((d) => [d.day, Number(d.v)]));
-  const dayFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const dayFmt = new Intl.DateTimeFormat(intlTag(locale), { day: "numeric", month: "short", timeZone: "UTC" });
   const series = Array.from({ length: 14 }, (_, i) => addDays(from14, i)).map((d) => ({ label: dayFmt.format(new Date(`${d}T12:00:00Z`)), value: byDay.get(d) ?? 0 }));
   const month = Number(payMonth?.v ?? 0);
   const prev = Number(payPrev?.v ?? 0);
@@ -159,10 +160,15 @@ export default async function Dashboard() {
   const low = levels.filter((l) => l.low);
   const noShowRate = noShow && noShow.total > 0 ? Math.round((noShow.missed / noShow.total) * 100) : 0;
   const hour = Math.floor(minutesInZone(new Date(), tz) / 60);
-  const hello = locale === "ar" ? (hour < 12 ? "صباح الخير" : "مساء الخير") : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const hello = pick(locale, {
+    ar: hour < 12 ? "صباح الخير" : "مساء الخير",
+    en: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+    ru: hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер",
+    de: hour < 12 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend",
+  });
   const active = schedule.filter((s) => s.status !== "cancelled");
   const doneCount = schedule.filter((s) => s.status === "completed").length;
-  const dateLabel = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(new Date());
+  const dateLabel = new Intl.DateTimeFormat(intlTag(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(new Date());
 
   type Act = { key: string; at: Date; icon: typeof Wallet; tone: string; text: string; sub: string; href: string };
   const activity: Act[] = [

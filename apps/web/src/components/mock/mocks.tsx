@@ -3,6 +3,7 @@
  * Product illustrations drawn in HTML (no screenshots to keep fresh). They mirror the real app's screens
  * closely enough to explain each module; every one carries a caption saying the numbers are examples.
  */
+import type { Locale } from "@/lib/site";
 import { motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, Ban, Boxes, CalendarCheck2, Check, CheckCheck, MessageCircle, Package, ShieldCheck, TrendingUp, UserRound } from "lucide-react";
 import type { Dict } from "@/content/ar";
@@ -357,7 +358,7 @@ export const moduleMocks = {
   team: RolesMock,
 } as const;
 
-export function ModuleMock({ id, m, l }: { id: string; m: M; l: "ar" | "en" }) {
+export function ModuleMock({ id, m, l }: { id: string; m: M; l: Locale }) {
   const More = moreMocks[id as keyof typeof moreMocks];
   if (More) return <More l={l} />;
   const Mock = moduleMocks[id as keyof typeof moduleMocks] ?? CalendarMock;

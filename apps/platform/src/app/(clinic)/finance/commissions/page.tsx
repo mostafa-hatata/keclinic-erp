@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Percent } from "lucide-react";
 import { db, doctorCommissions } from "@keclinic/db";
@@ -28,7 +29,7 @@ export default async function CommissionsPage({ searchParams }: { searchParams: 
   const total = rows.reduce((s, r) => s + r.commission, 0);
   const Prev = dir === "rtl" ? ChevronRight : ChevronLeft;
   const Next = dir === "rtl" ? ChevronLeft : ChevronRight;
-  const label = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-15T12:00:00Z`));
+  const label = new Intl.DateTimeFormat(intlTag(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-15T12:00:00Z`));
 
   return (
     <div className="space-y-6">

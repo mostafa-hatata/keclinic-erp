@@ -1,10 +1,11 @@
 @import "tailwindcss";
 @import "@fontsource-variable/readex-pro";
+@import "@fontsource-variable/inter";
 
 /* KeClinic brand: the amber/gold of the KeFamily KeClinic page, on warm neutrals.
    Dark "ink" sections follow the sister sites (KePixel, KeChat, KeMarq). */
 @theme {
-  --font-sans: "Readex Pro Variable", "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-sans: "Readex Pro Variable", "Readex Pro", "Inter Variable", "Segoe UI", Tahoma, system-ui, sans-serif;
   --color-brand-50: #fffbeb;
   --color-brand-100: #fef3c7;
   --color-brand-200: #fde68a;
@@ -146,4 +147,9 @@ html[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
   & table { @apply w-full border-collapse text-sm; }
   & th { @apply bg-stone-50 px-4 py-3 text-start font-semibold text-ink; }
   & td { @apply border-t border-line px-4 py-3 align-top; }
+}
+
+/* Readex Pro has no Cyrillic: Russian pages use Inter throughout so Latin and Cyrillic letters match. */
+html:lang(ru) {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
 }

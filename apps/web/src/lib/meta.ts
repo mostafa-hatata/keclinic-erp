@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { Dict } from "@/content/ar";
-import { href, ogImage, SITE_URL, type Locale } from "./site";
+import { href, languages, ogImage, SITE_URL, type Locale } from "./site";
+
+const OG_LOCALE: Record<Locale, string> = { ar: "ar_EG", en: "en_US", ru: "ru_RU", de: "de_DE" };
 
 type Extra = {
   /** "article" for blog posts. */
@@ -8,7 +10,7 @@ type Extra = {
   publishedTime?: string;
   modifiedTime?: string;
   /** Alternates for pages that only exist in one language. Defaults to both. */
-  languages?: Partial<Record<"ar" | "en" | "x-default", string>>;
+  languages?: Partial<Record<Locale | "x-default", string>>;
 };
 
 /** Title, description, canonical, hreflang, Open Graph (with a 1200×630 image) and Twitter card for one page. */
@@ -22,7 +24,7 @@ export function pageMeta(d: Dict, path: string, m?: { title: string; description
     description,
     alternates: {
       canonical: href(l, path),
-      languages: x.languages ?? { ar: href("ar", path), en: href("en", path), "x-default": href("ar", path) },
+      languages: x.languages ?? languages(path),
       types: path.startsWith("/blog") ? { "application/rss+xml": href(l, "/blog/rss.xml") } : undefined,
     },
     openGraph: {
@@ -30,8 +32,8 @@ export function pageMeta(d: Dict, path: string, m?: { title: string; description
       description,
       url: href(l, path),
       siteName: "KeClinic",
-      locale: l === "ar" ? "ar_EG" : "en_US",
-      alternateLocale: l === "ar" ? ["en_US"] : ["ar_EG", "ar_SA"],
+      locale: OG_LOCALE[l],
+      alternateLocale: (Object.keys(OG_LOCALE) as Locale[]).filter((x) => x !== l).map((x) => OG_LOCALE[x]),
       type: x.type ?? "website",
       images: [image],
       ...(x.type === "article" ? { publishedTime: x.publishedTime, modifiedTime: x.modifiedTime ?? x.publishedTime, authors: [`${SITE_URL}${href(l, "/")}`] } : {}),

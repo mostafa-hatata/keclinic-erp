@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Check, Clock, MapPin, MessageCircle, Stethoscope, UserRound } from "lucide-react";
@@ -68,8 +69,8 @@ export default async function BookPage({ params, searchParams }: { params: Promi
     return `?${p.toString()}`;
   };
   const svcName = (s: (typeof services)[number]) => (locale === "ar" ? s.nameAr : s.nameEn);
-  const dfmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
-  const timeLabel = (min: number) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(min / 60), min % 60)));
+  const dfmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlTag(locale), { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  const timeLabel = (min: number) => new Intl.DateTimeFormat(intlTag(locale), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(min / 60), min % 60)));
 
   const Step = ({ n, title, done, change }: { n: number; title: string; done?: string; change?: string }) => (
     <div className="flex items-center justify-between gap-3">

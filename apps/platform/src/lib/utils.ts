@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -7,7 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatMoney(value: string | number | null | undefined, currency: string, locale: string, exact = false) {
   const n = typeof value === "string" ? Number(value) : (value ?? 0);
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  return new Intl.NumberFormat(intlTag(locale), {
     style: "currency",
     currency,
     maximumFractionDigits: exact ? 2 : 0,
@@ -16,16 +17,16 @@ export function formatMoney(value: string | number | null | undefined, currency:
 }
 
 export function formatNumber(value: string | number | null | undefined, locale: string) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 }).format(Number(value ?? 0));
+  return new Intl.NumberFormat(intlTag(locale), { maximumFractionDigits: 2 }).format(Number(value ?? 0));
 }
 
 export function formatDate(d: Date | string, timeZone: string, locale: string) {
   const date = typeof d === "string" ? new Date(d.length === 10 ? `${d}T12:00:00Z` : d) : d;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { timeZone, day: "numeric", month: "short", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(intlTag(locale), { timeZone, day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
 export function formatDateTime(d: Date, timeZone: string, locale: string) {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(intlTag(locale), {
     timeZone,
     weekday: "short",
     day: "numeric",
@@ -36,7 +37,7 @@ export function formatDateTime(d: Date, timeZone: string, locale: string) {
 }
 
 export function formatTime(d: Date, timeZone: string, locale: string) {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(intlTag(locale), {
     timeZone,
     hour: "numeric",
     minute: "2-digit",

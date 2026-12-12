@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Info, MessageCircle, Phone, Stethoscope, Wallet } from "lucide-react";
 import { PageHeader, Section } from "@/components/ui/page-header";
@@ -121,7 +122,7 @@ export default async function KeChatPage({ searchParams }: { searchParams: Promi
               <ol className="space-y-4 p-5">
                 {d.steps.map((s, n) => (
                   <li key={n} className="flex gap-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-500 text-sm font-bold text-white">{(n + 1).toLocaleString(locale === "ar" ? "ar-EG" : "en")}</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-500 text-sm font-bold text-white">{(n + 1).toLocaleString(intlTag(locale))}</span>
                     <div><p className="font-semibold">{s.t}</p><p className="text-sm text-muted">{s.h}</p></div>
                   </li>
                 ))}

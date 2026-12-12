@@ -2,6 +2,7 @@
  * What onboarding sets up from the four answers (who, specialty, team size, hours).
  * Pure, so the wizard can preview it and the server action can apply the same plan.
  */
+import type { Locale } from "@/lib/locale";
 import type { Weekday } from "@keclinic/db/schema";
 
 export const TEAM_SIZES = ["solo", "small", "medium", "large"] as const;
@@ -44,7 +45,7 @@ export function planSetup(input: {
   specialties: string[];
   team?: TeamSize;
   preset: HourPreset;
-  locale: "ar" | "en";
+  locale: Locale;
 }): SetupPlan {
   const solo = input.kind === "solo";
   const team = input.team ?? "solo";

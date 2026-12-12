@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import { and, eq, gt } from "drizzle-orm";
 import { BadgeCheck, Building2, KeyRound, MonitorSmartphone, Palette, UserRound } from "lucide-react";
 import { db, schema } from "@keclinic/db";
@@ -23,7 +24,7 @@ export default async function ProfilePage() {
     db.select({ id: schema.session.id }).from(schema.session).where(and(eq(schema.session.userId, u.id), gt(schema.session.expiresAt, new Date()))),
   ]);
   const hasPassword = accounts.some((x) => x.provider === "credential");
-  const nf = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   const initials = u.name.split(/\s+/).map((w) => w.charAt(0)).slice(0, 2).join("");
   const roleName = (r: string) => r.split(",").map((x) => p.roles[x.trim()] ?? x).join("، ");
 

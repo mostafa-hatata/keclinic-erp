@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BarChart3, CheckCircle2, Info, Lock } from "lucide-react";
 import { PageHeader, Section } from "@/components/ui/page-header";
@@ -26,7 +27,7 @@ export default async function KePixelPage({ searchParams }: { searchParams: Prom
   const inMarket = (kepixel.markets as readonly Market[]).includes(ctx.settings.country as Market);
   const conns = kepixel.live ? await connectionsFor(ctx.orgId, "kepixel") : [];
   const stats = await Promise.all(conns.map((c) => eventStats(c.id)));
-  const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en", { dateStyle: "medium", timeStyle: "short", timeZone: ctx.settings.timezone });
+  const fmt = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium", timeStyle: "short", timeZone: ctx.settings.timezone });
 
   return (
     <div className="space-y-6">
@@ -87,7 +88,7 @@ export default async function KePixelPage({ searchParams }: { searchParams: Prom
             <ol className="space-y-4 p-5">
               {d.steps.map((s, n) => (
                 <li key={n} className="flex gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">{(n + 1).toLocaleString(locale === "ar" ? "ar-EG" : "en")}</span>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">{(n + 1).toLocaleString(intlTag(locale))}</span>
                   <div><p className="font-semibold">{s.t}</p><p className="text-sm text-muted">{s.h}</p></div>
                 </li>
               ))}

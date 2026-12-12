@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useActionState, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { ActionResult } from "@/server/actions/clinic";
@@ -22,7 +23,7 @@ export function MaterialsEditor(props: {
   const [rows, setRows] = useState<Row[]>(() => props.initial.map((it, i) => ({ key: i, productId: it.productId, quantity: String(it.quantity) })));
   const [next, setNext] = useState(props.initial.length);
   const byId = new Map(props.products.map((p) => [p.id, p]));
-  const money = (v: number) => new Intl.NumberFormat(props.locale === "ar" ? "ar-EG" : "en-GB", { style: "currency", currency: props.currency, maximumFractionDigits: 2 }).format(v);
+  const money = (v: number) => new Intl.NumberFormat(intlTag(props.locale), { style: "currency", currency: props.currency, maximumFractionDigits: 2 }).format(v);
   const cost = rows.reduce((s, r) => s + (byId.get(r.productId)?.cost ?? 0) * (Number(r.quantity) || 0), 0);
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const add = () => {

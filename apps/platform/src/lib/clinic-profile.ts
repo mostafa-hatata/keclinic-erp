@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import type { ClinicProfile, Weekday } from "@keclinic/db/schema";
 
 /** The week as clinics in Egypt and Saudi Arabia count it. */
@@ -7,7 +8,7 @@ export const WEEKDAYS: Weekday[] = ["sat", "sun", "mon", "tue", "wed", "thu", "f
 export function formatHour(hhmm: string, locale: string) {
   const [h, m] = hhmm.split(":").map(Number);
   const d = new Date(Date.UTC(2026, 0, 1, h, m));
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(d);
+  return new Intl.DateTimeFormat(intlTag(locale), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(d);
 }
 
 /** Days grouped for display: consecutive days with the same hours share a line. */

@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { cookies } from "next/headers";
@@ -236,7 +237,7 @@ export default async function ClinicLayout({ children }: { children: React.React
       }}
       theme={theme}
       themeLabels={ad.theme}
-      helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(locale === "ar" ? "محتاج مساعدة في كي كلينك" : "I need help with KeClinic")}`}
+      helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(pick(locale, { ar: "محتاج مساعدة في كي كلينك", en: "I need help with KeClinic", ru: "Мне нужна помощь с KeClinic", de: "Ich brauche Hilfe mit KeClinic" }))}`}
     >
       <ClinicAnnouncements country={ctx.settings.country} locale={locale} />
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>

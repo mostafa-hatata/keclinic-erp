@@ -1,4 +1,7 @@
 /** Texts for the front desk, team, commissions, online booking and patient portal. */
+import { withFallback } from "./locale";
+import { ruFront } from "./i18n/ru/front";
+import { deFront } from "./i18n/de/front";
 const ar = {
   nav: { reception: "الاستقبال", myDay: "يومي", team: "الفريق", commissions: "عمولات الدكاترة", booking: "صفحة الحجز" },
   roles: { owner: "صاحب العيادة", admin: "مدير", doctor: "دكتور", nurse: "تمريض / مساعد", reception: "استقبال", accountant: "محاسب" } as Record<string, string>,
@@ -352,4 +355,4 @@ const en: FrontDict = {
   },
 };
 
-export const frontDictionaries = { ar, en };
+export const frontDictionaries = { ar, en, ru: withFallback(en, ruFront), de: withFallback(en, deFront) };

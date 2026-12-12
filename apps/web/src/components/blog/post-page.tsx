@@ -4,7 +4,7 @@ import type { Dict } from "@/content/ar";
 import { categories, partners, readingMinutes, relatedPosts, renderBody, type Post } from "@/content/blog";
 import { article, faqPage } from "@/lib/schema";
 import { formatDate } from "@/lib/format";
-import { appLinks, DEMO_URL, href, SITE_URL, waLink, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, href, SITE_URL, waLink, type Locale, blogLocale } from "@/lib/site";
 import { Faq } from "@/components/site/faq";
 import { Shell } from "@/components/site/shell";
 import { PostCard } from "./post-card";
@@ -12,13 +12,14 @@ import { PostCard } from "./post-card";
 /** One article: breadcrumbs, title and meta, table of contents, body, FAQ, sister-product box, CTA, related. */
 export function PostPage({ d, p }: { d: Dict; p: Post }) {
   const l = d.locale as Locale;
+  const bl = blogLocale(l);
   const b = d.blog;
-  const c = p[l];
-  const cat = categories[p.category][l];
+  const c = p[bl];
+  const cat = categories[p.category][bl];
   const partner = p.partner ? partners[p.partner] : undefined;
   const path = `/blog/${p.slug}`;
   const { html, toc } = renderBody(c.body, SITE_URL);
-  const minutes = readingMinutes(c.body, l);
+  const minutes = readingMinutes(c.body, bl);
   const words = c.body.split(/\s+/).filter(Boolean).length;
   const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
   const ld = [
@@ -77,7 +78,7 @@ export function PostPage({ d, p }: { d: Dict; p: Post }) {
                 <span className={`grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-sm font-bold text-white ${partner.tone}`} dir="ltr">{partner.name.slice(0, 2).toUpperCase()}</span>
                 <div className="flex-1">
                   <p className="text-xs font-medium text-muted">{b.partner(partner.name)}</p>
-                  <p className="mt-1 text-sm leading-relaxed">{partner[l]}</p>
+                  <p className="mt-1 text-sm leading-relaxed">{partner[bl]}</p>
                 </div>
                 <a href={partner.url} target="_blank" rel="noopener" className="btn-outline shrink-0">
                   {b.partnerCta(partner.name)}

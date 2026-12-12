@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { FolderLock } from "lucide-react";
 import { EmptyState, PageHeader, Section } from "@/components/ui/page-header";
@@ -11,7 +12,7 @@ export default async function SharedPage() {
   const [{ ctx }, { locale }] = await Promise.all([requireDoctorHub(), getI18n()]);
   const d = freelanceDict[locale].shared;
   const rows = await activeSharesFor(ctx.user.id);
-  const date = (x: Date) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium" }).format(x);
+  const date = (x: Date) => new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" }).format(x);
   return (
     <div className="space-y-6">
       <PageHeader title={d.title} subtitle={d.subtitle} icon={FolderLock} />
