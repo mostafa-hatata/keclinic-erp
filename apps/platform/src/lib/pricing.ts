@@ -65,11 +65,31 @@ export const PRICES = {
   { currency: string; fixed: number; flexCore: number; modules: Record<string, number>; aiPerDoctor: number; marketing: Record<MarketingFeature, number>; marketingBundle: number }
 >;
 
-/** Monthly cost of the marketing add-ons a clinic has on: the bundle price once it is cheaper. */
-export function marketingCost(country: Country, active: readonly MarketingFeature[]) {
+/**
+ * Marketing package discount: the more tools a clinic turns on, the less each costs.
+ * 3+ tools: 15% off, 5+ tools: 25% off, all ten: the bundle price. Keep in step with apps/web/src/content/pricing.ts.
+ */
+export const MARKETING_DISCOUNTS = [
+  { min: 5, pct: 25 },
+  { min: 3, pct: 15 },
+] as const;
+
+export function marketingDiscountPct(count: number): number {
+  return MARKETING_DISCOUNTS.find((t) => count >= t.min)?.pct ?? 0;
+}
+
+/** Price breakdown of the marketing add-ons a clinic has on: list sum, discount and what it pays. */
+export function marketingQuote(country: Country, active: readonly MarketingFeature[]) {
   const p = PRICES[country];
   const sum = active.reduce((s, k) => s + p.marketing[k], 0);
-  return Math.min(sum, p.marketingBundle);
+  const pct = marketingDiscountPct(active.length);
+  const total = Math.min(Math.round((sum * (100 - pct)) / 100), p.marketingBundle);
+  return { sum, pct, total, saved: sum - total };
+}
+
+/** Monthly cost of the marketing add-ons a clinic has on, after the package discount (never above the bundle). */
+export function marketingCost(country: Country, active: readonly MarketingFeature[]) {
+  return marketingQuote(country, active).total;
 }
 
 /** Max AI spend per doctor per month in USD: 5% of the add-on price (149 EGP ≈ $2.98 at 50 EGP/USD, 29 SAR ≈ $7.7). */

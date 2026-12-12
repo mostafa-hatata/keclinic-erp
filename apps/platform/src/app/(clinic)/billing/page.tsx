@@ -9,7 +9,7 @@ import { accountDict } from "@/lib/dict-account";
 import { roleHas } from "@/lib/freelance";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
-import { PRICES, formatPrice, marketingCost } from "@/lib/pricing";
+import { PRICES, formatPrice, marketingQuote } from "@/lib/pricing";
 import { marketingDict } from "@/lib/dict-marketing";
 import { FREELANCE_PRICES } from "@/lib/pricing-freelance";
 import { MARKETING_FEATURES, OPTIONAL_MODULES } from "@/server/plans";
@@ -43,7 +43,8 @@ export default async function BillingPage() {
   const planCost = ctx.planType === "fixed" ? pr.fixed : pr.flexCore + enabled.reduce((sum, m) => sum + pr.modules[m], 0);
   const aiCost = aiOn ? pr.aiPerDoctor * doctors : 0;
   const mktOn = MARKETING_FEATURES.filter((k) => ctx.features.has(k));
-  const mktCost = marketingCost(country, mktOn);
+  const mktQuote = marketingQuote(country, mktOn);
+  const mktCost = mktQuote.total;
   const md = marketingDict[locale];
   const estimate = planCost + aiCost + mktCost;
   const iAmDoctor = ctx.memberships.some((m) => roleHas(m.role, "doctor"));
@@ -133,6 +134,7 @@ export default async function BillingPage() {
                 {mktOn.map((k) => <li key={k} className="badge bg-brand-50 text-brand-800">{md.tools[k].name} · {money(pr.marketing[k])}</li>)}
               </ul>
             )}
+            {mktQuote.saved > 0 && <p className="mt-2 text-sm text-emerald-700">{md.hub.discountNow(locale === "ar" ? `${Math.round((mktQuote.saved / mktQuote.sum) * 100).toLocaleString("ar-EG")}٪` : `${Math.round((mktQuote.saved / mktQuote.sum) * 100)}%`, money(mktQuote.saved))}</p>}
             <Link href="/marketing" className="btn-outline mt-4 text-xs">{md.hub.open}</Link>
           </section>
         </div>
