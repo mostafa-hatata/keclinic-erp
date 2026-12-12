@@ -15,6 +15,8 @@ import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { accountDict } from "@/lib/dict-account";
+import { marketingDict } from "@/lib/dict-marketing";
+import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { getI18n } from "@/lib/i18n";
@@ -161,6 +163,17 @@ export default async function ClinicLayout({ children }: { children: React.React
             items: [
               { href: "/promos", label: xd.nav.promos, icon: "promos" as const },
               { href: "/loyalty", label: xd.nav.loyalty, icon: "loyalty" as const },
+            ],
+          },
+        ]
+      : []),
+    ...(can(r, "crm", "read") || can(r, "settings", "update")
+      ? [
+          {
+            label: marketingDict[locale].group,
+            items: [
+              { href: "/marketing", label: marketingDict[locale].hubNav, icon: "marketing" as const },
+              ...MARKETING_TOOLS.filter((x) => f.has(x.key)).map((x) => ({ href: x.href, label: marketingDict[locale].tools[x.key].name, icon: x.key })),
             ],
           },
         ]

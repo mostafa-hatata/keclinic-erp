@@ -1,7 +1,7 @@
 import { intlTag, pick } from "@/lib/locale";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { BriefcaseMedical, Check, CreditCard, FileText, Gift, MessageCircle, Puzzle, Sparkles, WalletCards } from "lucide-react";
+import { BriefcaseMedical, Check, Rocket, CreditCard, FileText, Gift, MessageCircle, Puzzle, Sparkles, WalletCards } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { AiSettingsCard } from "@/components/medical/medical-record";
 import { PageHeader, Section } from "@/components/ui/page-header";
@@ -9,9 +9,10 @@ import { accountDict } from "@/lib/dict-account";
 import { roleHas } from "@/lib/freelance";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
-import { PRICES, formatPrice } from "@/lib/pricing";
+import { PRICES, formatPrice, marketingCost } from "@/lib/pricing";
+import { marketingDict } from "@/lib/dict-marketing";
 import { FREELANCE_PRICES } from "@/lib/pricing-freelance";
-import { OPTIONAL_MODULES } from "@/server/plans";
+import { MARKETING_FEATURES, OPTIONAL_MODULES } from "@/server/plans";
 import { requireClinic } from "@/server/tenant";
 import { PlanPicker } from "../settings/plan-picker";
 
@@ -41,7 +42,10 @@ export default async function BillingPage() {
   const aiOn = ctx.features.has("ai_assistant");
   const planCost = ctx.planType === "fixed" ? pr.fixed : pr.flexCore + enabled.reduce((sum, m) => sum + pr.modules[m], 0);
   const aiCost = aiOn ? pr.aiPerDoctor * doctors : 0;
-  const estimate = planCost + aiCost;
+  const mktOn = MARKETING_FEATURES.filter((k) => ctx.features.has(k));
+  const mktCost = marketingCost(country, mktOn);
+  const md = marketingDict[locale];
+  const estimate = planCost + aiCost + mktCost;
   const iAmDoctor = ctx.memberships.some((m) => roleHas(m.role, "doctor"));
   const prices = {
     fixed: `${money(pr.fixed)}${a.common.perMonth}`,
@@ -120,6 +124,16 @@ export default async function BillingPage() {
             <h3 className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4.5 text-emerald-600" />{b.whatsapp}</h3>
             <p className="mt-2 text-sm text-muted">{b.whatsappBody}</p>
             <Link href="/integrations/kechat" className="btn-outline mt-4 text-xs">{b.connectWhatsapp}</Link>
+          </section>
+          <section className="card p-5 md:col-span-2">
+            <h3 className="flex items-center gap-2 font-semibold"><Rocket className="size-4.5 text-brand-600" />{md.hub.title}</h3>
+            <p className="mt-2 text-sm text-muted">{mktOn.length ? md.hub.monthly(money(mktCost)) : md.hub.sub}</p>
+            {mktOn.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {mktOn.map((k) => <li key={k} className="badge bg-brand-50 text-brand-800">{md.tools[k].name} · {money(pr.marketing[k])}</li>)}
+              </ul>
+            )}
+            <Link href="/marketing" className="btn-outline mt-4 text-xs">{md.hub.open}</Link>
           </section>
         </div>
       </div>

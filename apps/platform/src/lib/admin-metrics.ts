@@ -1,5 +1,6 @@
 /** Pure helpers for the admin area: list-price MRR per clinic, locale formatting and time buckets. */
-import { PRICES, type Country } from "./pricing";
+import { MARKETING_FEATURES } from "@/server/plans";
+import { PRICES, marketingCost, type Country } from "./pricing";
 import { FREELANCE_PRICES } from "./pricing-freelance";
 
 /** The owner works on Cairo time: scheduling inputs in the admin area use it. */
@@ -29,22 +30,26 @@ export type PriceInput = {
   modules: readonly string[];
   aiOn: boolean;
   doctors: number;
+  /** Feature keys the clinic has on; marketing add-ons (mkt_*) among them are billed on top */
+  features?: Iterable<string>;
 };
 
 /**
  * What a clinic pays per month at today's list prices, in its own currency.
  * Same math as the clinic's own Plan & billing page; a suspended clinic pays nothing.
  */
-export function monthlyListPrice(c: PriceInput): { plan: number; ai: number; total: number; currency: string } {
+export function monthlyListPrice(c: PriceInput): { plan: number; ai: number; marketing: number; total: number; currency: string } {
   const pr = PRICES[c.country];
-  if (c.plan === "suspended") return { plan: 0, ai: 0, total: 0, currency: pr.currency };
+  if (c.plan === "suspended") return { plan: 0, ai: 0, marketing: 0, total: 0, currency: pr.currency };
   const doctors = Math.max(1, c.doctors);
   let plan: number;
   if (c.kind === "solo") plan = FREELANCE_PRICES[c.country].monthly;
   else if (c.planType === "flex") plan = pr.flexCore + MODULE_KEYS.filter((m) => c.modules.includes(m)).reduce((s, m) => s + pr.modules[m], 0);
   else plan = pr.fixed;
   const ai = c.aiOn ? pr.aiPerDoctor * (c.kind === "solo" ? 1 : doctors) : 0;
-  return { plan, ai, total: plan + ai, currency: pr.currency };
+  const on = new Set(c.features ?? []);
+  const marketing = marketingCost(c.country, MARKETING_FEATURES.filter((k) => on.has(k)));
+  return { plan, ai, marketing, total: plan + ai + marketing, currency: pr.currency };
 }
 
 /** Sum amounts per currency: { EGP: 1798, SAR: 349 } */

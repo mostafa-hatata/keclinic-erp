@@ -190,4 +190,20 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
       { q: "Erscheinen Anzahlungen in der Kasse?", a: "Ja. Bare Anzahlungen gehen in die offene Kassenschicht, und Barerstattungen werden daraus ausgezahlt." },
     ],
   },
+  website: {
+    title: "Praxis-Website: 5 Designs, Ihre Farben, Online-Buchung · KeClinic",
+    description: "Eine Praxis-Website in Minuten: 5 Designs, Markenfarben, Texte für Ihr Fachgebiet, Leistungen und Ärzte aus dem System, Online-Buchung und Anfragen direkt im CRM.",
+    faq: [
+      { q: "Muss ich die Texte selbst schreiben?", a: "Nein. Texte und FAQ passen sich Ihrem Fachgebiet an, Leistungen, Preise, Ärzte und Zeiten kommen aus dem System. Jeder Text lässt sich ändern." },
+      { q: "Wohin gehen Anfragen von der Website?", a: "Ins CRM als neuer Lead mit Quelle, und der Termin-Button führt zur Online-Buchung der Praxis." },
+    ],
+  },
+  marketing: {
+    title: "Marketing & Analysen für Praxen: Bewertungen, Links, Formulare, Rückgewinnung · KeClinic",
+    description: "10 Marketing-Werkzeuge und Berichte für Praxen: Google-Bewertungen, QR-Codes, Formulare, Posting-Kalender, Grüße, Patientenrückgewinnung und Analysen zu Quellen und Bindung.",
+    faq: [
+      { q: "Muss ich alle Werkzeuge kaufen?", a: "Nein. Jedes Werkzeug wird einzeln aktiviert, alle zehn zusammen kosten 699 EGP oder 249 SAR im Monat." },
+      { q: "Werden Nachrichten automatisch gesendet?", a: "Jede Nachricht öffnet sich in WhatsApp mit dem Namen des Patienten, und mit verbundenem KeChat lassen sich alle auf einmal senden." },
+    ],
+  },
 };
