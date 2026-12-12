@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, DoorOpen, PartyPopper, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, DoorOpen, PartyPopper, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
 import { intlTag } from "@/lib/locale";
 import { shellDictionaries } from "@/lib/dict-shell";
@@ -85,7 +85,7 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
     <AnimatePresence>
       {open && (
         <motion.div role="dialog" aria-modal="true" aria-labelledby="kc-guide-title" className="fixed inset-0 z-[65] grid place-items-center overflow-y-auto bg-night/60 p-3 backdrop-blur-sm sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="relative w-full max-w-3xl overflow-hidden rounded-3xl bg-surface shadow-2xl ring-1 ring-line" initial={{ scale: 0.97, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.97, y: 16 }}>
+          <motion.div className="relative w-full max-w-5xl overflow-hidden rounded-3xl bg-surface shadow-2xl ring-1 ring-line" initial={{ scale: 0.97, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.97, y: 16 }}>
             <div className="flex items-center gap-3 px-5 pt-4">
               <div className="flex flex-1 gap-1.5" aria-hidden>
                 {Array.from({ length: n + 2 }, (_, i) => (
@@ -103,19 +103,18 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={screen} {...slide} transition={{ duration: 0.22 }} className="p-5 sm:p-7">
+              <motion.div key={screen} {...slide} transition={{ duration: 0.22 }} className="p-4 sm:p-6">
                 {screen === 0 && (
-                  <div className="grid items-center gap-6 sm:grid-cols-[1.25fr_1fr]">
+                  <div className="grid gap-5">
                     <div className="overflow-hidden rounded-2xl ring-1 ring-line">
-                      <TutorialVideo locale={locale} id="welcome" />
+                      <TutorialVideo locale={locale} id="welcome" className="max-h-[62vh]" />
                     </div>
-                    <div>
-                      <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
-                        <Sparkles className="size-5" />
-                      </span>
-                      <h2 id="kc-guide-title" className="mt-4 text-2xl font-bold leading-tight">{g.welcomeTitle(name)}</h2>
+                    <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr] sm:items-start">
+                      <div>
+                        <h2 id="kc-guide-title" className="text-2xl font-bold leading-tight">{g.welcomeTitle(name)}</h2>
                       <p className="mt-2 text-sm leading-relaxed text-muted">{g.welcomeBody}</p>
-                      <ol className="mt-4 space-y-1.5 text-sm">
+                      </div>
+                      <ol className="space-y-1.5 text-sm">
                         {steps.map((x, i) => (
                           <li key={x.key} className="flex items-center gap-2">
                             <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-bold", x.done ? "bg-emerald-500 text-white" : "bg-stone-100 text-ink/60 ring-1 ring-line dark:bg-white/10")}>
@@ -130,17 +129,18 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
                 )}
 
                 {step && (
-                  <div className="grid items-center gap-6 sm:grid-cols-[1.25fr_1fr]">
+                  <div className="grid gap-5">
                     <div className="overflow-hidden rounded-2xl ring-1 ring-line">
                       {vid ? (
-                        <TutorialVideo locale={locale} id={vid} />
+                        <TutorialVideo locale={locale} id={vid} className="max-h-[62vh]" />
                       ) : (
-                        <div className="grid aspect-video place-items-center bg-gradient-to-br from-brand-50 to-amber-100 dark:from-white/5 dark:to-white/10">
+                        <div className="grid aspect-video max-h-[62vh] w-full place-items-center bg-gradient-to-br from-brand-50 to-amber-100 dark:from-white/5 dark:to-white/10">
                           <DoorOpen className="size-16 text-brand-500" />
                         </div>
                       )}
                     </div>
-                    <div>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                      <div className="flex-1">
                       <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{g.stepOf(fmt.format(screen), fmt.format(n))}</p>
                       <h2 id="kc-guide-title" className="mt-2 flex items-center gap-2 text-2xl font-bold leading-tight">
                         {st[step.key].t}
@@ -152,8 +152,9 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
                         )}
                       </h2>
                       <p className="mt-2 text-sm leading-relaxed text-muted">{g.why[step.key]}</p>
+                      </div>
                       {!step.done && (
-                        <Link href={step.href} onClick={() => close("active")} className="btn-primary mt-5 inline-flex px-5 py-2.5">
+                        <Link href={step.href} onClick={() => close("active")} className="btn-primary inline-flex shrink-0 self-start px-5 py-2.5 sm:self-auto">
                           {g.doIt}
                           <Fwd className="size-4" />
                         </Link>
