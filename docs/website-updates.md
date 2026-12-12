@@ -8,12 +8,11 @@
 
 `apps/web/src/content/features.ts` فيه كل الموديولات بالترتيب اللي بيظهر في صفحة `/features` وفي شبكة "كل اللي في كي كلينك" في الصفحة الرئيسية.
 
-- ميزة جديدة خالص: ضيف عنصر جديد بـ `id` و `status` و `since` والنسختين `ar` و `en` (eyebrow, title, body, bullets, soon). وحط `isNew: true` عشان تاخد شارة "جديد".
+- ميزة جديدة خالص: ضيف عنصر جديد بـ `id` و `status` و `since` والنسختين `ar` و `en` (eyebrow, title, body, bullets, soon). ومتحطش `isNew`: مصطفى طلب نشيل شارة "جديد" من الموقع خالص (١٢ ديسمبر ٢٠٢٦).
 - ضيف أيقونة ليها في `apps/web/src/components/site/feature-icons.ts` (الـtypecheck بيفشل لو نسيتها).
 - ضيف صفحتها في `apps/web/src/content/feature-pages.ts`: المجموعة اللي تظهر تحتها في منيو "المميزات" (`frontdesk`, `clinical`, `money`, `growth`)، وعنوان ووصف للسيو، و٢-٣ أسئلة شائعة، ومقالات مرتبطة. الصفحة بتطلع لوحدها على `/features/<id>` وفي المنيو والـsitemap (والـtypecheck بيفشل لو نسيتها).
 - اختياري: رسمة توضيحية في `apps/web/src/components/mock/more-mocks.tsx` بنفس الـ`id`. من غيرها بيظهر الكالندر.
 - ميزة كانت في `soon` وبقت شغالة: انقلها من `soon` لـ `bullets`. ولو الموديول كله كان `status: "soon"` خليه `"live"`.
-- شيل `isNew` من الميزات اللي بقالها أكتر من شهر.
 
 ## ٢. سجل "الجديد" (إلزامي)
 
