@@ -9,6 +9,10 @@
  * `clinical` lists what works today; `soon` lists what is being built and is never shown on the site. Never put a planned
  * feature in `clinical`.
  */
+import { localizeRecord } from "./i18n/merge";
+import { ruSpecialties } from "./i18n/ru/specialties";
+import { deSpecialties } from "./i18n/de/specialties";
+
 export const specialtySlugs = [
   "dental",
   "pediatrics",
@@ -48,7 +52,7 @@ export type SpecialtyCopy = {
 
 export type Specialty = { slug: SpecialtySlug; mock: HeroMock; ar: SpecialtyCopy; en: SpecialtyCopy };
 
-export const specialties: Record<SpecialtySlug, Specialty> = {
+const baseSpecialties: Record<SpecialtySlug, Specialty> = {
   dental: {
     slug: "dental",
     mock: "medical",
@@ -495,10 +499,14 @@ export const specialties: Record<SpecialtySlug, Specialty> = {
   },
 };
 
+export const specialties = localizeRecord(baseSpecialties, ruSpecialties, deSpecialties);
+
 /** Clinic types without their own template yet: they work today with the general record and their own services. */
 export const otherClinics = {
   ar: ["أنف وأذن وحنجرة", "عظام", "قلب", "مسالك", "مخ وأعصاب", "معامل وأشعة"],
   en: ["ENT", "Orthopedics", "Cardiology", "Urology", "Neurology", "Labs & radiology"],
+  ru: ["ЛОР", "Ортопедия", "Кардиология", "Урология", "Неврология", "Лаборатории и рентген"],
+  de: ["HNO", "Orthopädie", "Kardiologie", "Urologie", "Neurologie", "Labor & Radiologie"],
 };
 
 export const specialtyList = specialtySlugs.map((s) => specialties[s]);

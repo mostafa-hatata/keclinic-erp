@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -162,7 +163,7 @@ export function AppShell({
           {trialDaysLeft !== null && (
             <div className="mt-3">
               <div className="flex items-center justify-between text-[11px] text-white/60">
-                <span className="inline-flex items-center gap-1"><Sparkles className="size-3 text-brand-300" />{s.trialLeft(new Intl.NumberFormat(rtl ? "ar-EG" : "en-US").format(trialDaysLeft))}</span>
+                <span className="inline-flex items-center gap-1"><Sparkles className="size-3 text-brand-300" />{s.trialLeft(new Intl.NumberFormat(intlTag(locale)).format(trialDaysLeft))}</span>
                 <Link href="/billing" className="font-medium text-brand-300 hover:text-brand-200">{s.upgrade}</Link>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -188,7 +189,7 @@ export function AppShell({
           <MessageCircle className="size-4 text-emerald-400" />
           {(!collapsed || mobile) && s.help}
         </a>
-        <AccountMenu user={user} account={account} theme={theme} themeLabels={themeLabels} langLabel={langLabel} signOutLabel={signOutLabel} compact={collapsed && !mobile} />
+        <AccountMenu user={user} account={account} theme={theme} themeLabels={themeLabels} langLabel={langLabel} locale={locale} signOutLabel={signOutLabel} compact={collapsed && !mobile} />
         {!mobile && (
           <button type="button" onClick={toggle} title={collapsed ? s.expand : s.collapse} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white", collapsed && "justify-center px-0")}>
             <Collapse className="size-4" />
@@ -330,12 +331,13 @@ type AccountMenuProps = {
   theme: Theme;
   themeLabels: Record<Theme, string>;
   langLabel: string;
+  locale: Locale;
   signOutLabel: string;
   compact: boolean;
 };
 
 /** The signed-in person at the foot of the sidebar; opens upward with their account, clinic, language, theme and sign-out. */
-function AccountMenu({ user, account, theme, themeLabels, langLabel, signOutLabel, compact }: AccountMenuProps) {
+function AccountMenu({ user, account, theme, themeLabels, langLabel, locale, signOutLabel, compact }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -364,7 +366,7 @@ function AccountMenu({ user, account, theme, themeLabels, langLabel, signOutLabe
             })}
             <div className="my-1.5 border-t border-line" />
             <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{account.languageTitle}</p>
-            <LangToggle label={langLabel} />
+            <LangToggle label={langLabel} current={locale} />
             <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{account.themeTitle}</p>
             <div className="px-1.5 pb-1">
               <ThemeSegment initial={theme} labels={themeLabels} />

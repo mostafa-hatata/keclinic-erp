@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useActionState, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { ActionResult } from "@/server/actions/clinic";
@@ -25,7 +26,7 @@ export function POBuilder(props: {
     if (state?.ok) setLines([{ key: seq, productId: "", quantity: 1, unitCost: 0, lot: "", expiresAt: "" }]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
-  const fmt = new Intl.NumberFormat(props.locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: props.currency, maximumFractionDigits: 2 });
+  const fmt = new Intl.NumberFormat(intlTag(props.locale), { style: "currency", currency: props.currency, maximumFractionDigits: 2 });
   const total = lines.reduce((s, x) => s + x.quantity * x.unitCost, 0);
   const up = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const payload = JSON.stringify({ supplierId: supplierId || null, warehouseId: warehouseId || null, items: lines.filter((x) => x.productId).map(({ key: _k, ...rest }) => rest) });

@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import { and, asc, eq, gt, lte } from "drizzle-orm";
 import { AlertTriangle, Boxes, CalendarClock, Coins, PackagePlus, Warehouse } from "lucide-react";
 import { db, schema, stockLevels } from "@keclinic/db";
@@ -136,7 +137,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                 </div>
                 <div>
                   <label className="label" htmlFor="unit">{s.unit}</label>
-                  <input id="unit" name="unit" className="input" defaultValue={locale === "ar" ? "قطعة" : "unit"} maxLength={20} />
+                  <input id="unit" name="unit" className="input" defaultValue={pick(locale, { ar: "قطعة", en: "unit", ru: "шт.", de: "Stk." })} maxLength={20} />
                 </div>
                 <div>
                   <label className="label" htmlFor="sku">{s.sku}</label>

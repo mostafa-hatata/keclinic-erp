@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { changelog } from "@/content/changelog";
 import { featureCopy } from "@/content/features";
-import { href, type Locale } from "@/lib/site";
+import { hasPage, href, type Locale, blogLocale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { SectionHeading } from "@/components/site/section";
@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/format";
 /** Home: every module from content/features.ts, then the latest changelog entries. */
 export function Everything({ d }: { d: Dict }) {
   const l = d.locale as Locale;
+  const bl = blogLocale(l);
   const e = d.everything;
   const Arrow = d.dir === "rtl" ? ArrowLeft : ArrowRight;
   const list = featureCopy(l);
@@ -41,6 +42,11 @@ export function Everything({ d }: { d: Dict }) {
             );
           })}
         </div>
+        {!hasPage(l, "/changelog") ? (
+          <div className="mt-10 flex justify-center">
+            <Link href={href(l, "/features")} className="btn-dark">{e.cta}</Link>
+          </div>
+        ) : (
         <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_2fr]">
           <div>
             <h3 className="text-xl font-semibold tracking-tight">{e.latest}</h3>
@@ -52,14 +58,15 @@ export function Everything({ d }: { d: Dict }) {
           </div>
           <ol className="grid gap-3 sm:grid-cols-3">
             {changelog.slice(0, 3).map((c) => (
-              <li key={c[l].title} className="card p-5">
+              <li key={c[bl].title} className="card p-5">
                 <time dateTime={c.date} className="text-xs text-muted">{formatDate(c.date, l)}</time>
-                <p className="mt-1 font-semibold">{c[l].title}</p>
-                <p className="mt-1 line-clamp-3 text-sm text-muted">{c[l].body}</p>
+                <p className="mt-1 font-semibold">{c[bl].title}</p>
+                <p className="mt-1 line-clamp-3 text-sm text-muted">{c[bl].body}</p>
               </li>
             ))}
           </ol>
         </div>
+        )}
       </div>
     </section>
   );

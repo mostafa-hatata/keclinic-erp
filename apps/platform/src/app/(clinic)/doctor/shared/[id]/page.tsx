@@ -1,3 +1,4 @@
+import { intlTag, pick } from "@/lib/locale";
 import { FolderLock, ShieldAlert } from "lucide-react";
 import { EmptyState, PageHeader, Section } from "@/components/ui/page-header";
 import { freelanceDict } from "@/lib/dict-freelance";
@@ -18,7 +19,7 @@ export default async function SharedRecordPage({ params }: { params: Promise<{ i
       </Section>
     );
   }
-  const date = (x: Date) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium" }).format(x);
+  const date = (x: Date) => new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" }).format(x);
   const p = rec.profile;
   const chips = (label: string, items: string[] | undefined) =>
     items && items.length > 0 ? (
@@ -34,9 +35,9 @@ export default async function SharedRecordPage({ params }: { params: Promise<{ i
       {p && (
         <Section>
           <div className="grid gap-4 p-5 sm:grid-cols-3">
-            {chips(locale === "ar" ? "حساسية" : "Allergies", p.allergies)}
-            {chips(locale === "ar" ? "أمراض مزمنة" : "Conditions", p.conditions)}
-            {chips(locale === "ar" ? "أدوية" : "Medications", p.medications)}
+            {chips(pick(locale, { ar: "حساسية", en: "Allergies", ru: "Аллергии", de: "Allergien" }), p.allergies)}
+            {chips(pick(locale, { ar: "أمراض مزمنة", en: "Conditions", ru: "Хронические заболевания", de: "Vorerkrankungen" }), p.conditions)}
+            {chips(pick(locale, { ar: "أدوية", en: "Medications", ru: "Лекарства", de: "Medikamente" }), p.medications)}
             {p.notes && <p className="text-sm sm:col-span-3">{p.notes}</p>}
           </div>
         </Section>

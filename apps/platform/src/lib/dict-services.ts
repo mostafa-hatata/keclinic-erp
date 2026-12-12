@@ -1,4 +1,7 @@
 /** Texts for editing a service and the materials it uses (Services page). */
+import { withFallback } from "./locale";
+import { ruServices } from "./i18n/ru/services";
+import { deServices } from "./i18n/de/services";
 const ar = {
   edit: "تعديل",
   editTitle: "تعديل الخدمة",
@@ -55,4 +58,5 @@ const en: typeof ar = {
   errors: { invalid: "Check the details", not_found: "Service not found", duplicate_product: "That item is listed twice", default: "Something went wrong, try again" },
 };
 
-export const servicesDict = { ar, en };
+export type ServicesDict = typeof ar;
+export const servicesDict = { ar, en, ru: withFallback(en, ruServices), de: withFallback(en, deServices) };

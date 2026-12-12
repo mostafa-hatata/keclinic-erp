@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useActionState, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Box, Package, Plus, Stethoscope, Trash2, PenLine, Wallet, AlertTriangle } from "lucide-react";
@@ -30,7 +31,7 @@ export function InvoiceBuilder(props: {
   errors: Record<string, string>;
 }) {
   const { l } = props;
-  const fmt = useMemo(() => new Intl.NumberFormat(props.locale === "ar" ? "ar-EG" : "en-US", { style: "currency", currency: props.currency, maximumFractionDigits: 2 }), [props.currency, props.locale]);
+  const fmt = useMemo(() => new Intl.NumberFormat(intlTag(props.locale), { style: "currency", currency: props.currency, maximumFractionDigits: 2 }), [props.currency, props.locale]);
   const [state, formAction, pending] = useActionState(props.action, null);
   const [patientId, setPatientId] = useState(props.preset?.patientId ?? "");
   const [seq, setSeq] = useState(2);

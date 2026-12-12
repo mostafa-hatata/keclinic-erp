@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Code2, Info, KeyRound, Send, Trash2, Webhook } from "lucide-react";
 import { DeliveryLog } from "@/components/integrations/delivery-log";
@@ -32,7 +33,7 @@ export default async function DevelopersPage({ searchParams }: { searchParams: P
   const manage = can(ctx.role, "settings", "update");
   const [endpoints, keys] = await Promise.all([webhookEndpoints(ctx.orgId), manage ? clinicApiKeys(ctx.orgId) : Promise.resolve([])]);
   const events = WEBHOOK_EVENTS.map((e) => ({ value: e, label: all.log.events[e] ?? e }));
-  const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { timeZone: ctx.settings.timezone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const fmt = new Intl.DateTimeFormat(intlTag(locale), { timeZone: ctx.settings.timezone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const t = { ...d, errors: d.errors };
   const apiBase = publicApiBase();
 

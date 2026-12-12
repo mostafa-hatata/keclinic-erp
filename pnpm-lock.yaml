@@ -20,6 +20,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.19.0
         version: 1.19.0(zod@4.6.7)
+      '@fontsource-variable/inter':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/readex-pro':
         specifier: ^5.3.1
         version: 5.3.1
@@ -84,6 +87,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/inter':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/readex-pro':
         specifier: ^5.3.1
         version: 5.3.1
@@ -711,6 +717,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/inter@5.3.1':
+    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
 
   '@fontsource-variable/readex-pro@5.3.1':
     resolution: {integrity: sha512-tYuNncdsbfN/r/LyeiU7Qytq7TmNsEVBI1sjUPvEvYdUgUxrWYt9HDNWZMZuY9uBluQN2pV3g89U2xzhb1lBWw==}
@@ -1954,6 +1963,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/inter@5.3.1': {}
 
   '@fontsource-variable/readex-pro@5.3.1': {}
 

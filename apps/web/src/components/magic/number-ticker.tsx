@@ -1,5 +1,6 @@
 "use client";
 /** Magic UI NumberTicker (MIT): counts up once when scrolled into view. Locale-aware digits. */
+import { intlTag } from "@/lib/site";
 import { useEffect, useRef } from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
 
@@ -7,7 +8,7 @@ export function NumberTicker({ value, locale, prefix = "", suffix = "", decimals
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
-  const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
+  const fmt = new Intl.NumberFormat(intlTag(locale), { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
   useEffect(() => {
     if (!inView || reduce) return;
     const c = animate(0, value, {

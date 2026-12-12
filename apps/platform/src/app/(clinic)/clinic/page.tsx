@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/locale";
 import { and, asc, count, eq } from "drizzle-orm";
 import { Building2, Clock, MapPin, Phone, Plus, Receipt, Stethoscope, Star } from "lucide-react";
 import { SPECIALTIES, db, schema } from "@keclinic/db";
@@ -29,7 +30,7 @@ export default async function ClinicPage() {
       .where(and(eq(schema.service.organizationId, ctx.orgId), eq(schema.service.active, true)))
       .groupBy(schema.service.specialty),
   ]);
-  const nf = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   const serviceCount = (k: string) => perSpecialty.find((r) => r.specialty === k)?.n ?? 0;
   const name = (sp: (typeof SPECIALTIES)[number]) => (locale === "ar" ? sp.nameAr : sp.nameEn);
   const mine = SPECIALTIES.filter((sp) => ctx.settings.specialties.includes(sp.key));

@@ -4,7 +4,7 @@ import type { Dict } from "@/content/ar";
 import { specialties, specialtyList, specialtyPosts, type SpecialtySlug } from "@/content/specialties";
 import { getPost } from "@/content/blog";
 import { PostCard } from "@/components/blog/post-card";
-import { appLinks, DEMO_URL, href, type Locale } from "@/lib/site";
+import { appLinks, DEMO_URL, hasPage, href, type Locale } from "@/lib/site";
 import { faqPage } from "@/lib/schema";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { BorderBeam } from "@/components/magic/border-beam";
@@ -139,7 +139,7 @@ export function SpecialtyDetailPage({ d, slug }: { d: Dict; slug: SpecialtySlug 
         </div>
       </section>
 
-      {related.length > 0 && (
+      {related.length > 0 && hasPage(l, "/blog") && (
         <section className="container-x pb-24">
           <SectionHeading eyebrow={d.nav.blog} title={sh.readMore} />
           <div className="mt-8 grid gap-5 md:grid-cols-3">

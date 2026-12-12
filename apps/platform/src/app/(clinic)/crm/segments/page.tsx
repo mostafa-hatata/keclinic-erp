@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { Filter } from "lucide-react";
@@ -33,7 +34,7 @@ export default async function SegmentsPage({ searchParams }: { searchParams: Pro
   ]);
   const presets = segmentPresetsFor(ctx.settings.specialties);
   const name = (sp.name ?? "").slice(0, 120);
-  const defaultMsg = locale === "ar" ? "أهلاً {name} 🌸 عندنا عرض خاص ليك في {clinic} الشهر ده. تحب نحجزلك؟" : "Hi {name}, we have a special offer for you at {clinic} this month. Shall we book you in?";
+  const defaultMsg = pick(locale, { ar: "أهلاً {name} 🌸 عندنا عرض خاص ليك في {clinic} الشهر ده. تحب نحجزلك؟", en: "Hi {name}, we have a special offer for you at {clinic} this month. Shall we book you in?", ru: "Здравствуйте, {name}! В этом месяце в {clinic} для вас специальное предложение. Записать вас?", de: "Hallo {name}, diesen Monat haben wir in {clinic} ein besonderes Angebot für Sie. Sollen wir Sie eintragen?" });
   const f = filters ?? {};
 
   return (

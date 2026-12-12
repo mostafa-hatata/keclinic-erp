@@ -1,4 +1,6 @@
 "use client";
+import { intlTag } from "@/lib/locale";
+import type { Locale } from "@/lib/locale";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -99,7 +101,7 @@ export function Wizard({
   fl: FreelanceDict["onboarding"];
   specialties: Sp[];
   consents: ConsentRef[];
-  locale: "ar" | "en";
+  locale: Locale;
   /** Fixed when the person came to open a freelance practice */
   mode?: "solo";
   defaultName?: string;
@@ -108,7 +110,7 @@ export function Wizard({
   const a = authDictionaries[locale].setup;
   const reduce = useReducedMotion();
   const rtl = locale === "ar";
-  const num = (n: number) => n.toLocaleString(rtl ? "ar-EG" : "en-US");
+  const num = (n: number) => n.toLocaleString(intlTag(locale));
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<"clinic" | "solo">(mode ?? "clinic");
   const solo = kind === "solo";

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/readex-pro";
+@import "@fontsource-variable/inter";
 @import "./theme-dark.css";
 
 /* Dark mode: <html class="dark">, set from the "theme" cookie (see lib/theme.ts). */
@@ -8,7 +9,7 @@
 @theme {
   /* KeClinic brand (amber/gold, from the KeFamily KeClinic page), shared with the marketing site.
      The scale is shifted one step darker than Tailwind's amber so white text on 600/700 passes AA. */
-  --font-sans: "Readex Pro Variable", "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-sans: "Readex Pro Variable", "Readex Pro", "Inter Variable", "Segoe UI", Tahoma, system-ui, sans-serif;
   --color-brand-50: #fffbeb;
   --color-brand-100: #fef3c7;
   --color-brand-200: #fde68a;
@@ -155,4 +156,9 @@ html.dark .dot-pattern { background-image: radial-gradient(rgb(255 255 255 / 0.0
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Readex Pro has no Cyrillic: Russian pages use Inter throughout so Latin and Cyrillic letters match. */
+html:lang(ru) {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
 }

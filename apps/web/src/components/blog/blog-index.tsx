@@ -3,7 +3,7 @@ import { Rss } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { categories, categoryKeys, posts as allPosts, postsIn, type CategoryKey } from "@/content/blog";
 import { blog } from "@/lib/schema";
-import { href, type Locale } from "@/lib/site";
+import { href, type Locale, blogLocale } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { PageHero } from "@/components/site/page-hero";
 import { Shell } from "@/components/site/shell";
@@ -13,12 +13,13 @@ import { PostCard } from "./post-card";
 /** /blog and /blog/category/<key>: hero with category chips, a featured article, then the list. */
 export function BlogIndex({ d, category }: { d: Dict; category?: CategoryKey }) {
   const l = d.locale as Locale;
+  const bl = blogLocale(l);
   const b = d.blog;
   const list = category ? postsIn(category) : allPosts;
   const featured = category ? undefined : list.find((p) => p.featured) ?? list[0];
   const rest = featured ? list.filter((p) => p !== featured) : list;
   const path = category ? `/blog/category/${category}` : "/blog";
-  const cat = category ? categories[category][l] : undefined;
+  const cat = category ? categories[category][bl] : undefined;
   const crumbs = [{ name: b.eyebrow, path: "/blog" }, ...(cat ? [{ name: cat.name, path }] : [])];
   const chip = "rounded-full border px-4 py-2 text-sm transition";
   return (
@@ -30,7 +31,7 @@ export function BlogIndex({ d, category }: { d: Dict; category?: CategoryKey }) 
           </Link>
           {categoryKeys.map((k) => (
             <Link key={k} href={href(l, `/blog/category/${k}`)} aria-current={category === k ? "page" : undefined} className={cn(chip, category === k ? "border-brand-300 bg-brand-400 text-ink" : "border-white/10 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white")}>
-              {categories[k][l].name} <span className="opacity-60">({postsIn(k).length})</span>
+              {categories[k][bl].name} <span className="opacity-60">({postsIn(k).length})</span>
             </Link>
           ))}
         </nav>

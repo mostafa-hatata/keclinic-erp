@@ -1,3 +1,4 @@
+import { intlTag, pick } from "@/lib/locale";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { BriefcaseMedical, Check, CreditCard, FileText, Gift, MessageCircle, Puzzle, Sparkles, WalletCards } from "lucide-react";
@@ -33,7 +34,7 @@ export default async function BillingPage() {
   const pr = PRICES[country];
   const fp = FREELANCE_PRICES[country];
   const money = (n: number) => formatPrice(n, country, locale);
-  const nf = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   const members = await db.select({ role: schema.member.role }).from(schema.member).where(eq(schema.member.organizationId, ctx.orgId));
   const doctors = Math.max(1, members.filter((m) => roleHas(m.role, "doctor")).length);
   const enabled = OPTIONAL_MODULES.filter((m) => ctx.features.has(m));
@@ -44,7 +45,7 @@ export default async function BillingPage() {
   const iAmDoctor = ctx.memberships.some((m) => roleHas(m.role, "doctor"));
   const prices = {
     fixed: `${money(pr.fixed)}${a.common.perMonth}`,
-    flex: `${locale === "ar" ? "من" : "from"} ${money(pr.flexCore)}${a.common.perMonth}`,
+    flex: `${pick(locale, { ar: "من", en: "from", ru: "от", de: "ab" })} ${money(pr.flexCore)}${a.common.perMonth}`,
     modules: Object.fromEntries(Object.entries(pr.modules).map(([k, v]) => [k, money(v)])) as Record<string, string>,
     note: b.compare,
   };

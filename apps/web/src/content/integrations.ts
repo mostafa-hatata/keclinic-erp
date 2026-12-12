@@ -2,6 +2,9 @@
  * Integrations shown on /integrations. Mirrors apps/platform/src/lib/integrations.ts (keep in step):
  * when one ships there, flip it to "available" here and add a changelog entry.
  */
+import { ruIntegrations } from "./i18n/ru/integrations";
+import { deIntegrations } from "./i18n/de/integrations";
+
 export type IntegrationStatus = "available" | "building" | "soon";
 export type IntegrationCategory = "messaging" | "payments" | "marketing" | "calendar" | "invoicing" | "insurance" | "clinical" | "accounting" | "developers";
 
@@ -21,7 +24,7 @@ export type SiteIntegration = {
 
 export const integrationCategories: IntegrationCategory[] = ["developers", "messaging", "marketing", "payments", "insurance", "clinical", "calendar", "accounting", "invoicing"];
 
-export const siteIntegrations: SiteIntegration[] = [
+const baseIntegrations: SiteIntegration[] = [
   { key: "webhooks", name: "Webhooks & API", category: "developers", markets: ["EG", "SA"], status: "available", mono: "</>", tone: "bg-zinc-900 text-white", ar: "Webhooks موقّعة لكل حجز وإلغاء ودفع وعميل محتمل لـ Zapier وMake وn8n، ومفاتيح API لموقعك يحجز من جدول الدكاترة، وسجل إرسال مع إعادة.", en: "Signed webhooks for every booking, cancellation, payment and lead for Zapier, Make and n8n, API keys so your website books from doctors' schedules, and a delivery log with resend." },
   { key: "kechat", name: "KeChat", category: "messaging", markets: ["EG", "SA"], status: "building", family: true, mono: "KC", tone: "bg-emerald-500 text-white", site: "https://kechat.online", ar: "حجز وتأكيد وتذكير ومتابعة على واتساب برقم العيادة، والمحادثات الجديدة بتدخل ليدز.", en: "WhatsApp booking, confirmations, reminders and follow-up on the clinic's number; new chats become leads." },
   { key: "kepixel", name: "KePixel", category: "marketing", markets: ["EG", "SA"], status: "building", family: true, mono: "KP", tone: "bg-indigo-600 text-white", site: "https://kepixel.online", ar: "بيبعت الحجز والزيارة والفاتورة لميتا وجوجل وتيك توك من السيرفر، من غير بيانات طبية.", en: "Sends bookings, visits and invoices to Meta, Google and TikTok server-side, with no medical data." },
@@ -51,3 +54,6 @@ export const siteIntegrations: SiteIntegration[] = [
   { key: "tamara", name: "Tamara", category: "payments", markets: ["SA"], status: "soon", mono: "TM", tone: "bg-orange-300 text-zinc-900", site: "https://tamara.co", ar: "قسّط مع تمارا على دفعات للإجراءات الكبيرة.", en: "Split larger procedures into instalments with Tamara." },
   { key: "geidea", name: "Geidea", category: "payments", markets: ["EG", "SA"], status: "soon", mono: "GD", tone: "bg-indigo-900 text-white", site: "https://geidea.net", ar: "ماكينة الكارت تسجّل الدفعة على الفاتورة لوحدها.", en: "The card terminal records the payment on the invoice by itself." },
 ];
+
+/** Russian and German descriptions; an integration without one shows the English text. */
+export const siteIntegrations = baseIntegrations.map((x) => ({ ...x, ru: ruIntegrations[x.key] ?? x.en, de: deIntegrations[x.key] ?? x.en }));

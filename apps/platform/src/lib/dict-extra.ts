@@ -3,6 +3,9 @@
  * insurance, treatment plans, promo codes, loyalty and referrals, patient credit, lab orders
  * and patient documents.
  */
+import { withFallback } from "./locale";
+import { ruExtra } from "./i18n/ru/extra";
+import { deExtra } from "./i18n/de/extra";
 const ar = {
   groups: { clinical: "العلاج", growth: "الولاء والعروض" },
   nav: {
@@ -641,5 +644,5 @@ const en: Dict = {
   },
 };
 
-export const extraDictionaries = { ar, en };
+export const extraDictionaries = { ar, en, ru: withFallback(en, ruExtra), de: withFallback(en, deExtra) };
 export type ExtraDict = Dict;

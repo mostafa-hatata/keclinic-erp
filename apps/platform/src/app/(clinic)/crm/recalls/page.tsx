@@ -1,3 +1,4 @@
+import { pick } from "@/lib/locale";
 import Link from "next/link";
 import { and, asc, eq, gt, inArray, lte } from "drizzle-orm";
 import { BellRing, CalendarPlus, Send } from "lucide-react";
@@ -46,9 +47,9 @@ export default async function RecallsPage({ searchParams }: { searchParams: Prom
   const missed = tab === "missed" ? await missedToRebook(db, ctx.orgId) : [];
   const lapsed = tab === "lapsed" ? await segmentPatients(db, ctx.orgId, { lastVisitMinDays: lapseDays, noUpcoming: true }, 300) : [];
 
-  const pkgMsg = isAr ? "أهلاً {name} 🌸 لسه عندك جلسات في باكدج {pkg} مستنياكي. نحجزلك الجلسة الجاية امتى؟" : "Hi {name}, you still have sessions left in your {pkg} package. When shall we book the next one?";
-  const missMsg = isAr ? "أهلاً {name}، وحشتنا في ميعادك الأخير. تحب نحجزلك ميعاد جديد يناسبك؟" : "Hi {name}, we missed you at your last appointment. Shall we book a new time that suits you?";
-  const lapseMsg = isAr ? "أهلاً {name}، وحشتنا في {clinic} 🤍 بقالنا فترة مشوفناكش، تحب نحجزلك ميعاد متابعة؟" : "Hi {name}, we have missed you at {clinic}. Would you like to book a check-up?";
+  const pkgMsg = pick(locale, { ar: "أهلاً {name} 🌸 لسه عندك جلسات في باكدج {pkg} مستنياكي. نحجزلك الجلسة الجاية امتى؟", en: "Hi {name}, you still have sessions left in your {pkg} package. When shall we book the next one?", ru: "Здравствуйте, {name}! В вашем пакете «{pkg}» ещё остались сеансы. Когда записать вас на следующий?", de: "Hallo {name}, in Ihrem Paket „{pkg}“ sind noch Sitzungen übrig. Wann sollen wir die nächste buchen?" });
+  const missMsg = pick(locale, { ar: "أهلاً {name}، وحشتنا في ميعادك الأخير. تحب نحجزلك ميعاد جديد يناسبك؟", en: "Hi {name}, we missed you at your last appointment. Shall we book a new time that suits you?", ru: "Здравствуйте, {name}! Мы ждали вас на прошлом приёме. Подобрать вам новое удобное время?", de: "Hallo {name}, wir haben Sie bei Ihrem letzten Termin vermisst. Sollen wir einen neuen Termin buchen, der Ihnen passt?" });
+  const lapseMsg = pick(locale, { ar: "أهلاً {name}، وحشتنا في {clinic} 🤍 بقالنا فترة مشوفناكش، تحب نحجزلك ميعاد متابعة؟", en: "Hi {name}, we have missed you at {clinic}. Would you like to book a check-up?", ru: "Здравствуйте, {name}! Давно не видели вас в {clinic}. Хотите записаться на контрольный визит?", de: "Hallo {name}, wir haben Sie in {clinic} länger nicht gesehen. Möchten Sie einen Kontrolltermin buchen?" });
 
   const Actions = ({ patientId, phone, text, recallId }: { patientId: string; phone: string; text: string; recallId?: string }) => (
     <div className="flex flex-wrap items-center justify-end gap-1">

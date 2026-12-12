@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/locale";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Play, X } from "lucide-react";
@@ -62,7 +63,7 @@ export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: Tu
 /** A small "▶ 0:30" pill that opens a tutorial. */
 export function WatchButton({ locale, id, onPlay, label, className }: { locale: Locale; id: TutorialId; onPlay: (id: TutorialId) => void; label?: string; className?: string }) {
   const d = tutorialsDict[locale];
-  const tag = locale === "ar" ? "ar-EG" : "en-US";
+  const tag = intlTag(locale);
   const s = tutorialFor(id)?.seconds ?? 0;
   const time = `${new Intl.NumberFormat(tag).format(Math.floor(s / 60))}:${new Intl.NumberFormat(tag, { minimumIntegerDigits: 2 }).format(s % 60)}`;
   return (

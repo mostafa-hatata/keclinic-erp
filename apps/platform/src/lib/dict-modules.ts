@@ -1,4 +1,7 @@
 /** Texts for the finance, inventory, packages, resources, calendar and patient profile modules. */
+import { withFallback } from "./locale";
+import { ruModules } from "./i18n/ru/modules";
+import { deModules } from "./i18n/de/modules";
 const ar = {
   groups: { front: "الاستقبال", finance: "المالية", inventory: "المخزون", setup: "الإعداد" },
   nav: {
@@ -613,4 +616,4 @@ const en: ModDict = {
   },
 };
 
-export const modDictionaries = { ar, en };
+export const modDictionaries = { ar, en, ru: withFallback(en, ruModules), de: withFallback(en, deModules) };

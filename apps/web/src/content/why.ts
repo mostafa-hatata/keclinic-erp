@@ -1,12 +1,15 @@
 import type { FeatureId } from "./features";
+import { localizeList, withFallback } from "./i18n/merge";
+import { ruWhy, ruWhyRows } from "./i18n/ru/why";
+import { deWhy, deWhyRows } from "./i18n/de/why";
 
 /**
  * /why-keclinic: KeClinic next to the paper, Excel and WhatsApp-group way most clinics start with.
  * Only claim what works today; rows marked `soon` are never shown.
  */
-type Row = { feature: FeatureId; soon?: boolean; ar: { k: string; old: string; ke: string }; en: { k: string; old: string; ke: string } };
+export type WhyRow = { feature: FeatureId; soon?: boolean; ar: { k: string; old: string; ke: string }; en: { k: string; old: string; ke: string } };
 
-export const whyRows: Row[] = [
+const baseRows: WhyRow[] = [
   { feature: "calendar", ar: { k: "المواعيد", old: "كشكول وجروب واتساب، والتعارض بيتكشف لما المريض يوصل", ke: "كالندر لكل دكتور وكرسي وغرفة وجهاز، والتعارض بيترفض قبل ما يحصل" }, en: { k: "Appointments", old: "A notebook and a WhatsApp group; clashes surface when the patient arrives", ke: "A calendar per doctor, chair, room and device; clashes are refused up front" } },
   { feature: "booking", ar: { k: "الحجز أونلاين", old: "تليفونات ورسايل طول اليوم", ke: "صفحة حجز بالأوقات الفاضية بس، حسب مواعيد كل دكتور" }, en: { k: "Online booking", old: "Calls and messages all day", ke: "A booking page showing only free slots, per doctor's hours" } },
   { feature: "reception", ar: { k: "الاستقبال", old: "«لسه كتير؟» كل خمس دقايق", ke: "تسجيل وصول وطابور بأرقام وشاشة انتظار" }, en: { k: "Front desk", old: "“How much longer?” every five minutes", ke: "Check-in, a numbered queue and a waiting screen" } },
@@ -21,7 +24,9 @@ export const whyRows: Row[] = [
   { feature: "integrations", soon: true, ar: { k: "تذكير واتساب تلقائي", old: "الاستقبال يبعت واحد واحد", ke: "مع KeChat (بيتبني دلوقتي). لحد ما يخلص، زرار واتساب على ملف المريض" }, en: { k: "Automatic WhatsApp reminders", old: "Reception sends them one by one", ke: "With KeChat (being built). Until then, a WhatsApp button on the patient file" } },
 ];
 
-export const why = {
+export const whyRows = localizeList(baseRows, "feature", ruWhyRows, deWhyRows);
+
+const baseWhy = {
   ar: {
     meta: { title: "ليه كي كلينك؟ مقارنة بالورق والإكسل والواتساب", description: "مقارنة عملية بين إدارة العيادة بالورق والإكسل وجروبات الواتساب وبين كي كلينك: المواعيد، الملف الطبي، الفواتير، الخزنة، المخزون، المتابعة والأرباح." },
     eyebrow: "ليه كي كلينك",
@@ -31,7 +36,7 @@ export const why = {
     colKe: "كي كلينك",
     principlesTitle: "إزاي بنبني كي كلينك",
     principles: [
-      { t: "عربي أولاً", b: "معمول بالعربي من الأول، مش مترجم. وإنجليزي لو حبيت." },
+      { t: "عربي أولاً", b: "معمول بالعربي من الأول، مش مترجم. وكمان إنجليزي وروسي وألماني لو حبيت." },
       { t: "معمول لمصر والسعودية", b: "جنيه وريال، كاش وفيزا وإنستاباي ومحافظ، وضريبة ١٥٪ تلقائي في السعودية." },
       { t: "لكل التخصصات", b: "عشر تخصصات بقالب جاهز، والمجمعات تختار كذا تخصص مع بعض." },
       { t: "كل اللي هنا شغال", b: "كل ميزة على الموقع شغالة النهارده في النظام، وتقدر تجربها بنفسك." },
@@ -51,7 +56,7 @@ export const why = {
     colKe: "KeClinic",
     principlesTitle: "How we build KeClinic",
     principles: [
-      { t: "Arabic first", b: "Built in Arabic from day one, not translated. English if you prefer." },
+      { t: "Arabic first", b: "Built in Arabic from day one, not translated. English, Russian and German too, if you prefer." },
       { t: "Made for Egypt and Saudi Arabia", b: "Pounds and riyals, cash, card, InstaPay and wallets, and 15% VAT applied automatically in Saudi Arabia." },
       { t: "For every specialty", b: "Ten specialties with ready templates; polyclinics pick several at once." },
       { t: "Everything here works", b: "Every feature on this site works in the product today, and you can try it yourself." },
@@ -63,3 +68,6 @@ export const why = {
     chooseCta: "Read the guide",
   },
 };
+
+export type WhyCopy = (typeof baseWhy)["en"];
+export const why = { ...baseWhy, ru: withFallback(baseWhy.en, ruWhy), de: withFallback(baseWhy.en, deWhy) };

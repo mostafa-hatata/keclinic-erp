@@ -1,4 +1,7 @@
 /** Strings for the how-to videos (getting-started card, /tutorials page, player). */
+import { withFallback } from "./locale";
+import { ruTutorials } from "./i18n/ru/tutorials";
+import { deTutorials } from "./i18n/de/tutorials";
 import type { Locale } from "@/lib/dictionaries";
 
 export type TutorialId = "welcome" | "services" | "patients" | "booking" | "cash" | "inventory" | "team";
@@ -47,4 +50,4 @@ const en: TutorialsDict = {
   },
 };
 
-export const tutorialsDict: Record<Locale, TutorialsDict> = { ar, en };
+export const tutorialsDict: Record<Locale, TutorialsDict> = { ar, en, ru: withFallback(en, ruTutorials), de: withFallback(en, deTutorials) };

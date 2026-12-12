@@ -9,7 +9,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { getDict } from "@/content";
-import { href, type Locale } from "@/lib/site";
+import { href, type Locale, intlTag } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { featureIcons } from "@/components/site/feature-icons";
 import { ModuleMock } from "@/components/mock/mocks";
@@ -33,7 +33,7 @@ export function Tour({ l }: { l: Locale }) {
   const viewRef = useRef<HTMLDivElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const auto = !reduce && !hover;
-  const fmt = new Intl.NumberFormat(l === "ar" ? "ar-EG" : "en");
+  const fmt = new Intl.NumberFormat(intlTag(l));
 
   const go = useCallback((j: number) => setI(((j % n) + n) % n), [n]);
 

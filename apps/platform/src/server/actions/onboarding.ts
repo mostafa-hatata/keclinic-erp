@@ -29,7 +29,9 @@ export async function createClinic(input: z.input<typeof Input>): Promise<{ ok: 
     if (ownPractice(await doctorWorkspaces(db, s.user.id))) return { ok: false, error: "has_practice" };
   } else if (await userHasClinic(s.user.id)) return { ok: true };
 
-  const locale = await getLocale();
+  const uiLocale = await getLocale();
+  // clinic content (consent forms, patient messages) is written in Arabic or English
+  const locale = uiLocale === "ar" ? "ar" : "en";
   const { team, hours, ...rest } = parsed.data;
   // the four onboarding answers decide rooms, devices, hours, consent forms and recalls
   const plan = planSetup({ kind: rest.kind, specialties: rest.specialties, team, preset: hours, locale });
