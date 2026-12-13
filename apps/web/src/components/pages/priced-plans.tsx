@@ -128,7 +128,7 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
             <div className="text-end">
               <p className="text-2xl font-semibold text-emerald-700"><By v={(c) => m(SECRETARY[c].monthly, c)} /></p>
               <p className="text-sm text-muted">{t.secretary.perMonth}</p>
-              <p className="mt-1 text-xs text-muted"><By v={(c) => t.secretary.included(SECRETARY[c].included.toLocaleString(intlTag(locale)), moneyExact(SECRETARY[c].extra, c, locale))} /></p>
+              <p className="mt-1 text-xs text-muted"><By v={(c) => t.secretary.included.replace("{n}", SECRETARY[c].included.toLocaleString(intlTag(locale))).replace("{extra}", moneyExact(SECRETARY[c].extra, c, locale))} /></p>
             </div>
           </div>
         </BlurFade>

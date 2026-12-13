@@ -462,7 +462,7 @@ export const en: Dict = {
         title: "Add-on: AI WhatsApp secretary",
         body: "Answers your patients 24/7 on the clinic's WhatsApp through KeChat: books from real free times, confirms, cancels and reschedules, sends a follow-up after the visit and alerts the doctor when a patient isn't well, and hands the chat to the front desk when it needs a person.",
         perMonth: "per month",
-        included: (n: string, extra: string) => `${n} conversations included, then ${extra} each`,
+        included: "{n} conversations included, then {extra} each",
         note: "A conversation = one patient within 24 hours, however many messages. Needs a WhatsApp number on KeChat.",
       },
       marketing: {
