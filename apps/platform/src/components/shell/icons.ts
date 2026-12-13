@@ -57,6 +57,8 @@ import {
   Repeat,
   MousePointerClick,
   AppWindow,
+  Scale,
+  Columns2,
   UserX,
 } from "lucide-react";
 
@@ -121,5 +123,7 @@ export const navIcons = {
   mkt_acquisition: TrendingUp,
   mkt_retention: Repeat,
   mkt_traffic: MousePointerClick,
+  benchmarks: Scale,
+  photos: Columns2,
 } as const;
 export type NavIcon = keyof typeof navIcons;

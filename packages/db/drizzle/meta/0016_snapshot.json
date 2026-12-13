@@ -1,5 +1,5 @@
 {
-  "id": "b1b411cb-41c1-4287-9735-882de6015923",
+  "id": "c80917b6-a729-4691-bb9d-1a19b99a852f",
   "prevId": "20c2d072-fef7-4d54-86d6-d1a5150201b4",
   "version": "7",
   "dialect": "postgresql",
@@ -13412,8 +13412,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.prescription": {
-      "name": "prescription",
+    "public.case_photo": {
+      "name": "case_photo",
       "schema": "",
       "columns": {
         "id": {
@@ -13434,88 +13434,74 @@
           "primaryKey": false,
           "notNull": true
         },
-        "rx_id": {
-          "name": "rx_id",
+        "service_id": {
+          "name": "service_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "number": {
-          "name": "number",
-          "type": "integer",
+        "caption": {
+          "name": "caption",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "code": {
-          "name": "code",
+        "before_photo_id": {
+          "name": "before_photo_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "appointment_id": {
-          "name": "appointment_id",
+        "after_photo_id": {
+          "name": "after_photo_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consent_form_id": {
+          "name": "consent_form_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "issued_by_user_id": {
-          "name": "issued_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "items": {
-          "name": "items",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'manual'"
-        },
-        "issued_at": {
-          "name": "issued_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "dispensed_at": {
-          "name": "dispensed_at",
+        "consent_withdrawn_at": {
+          "name": "consent_withdrawn_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "dispensed_by": {
-          "name": "dispensed_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "voided_at": {
-          "name": "voided_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reminders_on": {
-          "name": "reminders_on",
+        "published": {
+          "name": "published",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
         },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -13525,367 +13511,11 @@
         }
       },
       "indexes": {
-        "prescription_rx_uq": {
-          "name": "prescription_rx_uq",
-          "columns": [
-            {
-              "expression": "organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "rx_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prescription_code_uq": {
-          "name": "prescription_code_uq",
-          "columns": [
-            {
-              "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prescription_org_number_uq": {
-          "name": "prescription_org_number_uq",
-          "columns": [
-            {
-              "expression": "organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prescription_patient_idx": {
-          "name": "prescription_patient_idx",
+        "case_photo_patient_idx": {
+          "name": "case_photo_patient_idx",
           "columns": [
             {
               "expression": "patient_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "issued_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "prescription_organization_id_organization_id_fk": {
-          "name": "prescription_organization_id_organization_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "prescription_patient_id_patient_id_fk": {
-          "name": "prescription_patient_id_patient_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "patient",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "prescription_appointment_id_appointment_id_fk": {
-          "name": "prescription_appointment_id_appointment_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "appointment",
-          "columnsFrom": [
-            "appointment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "prescription_issued_by_user_id_user_id_fk": {
-          "name": "prescription_issued_by_user_id_user_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "user",
-          "columnsFrom": [
-            "issued_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rx_reminder": {
-      "name": "rx_reminder",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "prescription_id": {
-          "name": "prescription_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "patient_id": {
-          "name": "patient_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "send_at": {
-          "name": "send_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "drugs": {
-          "name": "drugs",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pending'"
-        },
-        "message_id": {
-          "name": "message_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "rx_reminder_due_idx": {
-          "name": "rx_reminder_due_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "send_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "rx_reminder_rx_idx": {
-          "name": "rx_reminder_rx_idx",
-          "columns": [
-            {
-              "expression": "prescription_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "rx_reminder_organization_id_organization_id_fk": {
-          "name": "rx_reminder_organization_id_organization_id_fk",
-          "tableFrom": "rx_reminder",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "rx_reminder_prescription_id_prescription_id_fk": {
-          "name": "rx_reminder_prescription_id_prescription_id_fk",
-          "tableFrom": "rx_reminder",
-          "tableTo": "prescription",
-          "columnsFrom": [
-            "prescription_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "rx_reminder_patient_id_patient_id_fk": {
-          "name": "rx_reminder_patient_id_patient_id_fk",
-          "tableFrom": "rx_reminder",
-          "tableTo": "patient",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.no_show_action": {
-      "name": "no_show_action",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "appointment_id": {
-          "name": "appointment_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "score": {
-          "name": "score",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "channel": {
-          "name": "channel",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "no_show_action_appt_idx": {
-          "name": "no_show_action_appt_idx",
-          "columns": [
-            {
-              "expression": "appointment_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "no_show_action_org_idx": {
-          "name": "no_show_action_org_idx",
-          "columns": [
-            {
-              "expression": "organization_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13901,12 +13531,33 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "case_photo_org_pub_idx": {
+          "name": "case_photo_org_pub_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "published",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
-        "no_show_action_organization_id_organization_id_fk": {
-          "name": "no_show_action_organization_id_organization_id_fk",
-          "tableFrom": "no_show_action",
+        "case_photo_organization_id_organization_id_fk": {
+          "name": "case_photo_organization_id_organization_id_fk",
+          "tableFrom": "case_photo",
           "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
@@ -13917,12 +13568,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "no_show_action_appointment_id_appointment_id_fk": {
-          "name": "no_show_action_appointment_id_appointment_id_fk",
-          "tableFrom": "no_show_action",
-          "tableTo": "appointment",
+        "case_photo_patient_id_patient_id_fk": {
+          "name": "case_photo_patient_id_patient_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "patient",
           "columnsFrom": [
-            "appointment_id"
+            "patient_id"
           ],
           "columnsTo": [
             "id"
@@ -13930,78 +13581,69 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "no_show_action_user_id_user_id_fk": {
-          "name": "no_show_action_user_id_user_id_fk",
-          "tableFrom": "no_show_action",
-          "tableTo": "user",
+        "case_photo_service_id_service_id_fk": {
+          "name": "case_photo_service_id_service_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "service",
           "columnsFrom": [
-            "user_id"
+            "service_id"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.no_show_setting": {
-      "name": "no_show_setting",
-      "schema": "",
-      "columns": {
-        "organization_id": {
-          "name": "organization_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
         },
-        "auto_confirm": {
-          "name": "auto_confirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "high_from": {
-          "name": "high_from",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 40
-        },
-        "deposit_from": {
-          "name": "deposit_from",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 55
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "no_show_setting_organization_id_organization_id_fk": {
-          "name": "no_show_setting_organization_id_organization_id_fk",
-          "tableFrom": "no_show_setting",
-          "tableTo": "organization",
+        "case_photo_before_photo_id_patient_photo_id_fk": {
+          "name": "case_photo_before_photo_id_patient_photo_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "patient_photo",
           "columnsFrom": [
-            "organization_id"
+            "before_photo_id"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "case_photo_after_photo_id_patient_photo_id_fk": {
+          "name": "case_photo_after_photo_id_patient_photo_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "patient_photo",
+          "columnsFrom": [
+            "after_photo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "case_photo_consent_form_id_consent_form_id_fk": {
+          "name": "case_photo_consent_form_id_consent_form_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "consent_form",
+          "columnsFrom": [
+            "consent_form_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "case_photo_created_by_user_id_user_id_fk": {
+          "name": "case_photo_created_by_user_id_user_id_fk",
+          "tableFrom": "case_photo",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

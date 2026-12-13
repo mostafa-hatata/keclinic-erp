@@ -29,6 +29,34 @@ export const changelog: ChangelogEntry[] = [
   },
   {
     date: "2026-12-13",
+    features: ["before-after"],
+    ar: {
+      title: "صور قبل وبعد بموافقة المريض، وعلى موقع العيادة بسلايدر",
+      body: "من ملف المريض اختار صورة «قبل» وصورة «بعد» واعمل منهم حالة. اطلب موافقة النشر بلينك توقيع على واتساب، وبعد ما المريض يوقّع انشرها على موقع العيادة بضغطة.",
+      points: ["موافقة نشر جاهزة بتوقيع إلكتروني", "مفيش نشر من غير توقيع، والسحب بيشيل الصور من الموقع فوراً", "سلايدر قبل وبعد على الموقع من غير اسم المريض", "صفحة «قبل وبعد» فيها كل الحالات وحالة موافقتها"],
+    },
+    en: {
+      title: "Before and after photos with the patient's consent, as a slider on your website",
+      body: "In the patient's file, pick a before and an after photo and make a case. Ask for publishing consent with a WhatsApp signing link, and once the patient signs, publish it on your clinic website in one click.",
+      points: ["A ready publishing consent with an e-signature", "Nothing is published without a signature; withdrawal takes the photos off the website at once", "A before/after slider on your website, without the patient's name", "A Before & after page with every case and its consent"],
+    },
+  },
+  {
+    date: "2026-12-13",
+    features: ["benchmarks"],
+    ar: {
+      title: "مقارنة بالسوق: عيادتك جنب عيادات تخصصك في مدينتك",
+      body: "صفحة جديدة تحت التقارير بتوريك الإشغال والرجوع والغياب ومتوسط الفاتورة والمرضى الجداد جنب المتوسط وأحسن ربع من عيادات تخصصك، وأسعار خدماتك جنب السوق. من غير أسماء.",
+      points: ["أي رقم محسوب من ٥ عيادات على الأقل", "نصيحة لكل رقم أقل من المتوسط", "تقدر توقف مشاركة أرقامك في أي وقت"],
+    },
+    en: {
+      title: "Market benchmarks: your clinic next to clinics in your specialty and city",
+      body: "A new page under Reports shows your occupancy, return rate, no-shows, average invoice and new patients next to the middle and the top quarter of clinics in your specialty, and your prices next to the market. No names.",
+      points: ["Every number comes from at least 5 clinics", "A tip for every number below the middle", "Stop sharing your numbers at any time"],
+    },
+  },
+  {
+    date: "2026-12-13",
     features: ["ai", "medical", "reports"],
     ar: {
       title: "المساعد الذكي: الكشف بصوتك، واسأل عيادتك، ومدير مالي كل أسبوع",
