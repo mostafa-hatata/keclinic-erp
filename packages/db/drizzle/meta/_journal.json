@@ -99,6 +99,48 @@
       "when": 1797090220792,
       "tag": "0013_marketing_addons",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797152096166,
+      "tag": "0014_ai_assistant",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797161346470,
+      "tag": "0015_ai_secretary",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797168099793,
+      "tag": "0016_before_after_cases",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797168470824,
+      "tag": "0017_online_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797168807181,
+      "tag": "0018_patient_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797169128678,
+      "tag": "0019_noshow_rx",
+      "breakpoints": true
     }
   ]
 }

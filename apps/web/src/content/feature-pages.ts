@@ -130,6 +130,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  payments: {
+    group: "money",
+    posts: ["reduce-clinic-no-shows", "clinic-daily-cash-closing"],
+    ar: {
+      title: "دفع أونلاين للعيادة: عربون وباقات بفوري وإنستاباي والتقسيط · كي كلينك",
+      description: "لينك دفع للعربون والباقات وباقي الفواتير بالكارت والمحافظ وكود فوري وإنستاباي، وتقسيط valU وتابي وتمارا، والدفعة تتسجل لوحدها على حساب العيادة.",
+      faq: [
+        { q: "الفلوس بتروح فين؟", a: "على حساب العيادة نفسها عند Paymob أو فوري أو حسابك في إنستاباي. كي كلينك مش بيمسك فلوس ومش بياخد عمولة على الدفع، ورسوم شركة الدفع حسب عقدك معاها." },
+        { q: "إزاي إنستاباي بيتأكد؟", a: "المريض بيكتب العنوان أو الرقم اللي حوّل منه ويرفع صورة التحويل. الـ AI بيقرا المبلغ والحساب المحوّل عليه والتاريخ ورقم العملية ويقولك لو فيه حاجة مش مظبوطة أو رقم عملية متكرر، وانت بتأكد بعد ما تشوف تطبيق البنك. وتقدر تخليه يأكد لوحده لما كل حاجة تطابق." },
+        { q: "المريض يقدر يقسّط؟", a: "أيوه، لو مفعّل valU أو سهولة أو سيمبل أو أمان في مصر، أو تابي أو تمارا في السعودية، على حساب Paymob بتاعك، هيظهروا للمريض في صفحة الدفع." },
+      ],
+    },
+    en: {
+      title: "Online payments for clinics: deposits and packages by Fawry, InstaPay and installments · KeClinic",
+      description: "Payment links for deposits, packages and invoice balances by card, wallet, Fawry code and InstaPay, with valU, Tabby and Tamara installments, recorded by themselves in the clinic's own account.",
+      faq: [
+        { q: "Where does the money go?", a: "To the clinic's own account at Paymob or Fawry, or your InstaPay account. KeClinic never holds the money and takes no cut of payments; the payment company's fees follow your contract with them." },
+        { q: "How is InstaPay checked?", a: "The patient enters the address or number they paid from and uploads the transfer screenshot. AI reads the amount, receiver, date and transaction number and tells you if something is off or the number was used before; you confirm after checking your bank app, or let clean matches confirm themselves." },
+        { q: "Can patients pay in installments?", a: "Yes. If valU, Souhoola, Sympl or Aman in Egypt, or Tabby or Tamara in Saudi Arabia, are turned on in your Paymob account, patients see them on the payment page." },
+      ],
+    },
+  },
   inventory: {
     group: "money",
     posts: ["clinic-inventory-expiry", "pediatric-clinic-vaccine-reminders", "clinic-net-profit-calculation"],
@@ -198,19 +220,21 @@ const basePages: Record<FeatureId, FeaturePage> = {
     group: "clinical",
     posts: ["meta-conversions-api-clinics"],
     ar: {
-      title: "مساعد ذكاء اصطناعي للدكتور: ملخص التاريخ المرضي · كي كلينك",
-      description: "إضافة اختيارية بتلخّص التاريخ المرضي للدكتور قبل الكشف في ثواني، من غير اسم المريض أو تليفونه أو صوره، ومش بتتستخدم في تدريب أي نماذج.",
+      title: "مساعد ذكاء اصطناعي للعيادة: كشف بالصوت ومدير مالي · كي كلينك",
+      description: "الدكتور يقول الكشف بصوته والسيستم يكتب الملاحظات والروشتة، ومساعد ترد عليه من أرقام عيادتك، وتقرير مالي كل أسبوع. من غير ما أسماء المرضى أو تليفوناتهم تتبعت للذكاء الاصطناعي.",
       faq: [
-        { q: "بيتبعت إيه بالظبط؟", a: "التاريخ الطبي بس (الإجراءات والتشخيصات والأدوية والسن)، من غير اسم أو تليفون أو إيميل أو تاريخ ميلاد أو صور." },
-        { q: "بيكلف كام؟", a: "إضافة بتتحسب لكل دكتور: ١٤٩ ج.م في الشهر في مصر أو ٢٩ ر.س في السعودية، وبتتضاف لأي باقة." },
+        { q: "بيتبعت إيه بالظبط؟", a: "اللي محتاجه عشان يرد بس: الكلام اللي الدكتور قاله، أو الأرقام (الإيراد والكشوفات والخدمات)، أو التاريخ الطبي للملخص. من غير اسم أو تليفون أو إيميل أو تاريخ ميلاد أو صور المريض، والمريض بيظهر برقم بس." },
+        { q: "الكلام بيتحول لكتابة إزاي؟", a: "في المتصفح نفسه (Chrome أو Edge أو Safari) وانت بتتكلم، وبعدين المساعد يرتب الكشف والروشتة وانت تراجع قبل الحفظ. تقدر تكتب بإيدك كمان." },
+        { q: "بيكلف كام؟", a: "إضافة بتتحسب لكل دكتور: ١٤٩ ج.م في الشهر في مصر أو ٢٩ ر.س في السعودية، وبتتضاف لأي باقة. فيها الكشف بالصوت والمساعد والتقرير المالي والملخص، والحصة الشهرية لكل شخص تكفي حوالي ٤٨٠ كشف بالصوت." },
       ],
     },
     en: {
-      title: "AI assistant for doctors: medical history summaries · KeClinic",
-      description: "An optional add-on that summarises the medical history before the visit in seconds, without the patient's name, phone or photos, and never used to train models.",
+      title: "AI assistant for clinics: voice visit notes and a financial manager · KeClinic",
+      description: "The doctor speaks and the system writes the visit note and prescription, an assistant answers from your clinic's numbers, and a weekly money report. Patient names and phones are never sent to the AI.",
       faq: [
-        { q: "What exactly is sent?", a: "Only the medical history (procedures, diagnoses, medication and age), with no name, phone, email, birth date or photos." },
-        { q: "What does it cost?", a: "An add-on priced per doctor: EGP 149 a month in Egypt or SAR 29 in Saudi Arabia, on top of any plan." },
+        { q: "What exactly is sent?", a: "Only what's needed to answer: what the doctor said, the numbers (revenue, visits, services), or the medical history for a summary. Never the patient's name, phone, email, birth date or photos; patients appear only as an id." },
+        { q: "How does speech become text?", a: "Inside the browser (Chrome, Edge or Safari) while you speak. Then the assistant sorts out the visit note and prescription and you check it before saving. You can also type." },
+        { q: "What does it cost?", a: "An add-on priced per doctor: EGP 149 a month in Egypt or SAR 29 in Saudi Arabia, on top of any plan. It includes voice notes, the assistant, the weekly report and history summaries; each person's monthly allowance covers about 480 voice notes." },
       ],
     },
   },
@@ -356,6 +380,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  noshow: {
+    group: "frontdesk",
+    posts: ["reduce-clinic-no-shows"],
+    ar: {
+      title: "توقع غياب المرضى عن المواعيد وتقليله · كي كلينك",
+      description: "نسبة غياب متوقعة لكل ميعاد من تاريخ المريض وتاريخ عيادتك، بالأسباب. ابعت تأكيد زيادة أو اطلب عربون بضغطة، والمريض يأكد من موبايله، وشوف مين من قائمة الانتظار ياخد مكانه.",
+      faq: [
+        { q: "النسبة بتتحسب إزاي؟", a: "بنبدأ من غياب المريض نفسه وإلغاءه في آخر لحظة، معدّلة على متوسط عيادتك عشان المريض الجديد ميبانش ١٠٠٪. وبعدين بنزوّد أو نقلل حسب: حاجز من بدري، أول زيارة، حجز أونلاين، أكد ولا لأ، وساعة الميعاد. وكل نسبة معاها أسبابها." },
+        { q: "محتاج أعمل حاجة عشان تشتغل؟", a: "لأ. بتشتغل من أول يوم على مواعيدك، وكل ما عيادتك تسجل حضور وغياب أكتر، الأرقام بتبقى أدق." },
+        { q: "أطلب عربون إمتى؟", a: "انت بتحدد من أي نسبة. المواعيد اللي فوقها بيظهر جنبها زرار «اطلب عربون» برسالة واتساب جاهزة، والعربون بيتسجل رصيد للمريض ويتخصم من فاتورته." },
+      ],
+    },
+    en: {
+      title: "Predict and reduce patient no-shows · KeClinic",
+      description: "An expected no-show chance for every visit from the patient's history and your clinic's, with reasons. Send an extra confirmation or ask for a deposit in one tap, let patients confirm from their phone, and see who on the waitlist could take the slot.",
+      faq: [
+        { q: "How is the chance worked out?", a: "We start from the patient's own no-shows and last-minute cancellations, leaning on your clinic's average so a new patient doesn't read as 100%. Then we adjust for booking far ahead, first visit, online booking, confirmation and the hour of the visit. Every score comes with its reasons." },
+        { q: "Do I need to set anything up?", a: "No. It works from day one on your bookings, and gets more accurate as your clinic records more attendance." },
+        { q: "When should I ask for a deposit?", a: "You pick the level. Visits above it show an Ask for a deposit button with a ready WhatsApp message; the deposit is saved as patient credit and comes off their bill." },
+      ],
+    },
+  },
   plans: {
     group: "clinical",
     posts: ["dental-treatment-plan-follow-through", "session-packages-guide"],
@@ -474,6 +520,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  directory: {
+    group: "growth",
+    posts: ["clinic-website-that-books"],
+    ar: {
+      title: "دليل كي كلينك للمرضى: عيادتك قدام مرضى بيدوروا على تخصصك في مدينتك · كي كلينك",
+      description: "اظهر في دليل كي كلينك العام: المرضى بيدوروا بالتخصص والمدينة في مصر والسعودية، بيشوفوا أسعارك وتقييمات زياراتك الحقيقية، وبيحجزوا في جدولك على طول. ضمن الاشتراك.",
+      faq: [
+        { q: "بدفع زيادة عشان أظهر في الدليل؟", a: "لأ. الظهور في الدليل ضمن اشتراكك في كي كلينك. بتشغّله من الإعدادات، ومحتاج بس يكون الحجز أونلاين شغال." },
+        { q: "مين بيقيّم العيادة؟", a: "المرضى اللي زاروك بس، من بوابتهم بعد الزيارة. مفيش تقييمات من ناس ماجوش، والتقييم الوحش بيعمل لك مهمة متابعة." },
+        { q: "أعرف منين إن المريض جالي من الدليل؟", a: "الحجز بيظهر في الاستقبال بعلامة «دليل كي كلينك»، وفي الإعدادات بتشوف عدد الحجوزات اللي جت من الدليل في آخر ٣٠ يوم." },
+      ],
+    },
+    en: {
+      title: "KeClinic patient directory: get found by patients searching your specialty in your city · KeClinic",
+      description: "List your clinic on the public KeClinic directory: patients in Egypt and Saudi Arabia search by specialty and city, see your prices and ratings from real visits, and book straight into your calendar. Included in your subscription.",
+      faq: [
+        { q: "Do I pay extra to be listed?", a: "No. Being in the directory is part of your KeClinic subscription. Turn it on in Settings; online booking just needs to be on." },
+        { q: "Who rates the clinic?", a: "Only patients who visited, from their portal after the visit. Nobody who didn't come can rate you, and a bad rating opens a follow-up task." },
+        { q: "How do I know a patient came from the directory?", a: "The booking shows at reception with a KeClinic directory tag, and Settings shows how many bookings the directory brought in the last 30 days." },
+      ],
+    },
+  },
   website: {
     group: "growth",
     posts: ["clinic-website-that-books", "clinic-marketing-plan"],
@@ -515,6 +583,50 @@ const basePages: Record<FeatureId, FeaturePage> = {
         { q: "Do I have to take all ten tools?", a: "No. Each tool is switched on by itself and billed monthly; with all of them on you pay the bundle price only." },
         { q: "How are messages sent?", a: "From the clinic's WhatsApp in one tap per patient, written with their name. With KeChat connected you can send to everyone at once." },
         { q: "Do all reviews go to Google?", a: "Any patient can review you on Google. Unhappy patients also get a form that reaches you first so you can follow up." },
+      ],
+    },
+  },
+  benchmarks: {
+    group: "money",
+    posts: ["reduce-clinic-no-shows", "patient-recall-intervals"],
+    ar: {
+      title: "قارن عيادتك بعيادات تخصصك: الإشغال والأسعار والرجوع · كي كلينك",
+      description: "شوف نسبة الإشغال ورجوع المرضى والغياب ومتوسط الفاتورة والمرضى الجداد جنب متوسط عيادات تخصصك في مدينتك، وأسعار خدماتك جنب السوق، من غير أسماء.",
+      faq: [
+        { q: "العيادات التانية هتشوف أرقامي؟", a: "لأ. محدش بيشوف رقم عيادة لوحدها ولا اسمها. بنعرض المتوسط وأحسن ربع بس، وأي رقم لازم يكون محسوب من ٥ عيادات على الأقل." },
+        { q: "بتقارنوني بمين بالظبط؟", a: "بعيادات نفس تخصصك في مدينتك. لو مدينتك فيها أقل من ٥ عيادات على كي كلينك، بنقارنك بعيادات تخصصك في بلدك كلها." },
+        { q: "أقدر أوقف مشاركة أرقامي؟", a: "أيوه، بضغطة من صفحة المقارنة. ساعتها أرقامك مش بتدخل في المتوسط، ومش هتشوف المقارنة كمان." },
+      ],
+    },
+    en: {
+      title: "Benchmark your clinic: occupancy, prices and return rate vs. your specialty · KeClinic",
+      description: "See your occupancy, return rate, no-shows, average invoice and new patients next to the middle of clinics in your specialty and city, and your prices next to the market, with no names.",
+      faq: [
+        { q: "Can other clinics see my numbers?", a: "No. Nobody sees a single clinic's number or name. We show only the middle and the top quarter, and every number comes from at least 5 clinics." },
+        { q: "Who am I compared with?", a: "Clinics in your specialty in your city. If your city has fewer than 5 such clinics on KeClinic, we compare you with your specialty across your country." },
+        { q: "Can I stop sharing my numbers?", a: "Yes, in one click on the benchmarks page. Your numbers then leave the averages, and you no longer see the comparison either." },
+      ],
+    },
+  },
+  "before-after": {
+    group: "clinical",
+    posts: ["clinic-website-that-books", "clinic-content-ideas"],
+    ar: {
+      title: "صور قبل وبعد للعيادات بموافقة المريض ونشر على موقعك · كي كلينك",
+      description: "اعمل حالات قبل وبعد من صور ملف المريض، واطلب موافقة النشر بتوقيع إلكتروني على واتساب، وانشرها على موقع العيادة بسلايدر من غير اسم المريض.",
+      faq: [
+        { q: "ينفع أنشر صور مريض من غير موافقته؟", a: "لأ. النشر مش بيشتغل غير بعد ما المريض يوقّع على موافقة النشر، ولو سحب موافقته الصور بتتشال من الموقع فوراً." },
+        { q: "اسم المريض بيظهر؟", a: "لأ. الموقع بيعرض الصورتين واسم العلاج ووصف قصير بس، وبيانات الصورة المخفية زي المكان بتتشال." },
+        { q: "محتاج موقع العيادة عشان أستخدمها؟", a: "الحالات والموافقات شغالة في الملف الطبي لأي عيادة. النشر على الموقع محتاج إضافة موقع العيادة." },
+      ],
+    },
+    en: {
+      title: "Before and after photos for clinics, with consent and website publishing · KeClinic",
+      description: "Make before/after cases from the patient's file photos, collect publishing consent with an e-signature on WhatsApp, and show them on your clinic website as a slider, without the patient's name.",
+      faq: [
+        { q: "Can I publish a patient's photos without consent?", a: "No. Publishing only works once the patient has signed the publishing consent, and if they withdraw it the photos come off the website at once." },
+        { q: "Is the patient's name shown?", a: "No. The website shows the two photos, the treatment and a short caption only, and hidden photo data such as location is removed." },
+        { q: "Do I need the clinic website to use it?", a: "Cases and consents work in the medical record for every clinic. Publishing on the website needs the Clinic website add-on." },
       ],
     },
   },

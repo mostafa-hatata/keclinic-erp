@@ -358,7 +358,7 @@ export const de: Dict = {
       { q: "Wer sieht die Daten meiner Patienten?", a: "Nur Ihr Praxisteam, jeweils nach Rolle. Die Patientenakte sieht nur das medizinische Personal, und die Daten jeder Praxis sind vollständig getrennt." },
       { q: "Gibt es ein Backup?", a: "Ja. Jede Nacht eine verschlüsselte Kopie außerhalb des Servers, mit regelmäßigen Wiederherstellungstests." },
       { q: "Kann ich meine Daten exportieren?", a: "Ja. Ihre Daten gehören Ihnen, und Sie können sie jederzeit exportieren." },
-      { q: "Was geht an den KI-Assistenten?", a: "Nur die Krankengeschichte, ohne Name, Telefonnummer oder Fotos, nur wenn ein Arzt es anfordert, und nie zum Training von Modellen." },
+      { q: "Was geht an den KI-Assistenten?", a: "Nur, was er für die Antwort braucht: was der Arzt gesagt hat, die Zahlen Ihrer Praxis oder die Krankengeschichte, nie Name, Telefonnummer oder Fotos, nur auf Anfrage und nie zum Training von Modellen." },
     ],
     growth: [
       { q: "Hilft KeClinic beim Nachfassen per WhatsApp?", a: "Ja. Es zeigt jeden Tag, wer fällig ist, und Sie schreiben jedem Patienten mit dem WhatsApp-Button in seiner Akte und einem fertigen Text." },
@@ -454,9 +454,16 @@ export const de: Dict = {
       annual: "Preise pro Praxis und Monat. Bei jährlicher Zahlung zahlen Sie nur 10 Monate.",
       ai: {
         title: "Zusatz: KI-Assistent",
-        body: "Fasst dem Arzt vor jedem Besuch die Krankengeschichte zusammen: was zuletzt gemacht wurde, was ansteht und worauf zu achten ist. Funktioniert mit beiden Tarifen.",
+        body: "Der Arzt spricht, das System schreibt Befund und Rezept; ein Assistent beantwortet jede Frage zu Ihrer Praxis; ein Finanzmanager schreibt einen Wochenbericht; dazu eine Zusammenfassung der Vorgeschichte vor jedem Besuch. Funktioniert mit beiden Tarifen.",
         perDoctor: "pro Arzt / Monat",
-        privacy: "Die Krankengeschichte wird ohne Name und Telefonnummer übertragen und nie zum Training eines Modells verwendet.",
+        privacy: "Namen und Telefonnummern von Patienten gehen nie an die KI, und nichts wird zum Training eines Modells verwendet.",
+      },
+      secretary: {
+        title: "Zusatz: KI-Sekretärin für WhatsApp",
+        body: "Beantwortet Patienten rund um die Uhr im WhatsApp der Praxis über KeChat: bucht echte freie Termine, bestätigt, storniert und verschiebt, schreibt nach dem Besuch nach und meldet dem Arzt, wenn es einem Patienten nicht gut geht, und übergibt den Chat an den Empfang, wenn ein Mensch nötig ist.",
+        perMonth: "pro Monat",
+        included: "{n} Gespräche inklusive, danach {extra} pro Gespräch",
+        note: "Ein Gespräch = ein Patient innerhalb von 24 Stunden, egal wie viele Nachrichten. Benötigt eine WhatsApp-Nummer bei KeChat.",
       },
       marketing: {
         title: "Marketing-Zusatzmodule: 10 Werkzeuge, die Patienten bringen",

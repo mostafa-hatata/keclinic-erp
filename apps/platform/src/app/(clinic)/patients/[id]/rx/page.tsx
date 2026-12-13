@@ -11,6 +11,8 @@ import { formatDate } from "@/lib/utils";
 import { createPrescription, deleteRxFavorite } from "@/server/actions/care";
 import { listRx } from "@/server/care";
 import { requirePermission } from "@/server/tenant";
+import { keChatReady } from "@/server/no-show";
+import { noShowRxDict } from "@/lib/dict-noshow-rx";
 
 export const metadata = { title: "Prescription" };
 
@@ -23,6 +25,7 @@ export default async function NewRxPage({ params, searchParams }: { params: Prom
     db.select().from(schema.rxFavorite).where(and(eq(schema.rxFavorite.organizationId, ctx.orgId), eq(schema.rxFavorite.userId, ctx.user.id))).orderBy(desc(schema.rxFavorite.createdAt)),
     listRx(ctx.orgId, id, 10),
   ]);
+  const [waReady, nd] = [await keChatReady(ctx.orgId), noShowRxDict[locale]];
   if (!p) notFound();
   const fav = favorites.find((f) => f.id === sp.fav);
   const prefill = fav?.items ?? [];
@@ -81,6 +84,17 @@ export default async function NewRxPage({ params, searchParams }: { params: Prom
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1 text-sm"><span className="font-medium">{d.rx.followUp}</span><input type="date" name="followUp" className="input" /></label>
             <label className="block space-y-1 text-sm"><span className="font-medium">{d.rx.saveAs}</span><input name="saveAs" className="input" placeholder={d.rx.saveAsHint} /></label>
+          </div>
+          <div className="space-y-2 rounded-xl bg-emerald-50/60 p-3 text-sm ring-1 ring-emerald-100">
+            {waReady ? (
+              <>
+                <label className="flex items-center gap-2"><input type="checkbox" name="sendWhatsApp" defaultChecked={Boolean(p.phone)} disabled={!p.phone} className="size-4" />{nd.rx.sendOnCreate}</label>
+                <label className="flex items-center gap-2"><input type="checkbox" name="reminders" disabled={!p.phone} className="size-4" />{nd.rx.reminders}</label>
+                {!p.phone && <p className="text-xs text-muted">{nd.rx.noPhone}</p>}
+              </>
+            ) : (
+              <p className="flex flex-wrap items-center justify-between gap-2 text-muted">{nd.rx.needsKeChat}<Link href="/integrations/kechat" className="btn-outline px-2 py-1 text-xs">{nd.risk.connectKeChat}</Link></p>
+            )}
           </div>
           {allergies.length > 0 && (
             <label className="flex items-center gap-2 text-sm text-red-800"><input type="checkbox" name="confirmAllergy" className="size-4" />{d.rx.confirmAllergy}</label>

@@ -1,4 +1,5 @@
 import {
+  BotMessageSquare,
   BarChart3,
   BellRing,
   Filter,
@@ -16,6 +17,7 @@ import {
   FilePlus2,
   HandCoins,
   LayoutDashboard,
+  Sparkles,
   LayoutGrid,
   Package,
   Plug,
@@ -55,10 +57,14 @@ import {
   Repeat,
   MousePointerClick,
   AppWindow,
+  Scale,
+  Columns2,
+  UserX,
 } from "lucide-react";
 
 export const navIcons = {
   dashboard: LayoutDashboard,
+  assistant: Sparkles,
   timeOff: CalendarOff,
   feedback: MessageSquareHeart,
   activity: History,
@@ -95,6 +101,8 @@ export const navIcons = {
   places: MapPinned,
   shared: FolderLock,
   waitlist: Hourglass,
+  secretary: BotMessageSquare,
+  noShow: UserX,
   plans: ClipboardList,
   consents: FileSignature,
   labs: FlaskConical,
@@ -115,5 +123,7 @@ export const navIcons = {
   mkt_acquisition: TrendingUp,
   mkt_retention: Repeat,
   mkt_traffic: MousePointerClick,
+  benchmarks: Scale,
+  photos: Columns2,
 } as const;
 export type NavIcon = keyof typeof navIcons;

@@ -15,6 +15,8 @@ import { addPaymentAction, voidInvoiceAction } from "@/server/actions/modules";
 import { requirePermission } from "@/server/tenant";
 import { InvoiceExtras } from "@/components/extra/invoice-extras";
 import { extraDictionaries } from "@/lib/dict-extra";
+import { paymentsDict } from "@/lib/dict-payments";
+import { quickLinkAction } from "@/server/actions/payments";
 
 export const metadata = { title: "Invoice" };
 
@@ -151,7 +153,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <div>
                   <label className="label" htmlFor="method">{m.money.method}</label>
                   <select id="method" name="method" className="input" defaultValue="cash">
-                    {Object.entries(m.money.methods).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    {Object.entries(m.money.methods).filter(([k]) => k !== "online" && k !== "fawry").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </div>
                 <div>
@@ -160,6 +162,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 </div>
               </ActionForm>
             </section>
+          )}
+          {open && can(ctx.role, "billing", "collect") && (
+            <form action={quickLinkAction} className="card flex items-center justify-between gap-3 p-4">
+              <input type="hidden" name="purpose" value="balance" />
+              <input type="hidden" name="invoiceId" value={i.id} />
+              <span className="text-sm text-muted">{paymentsDict[locale].page.title}</span>
+              <button className="btn-outline px-3 py-1.5 text-xs"><CreditCard className="size-3.5" />{paymentsDict[locale].page.new}</button>
+            </form>
           )}
           {i.status !== "void" && Number(i.paid) === 0 && can(ctx.role, "billing", "manage") && (
             <details className="card group p-5">

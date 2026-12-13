@@ -17,6 +17,8 @@ export const FEATURES = [
   "inventory",
   /** AI summaries of the medical history. Off unless the clinic turns it on (costs per use). */
   "ai_assistant",
+  /** AI WhatsApp secretary and AI-read follow-ups through KeChat. Paid add-on (lib/pricing-secretary.ts). */
+  "ai_secretary",
   "crm",
   /* Marketing add-ons (the "Marketing" menu). Paid per tool; no plan includes them. See lib/marketing/tools.ts. */
   "mkt_website",
@@ -48,7 +50,7 @@ export const MARKETING_FEATURES = [
 export type MarketingFeature = (typeof MARKETING_FEATURES)[number];
 
 /** Features no plan turns on by itself: the clinic switches them on itself (they cost per use or are add-ons). */
-export const OPT_IN_FEATURES = ["ai_assistant", ...MARKETING_FEATURES] as const satisfies readonly Feature[];
+export const OPT_IN_FEATURES = ["ai_assistant", "ai_secretary", ...MARKETING_FEATURES] as const satisfies readonly Feature[];
 
 /** Modules a clinic on the flexible plan can switch on or off. The rest are always on. */
 export const OPTIONAL_MODULES = ["billing", "packages", "inventory", "reports", "crm"] as const satisfies readonly Feature[];

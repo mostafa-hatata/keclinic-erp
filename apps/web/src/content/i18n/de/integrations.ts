@@ -6,7 +6,7 @@ export const deIntegrations: Record<string, string> = {
   kemarq: "Ihr Marketingteam sieht die Kampagnenergebnisse direkt aus KeClinic.",
   paymob: "Online-Zahlung per Karte und Wallet bei der Buchung oder über die Rechnung.",
   fawry: "Zahlung mit einem Fawry-Referenzcode.",
-  instapay: "InstaPay-Zahlungen werden automatisch auf der Rechnung erfasst.",
+  instapay: "Der Patient überweist und lädt den Screenshot hoch; KI prüft ihn, und Sie bestätigen mit einem Klick.",
   valu: "Ratenzahlung für Pakete und größere Behandlungen.",
   moyasar: "mada, Visa und Apple Pay online.",
   tap: "Online-Zahlungen für Praxen in Saudi-Arabien.",

@@ -66,7 +66,7 @@ export async function saveSite(_: ActionResult | null, form: FormData): Promise<
     headline: str(form, "headline", 120) || undefined,
     subheadline: str(form, "subheadline", 240) || undefined,
     about: str(form, "about", 1200) || undefined,
-    show: { prices: check(form.get("show_prices")), doctors: check(form.get("show_doctors")), hours: check(form.get("show_hours")), faq: check(form.get("show_faq")), form: check(form.get("show_form")) },
+    show: { prices: check(form.get("show_prices")), doctors: check(form.get("show_doctors")), hours: check(form.get("show_hours")), faq: check(form.get("show_faq")), form: check(form.get("show_form")), cases: check(form.get("show_cases")) },
   };
   const values = { template: p.data.template, primaryColor: p.data.primary.toLowerCase(), accentColor: p.data.accent.toLowerCase(), content };
   await db.insert(schema.clinicSite).values({ organizationId: ctx.orgId, ...values }).onConflictDoUpdate({ target: schema.clinicSite.organizationId, set: values });

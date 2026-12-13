@@ -32,6 +32,21 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Öffnen Sie die Schicht mit einem Wechselgeldbestand; jede Barzahlung und jede Ausgabe wird darauf gebucht. Beim Abschluss zählen Sie die Kasse, und KeClinic zeigt Fehlbetrag oder Überschuss und wer verantwortlich ist.",
     bullets: ["Schichten öffnen und schließen", "Ausgaben nach Kategorien", "Einnahmen nach Zahlungsart", "Verlauf jeder Schicht"],
   },
+  payments: {
+    eyebrow: "Online-Zahlung",
+    title: "Anzahlungen und Pakete per Karte, Fawry und InstaPay oder in Raten",
+    body: "Schicken Sie dem Patienten einen Zahlungslink für eine Anzahlung, ein Paket oder einen Rechnungsrest, oder lassen Sie Ihren Buchungslink die Anzahlung selbst verlangen. Der Patient zahlt per Karte, Wallet, Fawry-Code oder InstaPay, oder in Raten mit valU, Tabby oder Tamara, und die Zahlung wird selbst erfasst. Das Geld geht direkt auf das Konto der Praxis.",
+    bullets: [
+      "Zahlungslinks für Anzahlungen, Pakete und Rechnungsreste, in einer Sekunde per WhatsApp verschickt",
+      "Ihr Buchungslink verlangt eine feste oder prozentuale Anzahlung; der Termin wird nach Zahlung bestätigt",
+      "Paymob: Karten, Wallets und Raten mit valU, Souhoola, Sympl und Aman in Ägypten, Tabby, Tamara und mada in Saudi-Arabien",
+      "Ein Fawry-Code, den der Patient in jeder Filiale oder in der Fawry-App bezahlt",
+      "InstaPay: Der Patient lädt den Überweisungs-Screenshot hoch, KI prüft Betrag, Empfänger, Datum und Transaktionsnummer, und Sie bestätigen mit einem Klick",
+      "Patienten kaufen Pakete auf der Buchungsseite und zahlen in Raten",
+      "Anzahlungen werden Guthaben des Patienten; Pakete entstehen mit ihrer Rechnung",
+      "Unbezahlte Buchungen werden storniert, wenn die Frist für die Anzahlung abläuft",
+    ],
+  },
   inventory: {
     eyebrow: "Lager",
     title: "Lager je Fachrichtung, das selbst zählt und früh warnt",
@@ -52,9 +67,9 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
   },
   ai: {
     eyebrow: "KI-Assistent (Zusatz)",
-    title: "Eine kluge Zusammenfassung der Krankengeschichte in Sekunden",
-    body: "Ein optionaler Zusatz: Der Arzt drückt einen Knopf und bekommt vor dem Termin eine kurze Zusammenfassung der Vorgeschichte. Die Krankengeschichte wird ohne Name und Telefonnummer übertragen und nie zum Training von Modellen verwendet.",
-    bullets: ["Läuft nur, wenn der Arzt es anfordert", "Kein Name, keine Telefonnummer, keine Fotos", "Monatliches Kostenlimit pro Arzt", "Auf Arabisch, Englisch, Russisch oder Deutsch"],
+    title: "Ein KI-Assistent, der den Besuch nach Diktat schreibt und aus den Zahlen Ihrer Praxis antwortet",
+    body: "Der Arzt spricht, das System schreibt Befund und Rezept in die Patientenakte. Fragen Sie den Assistenten per Sprache oder Text alles über Ihre Praxis, beantwortet aus Ihren eigenen Daten. Und ein Finanzmanager schreibt Ihnen jede Woche einen Bericht: Umsatz, profitabelste Leistungen und was als Nächstes zu tun ist.",
+    bullets: ["Sprachnotizen: Beschwerden, Befund, Diagnose, Vitalwerte und Rezept, von Ihnen vor dem Speichern geprüft", "Warnung, wenn ein Medikament mit einer Allergie kollidiert", "Fragen Sie: „Wer schuldet uns Geld?“, „Wer war seit 3 Monaten nicht da?“ oder „Welcher Tag ist am vollsten?“", "Wöchentlicher Finanzbericht: berechnet, eingenommen, Ausgaben, netto und Gewinn je Leistung nach Material", "Eine Zusammenfassung der Krankengeschichte vor dem Besuch", "Namen und Telefonnummern von Patienten gehen nie an die KI und werden nie zum Training verwendet", "Jede Person sieht nur, was ihre Rolle erlaubt", "Auf Arabisch, Englisch, Russisch oder Deutsch"],
   },
   crm: {
     eyebrow: "CRM & Recall",
@@ -134,6 +149,12 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Patienten sammeln Punkte auf ihre Zahlungen, und wenn eine von ihnen empfohlene Person zum ersten Mal zahlt, bekommen beide Bonuspunkte. Punkte werden zu Guthaben. Anzahlungen und Vorauszahlungen werden als Patientenguthaben geführt, mit dem jede Rechnung bezahlt oder das erstattet werden kann.",
     bullets: ["Punkte auf jede Zahlung zum von Ihnen gewählten Satz", "Ein Bonus für den Empfehlenden und den neuen Patienten", "Punkte in Guthaben umwandeln", "Anzahlungen und Vorauszahlungen in der Kasse erfasst", "Jede Rechnung mit Guthaben bezahlen und Guthaben erstatten", "Top-Patienten nach Punkten und neueste Empfehlungen"],
   },
+  directory: {
+    eyebrow: "KeClinic-Patientenverzeichnis",
+    title: "Ihr Abo bringt neue Patienten aus dem KeClinic-Verzeichnis",
+    body: "Ein öffentliches Verzeichnis aller Kliniken auf KeClinic: Patienten suchen nach Fachrichtung und Stadt, sehen Leistungen, Preise, Ärzte, Öffnungszeiten und Bewertungen echter Besuche und buchen direkt in Ihren Kalender. Mit einem Klick in den Einstellungen aktiv und im Abo enthalten.",
+    bullets: ["Suche nach Fachrichtung und Stadt in Ägypten und Saudi-Arabien oder nach Name und Viertel", "Eine Seite für Ihre Klinik mit Leistungen, Preisen, Ärzten, Adresse und Zeiten", "Bewertungen nur von Patienten, die da waren", "Buchungen landen in Ihrem Kalender, nur in freien Zeiten", "Buchungen aus dem Verzeichnis sind am Empfang markiert, mit Monatszahl", "Das Verzeichnis gibt es in 4 Sprachen (Arabisch, Englisch, Russisch, Deutsch), die Seiten erscheinen bei Google", "Mit einem Klick zeigen oder verbergen, im Abo enthalten"],
+  },
   website: {
     eyebrow: "Praxis-Website (Zusatzmodul)",
     title: "Eine Website für Ihre Praxis in Minuten: 5 Designs, Ihre Farben, Texte für Ihr Fachgebiet",
@@ -145,5 +166,17 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     title: "10 Marketing-Werkzeuge und Berichte, aktivieren Sie nur, was Sie brauchen",
     body: "Google-Bewertungen, Kurzlinks und QR-Codes, Anfrageformulare, ein Posting-Kalender, Geburtstags- und Feiertagsnachrichten, Rückgewinnung inaktiver Patienten und Berichte darüber, woher Patienten kommen und wie lange sie bleiben. Jedes Werkzeug lässt sich einzeln aktivieren.",
     bullets: ["Nach jedem Besuch um eine Google-Bewertung bitten; unzufriedene Patienten erreichen zuerst Sie", "Kurzlinks und QR-Codes mit Klickzählung", "Ein Formular für jede Website; jede Antwort wird ein CRM-Lead", "Post-Ideen für Ihr Fachgebiet und ein Kalender", "Geburtstags- und Feiertagsgrüße mit dem Namen des Patienten", "Patienten ohne Besuch seit 3, 6 oder 12 Monaten und wer zurückkam", "Analysen: neue Patienten und Quellen, Bindung, Website und Buchungen", "Ab 69 EGP oder 25 SAR im Monat pro Werkzeug; alle zehn für 699 EGP oder 249 SAR", "15% Rabatt ab 3 Werkzeugen, 25% ab 5 Werkzeugen"],
+  },
+  benchmarks: {
+    eyebrow: "Marktvergleich",
+    title: "Ihre Praxis im Vergleich mit Praxen Ihres Fachgebiets in Ihrer Stadt",
+    body: "Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung und neue Patienten: Ihre Zahlen neben dem Median und dem besten Viertel der Praxen Ihres Fachgebiets in Ihrer Stadt, und Ihre Preise neben dem Markt. Ohne Praxisnamen.",
+    bullets: ["5 Kennzahlen: Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung, neue Patienten", "Median und bestes Viertel in Ihrer Stadt, oder im ganzen Land, wenn es in Ihrer Stadt wenige Praxen gibt", "Ihre Preise neben der Spanne der meisten Praxen", "Ein praktischer Tipp für jede Zahl unter dem Median", "Jede Zahl stammt aus mindestens 5 Praxen; keine Praxisnamen und keine Patientendaten", "Teilen jederzeit beenden", "Teil der Berichte: im Festpreis-Tarif oder mit dem Berichte-Modul für 99 EGP oder 35 SAR im Monat"],
+  },
+  "before-after": {
+    eyebrow: "Vorher-nachher-Fotos",
+    title: "Vorher-nachher-Fotos mit Einwilligung, mit einem Klick auf Ihrer Website",
+    body: "Für Ästhetik, Zahnmedizin, Dermatologie und mehr: Wählen Sie ein Vorher- und ein Nachher-Foto aus der Patientenakte und holen Sie die Einwilligung zur Veröffentlichung per WhatsApp-Link ein. Nach der Unterschrift erscheint der Fall als Schieberegler auf Ihrer Praxis-Website, ohne Namen.",
+    bullets: ["Fälle aus den Fotos der Patientenakte, ohne erneutes Hochladen", "Fertige Einwilligung, unterschrieben in der Praxis oder per WhatsApp-Link", "Ohne Unterschrift keine Veröffentlichung; bei Widerruf verschwinden die Fotos sofort von der Website", "Vorher-nachher-Schieberegler auf Ihrer Praxis-Website, ohne Patientennamen", "Versteckte Bilddaten (z. B. Standort) werden entfernt", "Eine Seite für alle Fälle: veröffentlicht, bereit, wartet auf Einwilligung", "Veröffentlichung mit dem Add-on Praxis-Website für 349 EGP oder 129 SAR im Monat"],
   },
 };

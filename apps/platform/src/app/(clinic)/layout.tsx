@@ -11,11 +11,16 @@ import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
 import { extraDictionaries } from "@/lib/dict-extra";
 import { careDictionaries } from "@/lib/dict-care";
+import { noShowRxDict } from "@/lib/dict-noshow-rx";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { accountDict } from "@/lib/dict-account";
+import { insightsDict } from "@/lib/dict-insights";
 import { marketingDict } from "@/lib/dict-marketing";
+import { secretaryDict } from "@/lib/dict-secretary";
+import { secretaryBadge } from "@/server/secretary/badge";
+import { aiDict } from "@/lib/dict-ai";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
@@ -93,7 +98,11 @@ export default async function ClinicLayout({ children }: { children: React.React
 
   const groups: NavGroup[] = [
     {
-      items: [{ href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" }],
+      items: [
+        { href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" },
+        // AI assistant: everyone once the add-on is on; before that, only people who can turn it on.
+        ...(f.has("ai_assistant") || can(r, "settings", "update") ? [{ href: "/assistant", label: aiDict[locale].nav, icon: "assistant" as const }] : []),
+      ],
     },
     ...(showDoctorHub
       ? [
@@ -116,6 +125,10 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/reception", label: can(r, "appointment", "read_all") ? fd.nav.reception : fd.nav.myDay, icon: "reception" as const, badge: waitingNow?.n },
               { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
               { href: "/waitlist", label: xd.nav.waitlist, icon: "waitlist" as const, badge: extraDue?.waiting },
+              ...(f.has("ai_secretary") || can(r, "settings", "update")
+                ? [{ href: can(r, "appointment", "read_all") ? "/secretary" : "/secretary/followups", label: secretaryDict[locale].nav, icon: "secretary" as const, badge: f.has("ai_secretary") ? await secretaryBadge(ctx.orgId, ctx.user.id, can(r, "appointment", "read_all")) : undefined }]
+                : []),
+              ...(can(r, "appointment", "read_all") ? [{ href: "/no-show", label: noShowRxDict[locale].nav.risk, icon: "noShow" as const }] : []),
               { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
             ]
           : []),
@@ -129,6 +142,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/plans", label: xd.nav.plans, icon: "plans" as const },
         { href: "/consents", label: xd.nav.consents, icon: "consents" as const },
         ...(showMedical ? [{ href: "/labs", label: xd.nav.labs, icon: "labs" as const, badge: extraDue?.labsLate }] : []),
+        ...(showMedical ? [{ href: "/photos", label: insightsDict[locale].photos.nav, icon: "photos" as const }] : []),
       ],
     },
     ...(showCrm
@@ -154,6 +168,7 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/finance/cash", label: m.nav.cash, icon: "cash" as const },
               ...(can(r, "billing", "manage") ? [{ href: "/finance/expenses", label: m.nav.expenses, icon: "expenses" as const }] : []),
               ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/finance/reports", label: m.nav.reports, icon: "reports" as const }] : []),
+              ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/benchmarks", label: insightsDict[locale].bench.nav, icon: "benchmarks" as const }] : []),
               ...(can(r, "report", "read") ? [{ href: "/finance/commissions", label: fd.nav.commissions, icon: "commissions" as const }] : []),
               { href: "/insurance", label: xd.nav.insurance, icon: "insurance" as const, badge: extraDue?.claims },
             ],

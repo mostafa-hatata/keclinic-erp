@@ -27,6 +27,8 @@ export const ruCrm: DeepPartial<CrmDict> = {
     website: "Сайт",
     phone_call: "Звонок",
     walk_in: "Пришёл сам",
+    directory: "Каталог KeClinic",
+    online: "Онлайн-запись",
     referral: "По рекомендации",
     other: "Другое",
     sms: "SMS",

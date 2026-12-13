@@ -79,11 +79,12 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
     ],
   },
   ai: {
-    title: "KI-Assistent für Ärzte: Zusammenfassung der Krankengeschichte · KeClinic",
-    description: "Ein optionaler Zusatz, der die Krankengeschichte vor dem Besuch in Sekunden zusammenfasst, ohne Name, Telefonnummer oder Fotos des Patienten und nie zum Training von Modellen verwendet.",
+    title: "KI-Assistent für Praxen: Sprachnotizen und Finanzmanager · KeClinic",
+    description: "Der Arzt spricht, das System schreibt Befund und Rezept; ein Assistent antwortet aus den Zahlen Ihrer Praxis; dazu ein wöchentlicher Finanzbericht. Namen und Telefonnummern von Patienten gehen nie an die KI.",
     faq: [
-      { q: "Was genau wird übertragen?", a: "Nur die Krankengeschichte (Eingriffe, Diagnosen, Medikation und Alter), ohne Name, Telefonnummer, E-Mail, Geburtsdatum oder Fotos." },
-      { q: "Was kostet es?", a: "Ein Zusatz pro Arzt: 149 EGP im Monat in Ägypten oder 29 SAR in Saudi-Arabien, zusätzlich zu jedem Tarif." },
+      { q: "Was genau wird übertragen?", a: "Nur, was für die Antwort nötig ist: was der Arzt gesagt hat, die Zahlen (Umsatz, Besuche, Leistungen) oder die Krankengeschichte für eine Zusammenfassung. Nie Name, Telefonnummer, E-Mail, Geburtsdatum oder Fotos; Patienten erscheinen nur als Nummer." },
+      { q: "Wie wird Sprache zu Text?", a: "Direkt im Browser (Chrome, Edge oder Safari), während Sie sprechen. Dann ordnet der Assistent Befund und Rezept, und Sie prüfen vor dem Speichern. Tippen geht auch." },
+      { q: "Was kostet es?", a: "Ein Zusatz pro Arzt: 149 EGP im Monat in Ägypten oder 29 SAR in Saudi-Arabien, zusätzlich zu jedem Tarif. Enthalten sind Sprachnotizen, Assistent, Wochenbericht und Zusammenfassungen; das Monatskontingent pro Person reicht für etwa 480 Sprachnotizen." },
     ],
   },
   crm: {
@@ -190,6 +191,14 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
       { q: "Erscheinen Anzahlungen in der Kasse?", a: "Ja. Bare Anzahlungen gehen in die offene Kassenschicht, und Barerstattungen werden daraus ausgezahlt." },
     ],
   },
+  directory: {
+    title: "KeClinic-Patientenverzeichnis: gefunden werden nach Fachrichtung und Stadt · KeClinic",
+    description: "Zeigen Sie Ihre Klinik im öffentlichen KeClinic-Verzeichnis: Patienten in Ägypten und Saudi-Arabien suchen nach Fachrichtung und Stadt, sehen Preise und Bewertungen echter Besuche und buchen direkt in Ihren Kalender. Im Abo enthalten.",
+    faq: [
+      { q: "Kostet das Verzeichnis extra?", a: "Nein. Das Verzeichnis ist im KeClinic-Abo enthalten. Schalten Sie es in den Einstellungen ein; die Online-Buchung muss aktiv sein." },
+      { q: "Wer bewertet die Klinik?", a: "Nur Patienten, die da waren, nach ihrem Besuch im Patientenportal." },
+    ],
+  },
   website: {
     title: "Praxis-Website: 5 Designs, Ihre Farben, Online-Buchung · KeClinic",
     description: "Eine Praxis-Website in Minuten: 5 Designs, Markenfarben, Texte für Ihr Fachgebiet, Leistungen und Ärzte aus dem System, Online-Buchung und Anfragen direkt im CRM.",
@@ -204,6 +213,22 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
     faq: [
       { q: "Muss ich alle Werkzeuge kaufen?", a: "Nein. Jedes Werkzeug wird einzeln aktiviert, alle zehn zusammen kosten 699 EGP oder 249 SAR im Monat." },
       { q: "Werden Nachrichten automatisch gesendet?", a: "Jede Nachricht öffnet sich in WhatsApp mit dem Namen des Patienten, und mit verbundenem KeChat lassen sich alle auf einmal senden." },
+    ],
+  },
+  benchmarks: {
+    title: "Praxis-Benchmarks: Auslastung, Preise und Wiederkehr im Vergleich · KeClinic",
+    description: "Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung und neue Patienten neben dem Median der Praxen Ihres Fachgebiets in Ihrer Stadt, und Ihre Preise neben dem Markt, ohne Namen.",
+    faq: [
+      { q: "Sehen andere Praxen meine Zahlen?", a: "Nein. Niemand sieht die Zahlen oder den Namen einer einzelnen Praxis. Gezeigt werden nur Median und bestes Viertel, jede Zahl aus mindestens 5 Praxen." },
+      { q: "Kann ich das Teilen beenden?", a: "Ja, mit einem Klick auf der Vergleichsseite. Dann zählen Ihre Zahlen nicht mehr, und Sie sehen den Vergleich auch nicht." },
+    ],
+  },
+  "before-after": {
+    title: "Vorher-nachher-Fotos für Praxen, mit Einwilligung · KeClinic",
+    description: "Vorher-nachher-Fälle aus den Fotos der Patientenakte, Einwilligung per E-Signatur über WhatsApp und ein Schieberegler auf Ihrer Praxis-Website ohne Patientennamen.",
+    faq: [
+      { q: "Kann ich Fotos ohne Einwilligung veröffentlichen?", a: "Nein. Veröffentlichen geht erst nach der Unterschrift, und bei Widerruf verschwinden die Fotos sofort von der Website." },
+      { q: "Wird der Name gezeigt?", a: "Nein. Die Website zeigt nur die zwei Fotos, die Behandlung und eine kurze Beschreibung; versteckte Bilddaten werden entfernt." },
     ],
   },
 };

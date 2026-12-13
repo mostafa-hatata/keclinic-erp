@@ -358,7 +358,7 @@ export const en: Dict = {
       { q: "Who can see my patients' data?", a: "Only your clinic team, each by role. The medical record is clinical staff only, and every clinic's data is fully separate." },
       { q: "Is there a backup?", a: "Yes. An encrypted copy every night, stored off-server, with regular restore tests." },
       { q: "Can I export my data?", a: "Yes. Your data is yours and you can export it at any time." },
-      { q: "What goes to the AI assistant?", a: "Only the medical history, without name, phone or photos, only when a doctor asks, and never used to train models." },
+      { q: "What goes to the AI assistant?", a: "Only what it needs to answer: what the doctor said, your clinic's numbers or the medical history, never the patient's name, phone or photos, only when someone asks, and never used to train models." },
     ],
     growth: [
       { q: "Does KeClinic help with WhatsApp follow-up?", a: "Yes. It lists the follow-ups due each day, and you message each patient from the WhatsApp button on their file with a ready-made text." },
@@ -454,9 +454,16 @@ export const en: Dict = {
       annual: "Prices are monthly per clinic. Paying yearly costs only 10 months.",
       ai: {
         title: "Add-on: AI assistant",
-        body: "Summarizes the medical history for the doctor before each visit: what was done last time, what is due, and what to watch out for. Works with either plan.",
+        body: "The doctor speaks and the system writes the visit note and prescription; an assistant answers any question about your clinic; a financial manager writes you a weekly report; and a history summary before each visit. Works with either plan.",
         perDoctor: "per doctor / month",
-        privacy: "The history is sent without the patient's name or phone, and is never used to train any model.",
+        privacy: "Patient names and phone numbers are never sent to the AI, and nothing is used to train any model.",
+      },
+      secretary: {
+        title: "Add-on: AI WhatsApp secretary",
+        body: "Answers your patients 24/7 on the clinic's WhatsApp through KeChat: books from real free times, confirms, cancels and reschedules, sends a follow-up after the visit and alerts the doctor when a patient isn't well, and hands the chat to the front desk when it needs a person.",
+        perMonth: "per month",
+        included: "{n} conversations included, then {extra} each",
+        note: "A conversation = one patient within 24 hours, however many messages. Needs a WhatsApp number on KeChat.",
       },
       marketing: {
         title: "Marketing add-ons: 10 tools that bring patients",

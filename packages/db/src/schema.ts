@@ -531,7 +531,7 @@ export const invoiceItem = pgTable(
   (t) => [index("invoice_item_invoice_idx").on(t.invoiceId)],
 );
 
-export const paymentMethodEnum = pgEnum("payment_method", ["cash", "card", "transfer", "instapay", "wallet", "other"]);
+export const paymentMethodEnum = pgEnum("payment_method", ["cash", "card", "transfer", "instapay", "wallet", "other", "online", "fawry"]);
 
 /** Cash drawer session: opened in the morning, closed (counted) at end of day. */
 export const cashSession = pgTable(
@@ -876,3 +876,31 @@ export * from "./schema-admin";
 /* =========================================================== marketing */
 
 export * from "./schema-marketing";
+
+/* ============================================================ payments */
+
+export * from "./schema-payments";
+
+/* ======================================================== AI assistant */
+
+export * from "./schema-ai";
+
+/* ======================================================= ai secretary */
+
+export * from "./schema-secretary";
+
+/* ================================================ before & after photos */
+
+export * from "./schema-photos";
+
+/* =========================================================== directory */
+
+export * from "./schema-directory";
+
+/* ===================================================== prescriptions (QR) */
+
+export * from "./schema-rx";
+
+/* ========================================================= no-show risk */
+
+export * from "./schema-noshow";

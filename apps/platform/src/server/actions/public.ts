@@ -9,6 +9,9 @@ import { hhmm } from "@/lib/slots";
 import { audit } from "@/server/audit";
 import { daySlots, onlineDoctors, publicClinic } from "@/server/booking";
 import { ensurePortalToken, findOrCreatePatient, normalizePhone } from "@/server/portal";
+import { createPaymentLink } from "@/server/payments/links";
+import { bookingDeposit } from "@/server/payments/accounts";
+import type { Country } from "@/lib/payments";
 
 export type PublicResult = { ok: false; error: string } | null;
 
@@ -29,11 +32,14 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
       phone: z.string().trim().regex(/^\+?[\d\s-]{8,20}$/),
       notes: z.string().trim().max(500).optional(),
       where: z.string().max(64).optional(),
+      via: z.string().max(20).optional(),
       website: z.string().max(0).optional(), // honeypot: bots fill it
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: "invalid" };
   const d = parsed.data;
+  /** "directory" when the patient found the clinic on the KeClinic patient directory */
+  const source = d.via === "directory" ? "directory" : "online";
   const clinic = await publicClinic(d.slug);
   if (!clinic?.open) return { ok: false, error: "closed" };
   const tz = clinic.settings.timezone;
@@ -57,7 +63,7 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
       .where(
         and(
           eq(schema.appointment.patientId, existing.id),
-          eq(schema.appointment.source, "online"),
+          inArray(schema.appointment.source, ["online", "directory"]),
           inArray(schema.appointment.status, ["booked", "confirmed"]),
           gt(schema.appointment.startsAt, new Date()),
         ),
@@ -81,7 +87,7 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
   const doctorId = candidates.find((id) => slots.get(id)?.includes(d.minute));
   if (!doctorId) return { ok: false, error: "slot_taken" };
 
-  const patient = await findOrCreatePatient(clinic.id, d.name, phone, "online");
+  const patient = await findOrCreatePatient(clinic.id, d.name, phone, source);
   const start = zonedToUtc(`${d.date}T${hhmm(d.minute)}`, tz);
   const id = newId("apt");
   await db.insert(schema.appointment).values({
@@ -94,13 +100,19 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
     startsAt: start,
     endsAt: new Date(start.getTime() + svc.durationMinutes * 60_000),
     price: svc.price,
-    source: "online",
+    source,
     notes: d.notes || null,
   });
-  await audit({ organizationId: clinic.id, userId: null, action: "appointment.online", entity: "appointment", entityId: id, data: { newPatient: patient.created } });
+  await audit({ organizationId: clinic.id, userId: null, action: "appointment.online", entity: "appointment", entityId: id, data: { newPatient: patient.created, source } });
   const token = await ensurePortalToken(patient.id);
   revalidatePath("/reception");
   revalidatePath("/appointments");
+  // the clinic asks for a deposit on online bookings: send the patient to pay it
+  const deposit = await bookingDeposit(clinic.id, clinic.settings.country as Country, Number(svc.price));
+  if (deposit > 0) {
+    const link = await createPaymentLink({ orgId: clinic.id, purpose: "deposit", appointmentId: id, amount: deposit, source: "booking" }).catch((e) => (console.error("[payments] booking deposit", e), null));
+    if (link) redirect(`/pay/${link.token}`);
+  }
   redirect(`/p/${token}?booked=1`);
 }
 

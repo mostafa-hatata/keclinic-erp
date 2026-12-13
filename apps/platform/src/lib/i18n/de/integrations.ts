@@ -118,7 +118,7 @@ export const deIntegrations: DeepPartial<IntegrationsDict> = {
     state: "Status",
     tries: "Versuche",
     status: { pending: "Eingereiht", sent: "Gesendet", failed: "Wird wiederholt", dead: "Fehlgeschlagen", skipped: "Nicht nötig" },
-    events: { "appointment.created": "Neue Buchung", "appointment.updated": "Verschoben", "appointment.cancelled": "Abgesagt", "appointment.completed": "Besuch erledigt", "appointment.no_show": "Nicht erschienen", "invoice.paid": "Rechnung bezahlt", "lead.created": "Neuer Lead", ping: "Test" },
+    events: { "appointment.created": "Neue Buchung", "appointment.updated": "Verschoben", "appointment.cancelled": "Abgesagt", "appointment.completed": "Besuch erledigt", "appointment.no_show": "Nicht erschienen", "invoice.paid": "Rechnung bezahlt", "payment.paid": "Online-Zahlung erhalten", "lead.created": "Neuer Lead", ping: "Test" },
   },
   dev: {
     title: "Webhooks & API",
