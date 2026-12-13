@@ -5,9 +5,9 @@
  * data-country), the AI add-on and the marketing add-ons with their package discount.
  */
 import { useState } from "react";
-import { Check, Rocket, Sparkles, Stethoscope } from "lucide-react";
+import { Check, MessageCircle, Rocket, Sparkles, Stethoscope } from "lucide-react";
 import type { Dict } from "@/content/ar";
-import { MARKETING_DISCOUNTS, MARKETING_TOOLS, PRICES, money, type Country } from "@/content/pricing";
+import { MARKETING_DISCOUNTS, MARKETING_TOOLS, PRICES, SECRETARY, SECRETARY_ON_SITE, money, moneyExact, type Country } from "@/content/pricing";
 import { intlTag } from "@/lib/site";
 import { FREELANCE, freelanceCopy } from "@/content/pricing-freelance";
 import { BlurFade } from "@/components/magic/blur-fade";
@@ -117,6 +117,22 @@ export function PricedPlans({ p, locale, signUp, chainHref }: { p: Dict["pricing
           </div>
         </div>
       </BlurFade>
+      {SECRETARY_ON_SITE && (
+        <BlurFade delay={0.09}>
+          <div id="secretary" className="card mx-auto mt-6 flex max-w-6xl scroll-mt-24 flex-wrap items-center justify-between gap-6 p-7">
+            <div className="max-w-2xl">
+              <h2 className="flex items-center gap-2 text-lg font-semibold"><MessageCircle className="size-5 text-emerald-600" />{t.secretary.title}</h2>
+              <p className="mt-2 text-sm text-muted">{t.secretary.body}</p>
+              <p className="mt-2 text-xs text-muted">{t.secretary.note}</p>
+            </div>
+            <div className="text-end">
+              <p className="text-2xl font-semibold text-emerald-700"><By v={(c) => m(SECRETARY[c].monthly, c)} /></p>
+              <p className="text-sm text-muted">{t.secretary.perMonth}</p>
+              <p className="mt-1 text-xs text-muted"><By v={(c) => t.secretary.included(SECRETARY[c].included.toLocaleString(intlTag(locale)), moneyExact(SECRETARY[c].extra, c, locale))} /></p>
+            </div>
+          </div>
+        </BlurFade>
+      )}
       <BlurFade delay={0.1}>
         <div id="marketing" className="card mx-auto mt-6 max-w-6xl scroll-mt-24 p-7">
           <div className="max-w-2xl">

@@ -458,6 +458,13 @@ export const de: Dict = {
         perDoctor: "pro Arzt / Monat",
         privacy: "Die Krankengeschichte wird ohne Name und Telefonnummer übertragen und nie zum Training eines Modells verwendet.",
       },
+      secretary: {
+        title: "Zusatz: KI-Sekretärin für WhatsApp",
+        body: "Beantwortet Patienten rund um die Uhr im WhatsApp der Praxis über KeChat: bucht echte freie Termine, bestätigt, storniert und verschiebt, schreibt nach dem Besuch nach und meldet dem Arzt, wenn es einem Patienten nicht gut geht, und übergibt den Chat an den Empfang, wenn ein Mensch nötig ist.",
+        perMonth: "pro Monat",
+        included: (n: string, extra: string) => `${n} Gespräche inklusive, danach ${extra} pro Gespräch`,
+        note: "Ein Gespräch = ein Patient innerhalb von 24 Stunden, egal wie viele Nachrichten. Benötigt eine WhatsApp-Nummer bei KeChat.",
+      },
       marketing: {
         title: "Marketing-Zusatzmodule: 10 Werkzeuge, die Patienten bringen",
         body: "Eine Website für Ihre Praxis und Werkzeuge, die neue Patienten bringen und frühere zurückholen. Aktivieren Sie nur, was Sie brauchen: je mehr Werkzeuge, desto größer der Rabatt.",

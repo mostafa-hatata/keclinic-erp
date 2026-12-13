@@ -200,14 +200,14 @@ export const features = [
       title: "ملخص ذكي للتاريخ المرضي في ثواني",
       body: "إضافة اختيارية: الدكتور يدوس زرار ويطلعله ملخص قصير للتاريخ المرضي قبل ما يدخل للمريض. بيتبعت التاريخ الطبي من غير اسم المريض ولا تليفونه، ومش بيتستخدم في تدريب أي نماذج.",
       bullets: ["بيشتغل بس لما الدكتور يطلبه", "من غير اسم أو تليفون أو صور المريض", "حد أقصى للتكلفة لكل دكتور في الشهر", "عربي أو إنجليزي أو روسي أو ألماني"],
-      soon: [],
+      soon: ["سكرتيرة واتساب AI على كي شات: ترد ٢٤ ساعة بالعامية، تحجز وتأكد وتلغي وتأجل، وتحوّل للريسبشن", "رسالة متابعة بعد الكشف حسب التخصص، والسكرتيرة تقرا الرد وتنبّه الدكتور لو المريض مش كويس"],
     },
     en: {
       eyebrow: "AI assistant (add-on)",
       title: "A smart summary of the medical history in seconds",
       body: "An optional add-on: the doctor presses a button and gets a short summary of the history before seeing the patient. The medical history is sent without the patient's name or phone, and is never used to train models.",
       bullets: ["Runs only when the doctor asks", "No name, phone or photos sent", "A monthly cost cap per doctor", "Arabic, English, Russian or German"],
-      soon: [],
+      soon: ["AI WhatsApp secretary on KeChat: answers 24/7 in the patient's dialect, books, confirms, cancels and reschedules, hands off to the front desk", "Post-visit follow-up by specialty; the secretary reads the answer and alerts the doctor when a patient isn't well"],
     },
   },
   {

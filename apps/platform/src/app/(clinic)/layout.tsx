@@ -16,6 +16,8 @@ import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { accountDict } from "@/lib/dict-account";
 import { marketingDict } from "@/lib/dict-marketing";
+import { secretaryDict } from "@/lib/dict-secretary";
+import { secretaryBadge } from "@/server/secretary/badge";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
@@ -116,6 +118,9 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/reception", label: can(r, "appointment", "read_all") ? fd.nav.reception : fd.nav.myDay, icon: "reception" as const, badge: waitingNow?.n },
               { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
               { href: "/waitlist", label: xd.nav.waitlist, icon: "waitlist" as const, badge: extraDue?.waiting },
+              ...(f.has("ai_secretary") || can(r, "settings", "update")
+                ? [{ href: can(r, "appointment", "read_all") ? "/secretary" : "/secretary/followups", label: secretaryDict[locale].nav, icon: "secretary" as const, badge: f.has("ai_secretary") ? await secretaryBadge(ctx.orgId, ctx.user.id, can(r, "appointment", "read_all")) : undefined }]
+                : []),
               { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
             ]
           : []),

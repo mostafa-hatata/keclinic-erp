@@ -458,6 +458,13 @@ export const en: Dict = {
         perDoctor: "per doctor / month",
         privacy: "The history is sent without the patient's name or phone, and is never used to train any model.",
       },
+      secretary: {
+        title: "Add-on: AI WhatsApp secretary",
+        body: "Answers your patients 24/7 on the clinic's WhatsApp through KeChat: books from real free times, confirms, cancels and reschedules, sends a follow-up after the visit and alerts the doctor when a patient isn't well, and hands the chat to the front desk when it needs a person.",
+        perMonth: "per month",
+        included: (n: string, extra: string) => `${n} conversations included, then ${extra} each`,
+        note: "A conversation = one patient within 24 hours, however many messages. Needs a WhatsApp number on KeChat.",
+      },
       marketing: {
         title: "Marketing add-ons: 10 tools that bring patients",
         body: "A website for your clinic plus tools that bring new patients and bring old ones back. Turn on only what you need; the more tools you turn on, the bigger the discount.",

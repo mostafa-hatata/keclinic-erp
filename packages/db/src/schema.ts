@@ -876,3 +876,7 @@ export * from "./schema-admin";
 /* =========================================================== marketing */
 
 export * from "./schema-marketing";
+
+/* ======================================================= ai secretary */
+
+export * from "./schema-secretary";
