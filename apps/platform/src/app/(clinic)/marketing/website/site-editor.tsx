@@ -6,7 +6,7 @@ import { SITE_SPECIALTIES, SITE_TEMPLATES, type SiteSpecialty, type SiteTemplate
 import { cn } from "@/lib/utils";
 import { saveSite } from "@/server/actions/marketing";
 
-type Show = { prices: boolean; doctors: boolean; hours: boolean; faq: boolean; form: boolean };
+type Show = { prices: boolean; doctors: boolean; hours: boolean; faq: boolean; form: boolean; cases: boolean };
 type State = { template: SiteTemplate; primary: string; accent: string; specialty: SiteSpecialty; lang: "ar" | "en"; headline: string; subheadline: string; about: string; show: Show };
 type Defaults = Record<string, { ar: { headline: string; sub: string; about: string }; en: { headline: string; sub: string; about: string }; palette: { primary: string; accent: string } }>;
 

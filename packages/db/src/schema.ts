@@ -885,6 +885,10 @@ export * from "./schema-ai";
 
 export * from "./schema-secretary";
 
+/* ================================================ before & after photos */
+
+export * from "./schema-photos";
+
 /* =========================================================== directory */
 
 export * from "./schema-directory";

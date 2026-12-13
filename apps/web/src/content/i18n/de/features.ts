@@ -152,4 +152,16 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Google-Bewertungen, Kurzlinks und QR-Codes, Anfrageformulare, ein Posting-Kalender, Geburtstags- und Feiertagsnachrichten, Rückgewinnung inaktiver Patienten und Berichte darüber, woher Patienten kommen und wie lange sie bleiben. Jedes Werkzeug lässt sich einzeln aktivieren.",
     bullets: ["Nach jedem Besuch um eine Google-Bewertung bitten; unzufriedene Patienten erreichen zuerst Sie", "Kurzlinks und QR-Codes mit Klickzählung", "Ein Formular für jede Website; jede Antwort wird ein CRM-Lead", "Post-Ideen für Ihr Fachgebiet und ein Kalender", "Geburtstags- und Feiertagsgrüße mit dem Namen des Patienten", "Patienten ohne Besuch seit 3, 6 oder 12 Monaten und wer zurückkam", "Analysen: neue Patienten und Quellen, Bindung, Website und Buchungen", "Ab 69 EGP oder 25 SAR im Monat pro Werkzeug; alle zehn für 699 EGP oder 249 SAR", "15% Rabatt ab 3 Werkzeugen, 25% ab 5 Werkzeugen"],
   },
+  benchmarks: {
+    eyebrow: "Marktvergleich",
+    title: "Ihre Praxis im Vergleich mit Praxen Ihres Fachgebiets in Ihrer Stadt",
+    body: "Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung und neue Patienten: Ihre Zahlen neben dem Median und dem besten Viertel der Praxen Ihres Fachgebiets in Ihrer Stadt, und Ihre Preise neben dem Markt. Ohne Praxisnamen.",
+    bullets: ["5 Kennzahlen: Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung, neue Patienten", "Median und bestes Viertel in Ihrer Stadt, oder im ganzen Land, wenn es in Ihrer Stadt wenige Praxen gibt", "Ihre Preise neben der Spanne der meisten Praxen", "Ein praktischer Tipp für jede Zahl unter dem Median", "Jede Zahl stammt aus mindestens 5 Praxen; keine Praxisnamen und keine Patientendaten", "Teilen jederzeit beenden", "Teil der Berichte: im Festpreis-Tarif oder mit dem Berichte-Modul für 99 EGP oder 35 SAR im Monat"],
+  },
+  "before-after": {
+    eyebrow: "Vorher-nachher-Fotos",
+    title: "Vorher-nachher-Fotos mit Einwilligung, mit einem Klick auf Ihrer Website",
+    body: "Für Ästhetik, Zahnmedizin, Dermatologie und mehr: Wählen Sie ein Vorher- und ein Nachher-Foto aus der Patientenakte und holen Sie die Einwilligung zur Veröffentlichung per WhatsApp-Link ein. Nach der Unterschrift erscheint der Fall als Schieberegler auf Ihrer Praxis-Website, ohne Namen.",
+    bullets: ["Fälle aus den Fotos der Patientenakte, ohne erneutes Hochladen", "Fertige Einwilligung, unterschrieben in der Praxis oder per WhatsApp-Link", "Ohne Unterschrift keine Veröffentlichung; bei Widerruf verschwinden die Fotos sofort von der Website", "Vorher-nachher-Schieberegler auf Ihrer Praxis-Website, ohne Patientennamen", "Versteckte Bilddaten (z. B. Standort) werden entfernt", "Eine Seite für alle Fälle: veröffentlicht, bereit, wartet auf Einwilligung", "Veröffentlichung mit dem Add-on Praxis-Website für 349 EGP oder 129 SAR im Monat"],
+  },
 };
