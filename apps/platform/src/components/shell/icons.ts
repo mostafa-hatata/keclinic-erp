@@ -17,6 +17,7 @@ import {
   FilePlus2,
   HandCoins,
   LayoutDashboard,
+  Sparkles,
   LayoutGrid,
   Package,
   Plug,
@@ -60,6 +61,7 @@ import {
 
 export const navIcons = {
   dashboard: LayoutDashboard,
+  assistant: Sparkles,
   timeOff: CalendarOff,
   feedback: MessageSquareHeart,
   activity: History,
