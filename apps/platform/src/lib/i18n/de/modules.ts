@@ -43,7 +43,7 @@ export const deModules: DeepPartial<ModDict> = {
     due: "Offen",
     amount: "Betrag",
     method: "Zahlungsart",
-    methods: { cash: "Bar", card: "Karte", transfer: "Überweisung", instapay: "InstaPay", wallet: "Wallet", other: "Sonstiges" },
+    methods: { cash: "Bar", card: "Karte", transfer: "Überweisung", instapay: "InstaPay", wallet: "Wallet", other: "Sonstiges", online: "Online (Paymob)", fawry: "Fawry" },
     reference: "Referenz",
   },
   invoices: {

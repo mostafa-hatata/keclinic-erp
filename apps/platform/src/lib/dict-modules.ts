@@ -44,7 +44,7 @@ const ar = {
     due: "المتبقي",
     amount: "المبلغ",
     method: "طريقة الدفع",
-    methods: { cash: "كاش", card: "فيزا", transfer: "تحويل بنكي", instapay: "إنستاباي", wallet: "محفظة", other: "أخرى" },
+    methods: { cash: "كاش", card: "فيزا", transfer: "تحويل بنكي", instapay: "إنستاباي", wallet: "محفظة", other: "أخرى", online: "أونلاين (Paymob)", fawry: "فوري" },
     reference: "رقم العملية",
   },
   invoices: {
@@ -352,7 +352,7 @@ const en: ModDict = {
     due: "Balance",
     amount: "Amount",
     method: "Method",
-    methods: { cash: "Cash", card: "Card", transfer: "Bank transfer", instapay: "InstaPay", wallet: "Wallet", other: "Other" },
+    methods: { cash: "Cash", card: "Card", transfer: "Bank transfer", instapay: "InstaPay", wallet: "Wallet", other: "Other", online: "Online (Paymob)", fawry: "Fawry" },
     reference: "Reference",
   },
   invoices: {

@@ -44,6 +44,8 @@ const ar = {
     msgConfirm: (name: string, clinic: string, when: string, link: string) => `أهلاً ${name} 👋\nمستنينك في ${clinic} يوم ${when}.\nأكّد حضورك أو غيّر الميعاد من هنا: ${link}`,
     msgDeposit: (name: string, clinic: string, when: string, link: string) =>
       `أهلاً ${name}، ميعادك في ${clinic} يوم ${when}.\nعشان نثبّت الميعاد محتاجين عربون بيتخصم من الحساب. ابعتلنا هنا وإحنا نقولك تدفع إزاي، أو تقدر تأكد أو تغيّر الميعاد من هنا: ${link}`,
+    msgDepositPay: (name: string, clinic: string, when: string, pay: string, link: string) =>
+      `أهلاً ${name}، ميعادك في ${clinic} يوم ${when}.\nعشان نثبّت الميعاد ادفع العربون من هنا (بيتخصم من الحساب): ${pay}\nولو حابب تأكد أو تغيّر الميعاد: ${link}`,
     badge: (n: number) => `غياب ${n}%`,
   },
   portal: { confirm: "أكّد حضوري", confirmed: "أكدت حضورك، مستنينك", thanks: "شكراً، اتأكد الميعاد" },
@@ -130,6 +132,8 @@ const en: Dict = {
     msgConfirm: (name: string, clinic: string, when: string, link: string) => `Hi ${name} 👋\nWe're expecting you at ${clinic} on ${when}.\nConfirm or change your visit here: ${link}`,
     msgDeposit: (name: string, clinic: string, when: string, link: string) =>
       `Hi ${name}, your visit at ${clinic} is on ${when}.\nTo hold the slot we need a deposit that comes off your bill. Reply here and we'll tell you how to pay, or confirm or change your visit here: ${link}`,
+    msgDepositPay: (name: string, clinic: string, when: string, pay: string, link: string) =>
+      `Hi ${name}, your visit at ${clinic} is on ${when}.\nTo hold the slot, pay the deposit here (it comes off your bill): ${pay}\nTo confirm or change your visit: ${link}`,
     badge: (n: number) => `No-show ${n}%`,
   },
   portal: { confirm: "Confirm I'm coming", confirmed: "You confirmed, see you then", thanks: "Thanks, your visit is confirmed" },

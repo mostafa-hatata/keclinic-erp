@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/utils";
 import { env } from "@/lib/env";
 import { kechat } from "./integrations/config";
 import { ensurePortalToken } from "./portal";
+import { createPaymentLink } from "./payments/links";
 
 export type NoShowSettings = { autoConfirm: boolean; highFrom: number; depositFrom: number };
 const DEFAULTS: NoShowSettings = { autoConfirm: true, highFrom: 40, depositFrom: 55 };
@@ -122,14 +123,22 @@ export async function riskFor(orgId: string, timeZone: string, ids: string[]) {
 type Clinic = { orgId: string; clinicName: string; timezone: string; country: string; locale: string };
 
 /** The WhatsApp text for an extra confirmation or a deposit request, with the patient's portal link. */
-export async function riskMessage(c: Clinic, row: Pick<RiskRow, "a" | "patient">, kind: "confirm" | "deposit") {
+export async function riskMessage(c: Clinic, row: Pick<RiskRow, "a" | "patient">, kind: "confirm" | "deposit", opts: { source?: "staff" | "kechat"; userId?: string | null } = {}) {
   const loc = c.locale === "en" ? "en" : "ar";
   const d = noShowRxDict[loc].risk;
   const token = await ensurePortalToken(row.a.patientId);
   const link = `${env.appUrl.replace(/\/+$/, "")}/p/${token}`;
   const when = formatDateTime(row.a.startsAt, c.timezone, loc);
   const first = row.patient.split(/\s+/)[0]!;
-  return kind === "confirm" ? d.msgConfirm(first, c.clinicName, when, link) : d.msgDeposit(first, c.clinicName, when, link);
+  if (kind === "confirm") return d.msgConfirm(first, c.clinicName, when, link);
+  // A payment link (card, wallet, Fawry, InstaPay screenshot) when online payments can make one; paying confirms the visit.
+  try {
+    const pay = await createPaymentLink({ orgId: c.orgId, purpose: "deposit", appointmentId: row.a.id, source: opts.source ?? "staff", userId: opts.userId ?? null });
+    if (pay?.url && Number(pay.amount) > 0) return d.msgDepositPay(first, c.clinicName, when, pay.url, link);
+  } catch {
+    // no price, payments off, etc.: ask in the chat instead
+  }
+  return d.msgDeposit(first, c.clinicName, when, link);
 }
 
 export async function recordRiskAction(orgId: string, appointmentId: string, kind: "confirm_sent" | "deposit_requested" | "standby_offered", score: number, userId: string | null, channel: string) {
@@ -162,7 +171,7 @@ export async function noShowAutoTick() {
       for (const r of rows) {
         if (r.risk.level !== "high" || r.a.status === "confirmed" || r.done.confirm || !r.phone) continue;
         const kind = r.deposit && !r.done.deposit ? "deposit" : "confirm";
-        const body = await riskMessage(c, r, kind);
+        const body = await riskMessage(c, r, kind, { source: "kechat" });
         await queueMessage(db, { organizationId: c.orgId, toPhone: r.phone, body, patientId: r.a.patientId });
         await recordRiskAction(c.orgId, r.a.id, "confirm_sent", r.risk.score, null, "whatsapp_kechat");
         if (kind === "deposit") await recordRiskAction(c.orgId, r.a.id, "deposit_requested", r.risk.score, null, "whatsapp_kechat");

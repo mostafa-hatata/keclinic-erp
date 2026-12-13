@@ -32,6 +32,21 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Öffnen Sie die Schicht mit einem Wechselgeldbestand; jede Barzahlung und jede Ausgabe wird darauf gebucht. Beim Abschluss zählen Sie die Kasse, und KeClinic zeigt Fehlbetrag oder Überschuss und wer verantwortlich ist.",
     bullets: ["Schichten öffnen und schließen", "Ausgaben nach Kategorien", "Einnahmen nach Zahlungsart", "Verlauf jeder Schicht"],
   },
+  payments: {
+    eyebrow: "Online-Zahlung",
+    title: "Anzahlungen und Pakete per Karte, Fawry und InstaPay oder in Raten",
+    body: "Schicken Sie dem Patienten einen Zahlungslink für eine Anzahlung, ein Paket oder einen Rechnungsrest, oder lassen Sie Ihren Buchungslink die Anzahlung selbst verlangen. Der Patient zahlt per Karte, Wallet, Fawry-Code oder InstaPay, oder in Raten mit valU, Tabby oder Tamara, und die Zahlung wird selbst erfasst. Das Geld geht direkt auf das Konto der Praxis.",
+    bullets: [
+      "Zahlungslinks für Anzahlungen, Pakete und Rechnungsreste, in einer Sekunde per WhatsApp verschickt",
+      "Ihr Buchungslink verlangt eine feste oder prozentuale Anzahlung; der Termin wird nach Zahlung bestätigt",
+      "Paymob: Karten, Wallets und Raten mit valU, Souhoola, Sympl und Aman in Ägypten, Tabby, Tamara und mada in Saudi-Arabien",
+      "Ein Fawry-Code, den der Patient in jeder Filiale oder in der Fawry-App bezahlt",
+      "InstaPay: Der Patient lädt den Überweisungs-Screenshot hoch, KI prüft Betrag, Empfänger, Datum und Transaktionsnummer, und Sie bestätigen mit einem Klick",
+      "Patienten kaufen Pakete auf der Buchungsseite und zahlen in Raten",
+      "Anzahlungen werden Guthaben des Patienten; Pakete entstehen mit ihrer Rechnung",
+      "Unbezahlte Buchungen werden storniert, wenn die Frist für die Anzahlung abläuft",
+    ],
+  },
   inventory: {
     eyebrow: "Lager",
     title: "Lager je Fachrichtung, das selbst zählt und früh warnt",

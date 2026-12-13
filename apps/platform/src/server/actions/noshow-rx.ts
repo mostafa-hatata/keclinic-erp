@@ -37,7 +37,7 @@ export async function riskOutreach(form: FormData): Promise<void> {
   const row = rows[0];
   if (!row || !row.phone) return;
   const c = clinicOf(ctx);
-  const text = await riskMessage(c, row, p.kind);
+  const text = await riskMessage(c, row, p.kind, { source: "staff", userId: ctx.user.id });
   const viaKeChat = await keChatReady(ctx.orgId);
   if (viaKeChat) await queueMessage(db, { organizationId: ctx.orgId, toPhone: row.phone, body: text, patientId: row.a.patientId, userId: ctx.user.id });
   await recordRiskAction(ctx.orgId, row.a.id, p.kind === "confirm" ? "confirm_sent" : "deposit_requested", row.risk.score, ctx.user.id, viaKeChat ? "whatsapp_kechat" : "whatsapp_link");

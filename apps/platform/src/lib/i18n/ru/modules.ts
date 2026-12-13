@@ -44,7 +44,7 @@ export const ruModules: DeepPartial<ModDict> = {
     due: "Остаток",
     amount: "Сумма",
     method: "Способ",
-    methods: { cash: "Наличные", card: "Карта", transfer: "Банковский перевод", instapay: "InstaPay", wallet: "Кошелёк", other: "Другое" },
+    methods: { cash: "Наличные", card: "Карта", transfer: "Банковский перевод", instapay: "InstaPay", wallet: "Кошелёк", other: "Другое", online: "Онлайн (Paymob)", fawry: "Fawry" },
     reference: "Номер операции",
   },
   invoices: {

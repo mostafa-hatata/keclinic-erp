@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
 import type { MapInput } from "@/lib/kepixel-map";
 import { appointmentJson } from "./booking-api";
+import { linkJson } from "@/server/payments/links";
 
 /** What partners receive for an outbox event, read fresh from the database at send time. */
 
@@ -40,6 +41,7 @@ export async function webhookData(orgId: string, type: string, entityId: string)
   if (type.startsWith("appointment.")) return appointmentJson(orgId, entityId);
   if (type === "invoice.paid") return invoiceJson(orgId, entityId);
   if (type === "lead.created") return leadJson(orgId, entityId);
+  if (type === "payment.paid") return linkJson(orgId, entityId);
   return null;
 }
 

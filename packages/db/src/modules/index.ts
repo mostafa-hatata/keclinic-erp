@@ -7,3 +7,4 @@ export * from "./team";
 export * from "./freelance";
 export * from "./extra";
 export * from "./prescriptions";
+export * from "./payments";
