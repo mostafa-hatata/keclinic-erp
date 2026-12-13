@@ -19,12 +19,12 @@ export const changelog: ChangelogEntry[] = [
     ar: {
       title: "المساعد الذكي بقى جنبك في كل صفحة",
       body: "زرار المساعد بقى في ركن الشاشة في كل صفحة، تفتحه وتسأله من غير ما تسيب شغلك، وبيفهم انت فين: في ملف مريض تقوله «لخّصلي المريض ده» ويفهم قصدك. وبينبّهك بنفسه للحاجات اللي محتاجة نظرة.",
-      points: ["تحت على اليمين بالعربي، وتحت على الشمال بالإنجليزي", "تنبيهات من بياناتك: فواتير ماتدفعتش، نسبة غياب عالية، مرضى ماجوش من ٣ شهور، منتجات قربت تخلص، وتقرير الأسبوع جاهز", "تقدر تسأله عن أي تنبيه بضغطة، أو تقول «مش دلوقتي»", "أسئلة مقترحة حسب الصفحة اللي انت فيها"],
+      points: ["تحت على الشمال بالعربي، وتحت على اليمين بالإنجليزي", "تنبيهات من بياناتك: فواتير ماتدفعتش، نسبة غياب عالية، مرضى ماجوش من ٣ شهور، منتجات قربت تخلص، وتقرير الأسبوع جاهز", "تقدر تسأله عن أي تنبيه بضغطة، أو تقول «مش دلوقتي»", "أسئلة مقترحة حسب الصفحة اللي انت فيها"],
     },
     en: {
       title: "The AI assistant is now beside you on every page",
       body: "The assistant button now sits in the corner of every page, so you can ask without leaving what you're doing, and it knows where you are: in a patient's file, ask \"summarise this patient\" and it knows who you mean. It also points out things worth a look on its own.",
-      points: ["Bottom-left in English, bottom-right in Arabic", "Heads-ups from your data: unpaid invoices, a high no-show rate, patients who haven't been back in 3 months, low stock, and this week's report", "Ask about any heads-up in one tap, or say Not now", "Suggested questions for the page you're on"],
+      points: ["Bottom-right in English, bottom-left in Arabic", "Heads-ups from your data: unpaid invoices, a high no-show rate, patients who haven't been back in 3 months, low stock, and this week's report", "Ask about any heads-up in one tap, or say Not now", "Suggested questions for the page you're on"],
     },
   },
   {
