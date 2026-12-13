@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { db, newId, nextNumber, schema } from "@keclinic/db";
+import { db, issuePrescription, newId, nextNumber, schema } from "@keclinic/db";
 import type { RxLine } from "@keclinic/db/schema";
 import { allergyClashes, mergeItems, splitItems } from "@/lib/care";
 import { can } from "@/lib/permissions";
 import { audit } from "@/server/audit";
+import { prescriptionFor, sendRxOnWhatsApp, startRxReminders } from "@/server/rx";
 import { requirePermission } from "@/server/tenant";
 import type { ActionResult } from "./clinic";
 
@@ -199,28 +200,20 @@ export async function createPrescription(_: ActionResult | null, form: FormData)
   const [profile] = await db.select({ allergies: schema.medicalProfile.allergies }).from(schema.medicalProfile).where(and(eq(schema.medicalProfile.patientId, d.patientId), eq(schema.medicalProfile.organizationId, ctx.orgId))).limit(1);
   if (!d.confirmAllergy && allergyClashes(lines.map((l) => l.drug), profile?.allergies ?? []).length > 0) return fail("allergy");
 
-  const rxId = newId("rx");
-  const now = new Date();
-  await db.insert(schema.medicalEntry).values(
-    lines.map((l, i) => ({
-      id: newId("med"),
-      organizationId: ctx.orgId,
-      patientId: d.patientId,
-      specialty: "general",
-      kind: "prescription" as const,
-      title: l.drug,
-      notes: i === 0 ? (d.notes ?? null) : null,
-      data: { rxId, dose: l.dose, frequency: l.frequency, duration: l.duration, line: i },
-      occurredAt: now,
-      nextDueOn: i === 0 ? (d.followUp ?? null) : null,
-      providerUserId: ctx.user.id,
-      createdByUserId: ctx.user.id,
-    })),
-  );
+  const rx = await issuePrescription(db, { organizationId: ctx.orgId, patientId: d.patientId, userId: ctx.user.id, lines, notes: d.notes, followUp: d.followUp, source: "manual" });
+  const rxId = rx.rxId;
   if (d.saveAs) await db.insert(schema.rxFavorite).values({ id: newId("rxf"), organizationId: ctx.orgId, userId: ctx.user.id, name: d.saveAs, items: lines });
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "medical.rx", entity: "patient", entityId: d.patientId, data: { rxId, drugs: lines.length } });
+  // Optional: send it on WhatsApp and remind the patient of the medicine times (both through KeChat).
+  let sent = "";
+  if (form.get("sendWhatsApp") || form.get("reminders")) {
+    const clinic = { orgId: ctx.orgId, clinicName: ctx.clinicName, timezone: ctx.settings.timezone, locale: ctx.settings.defaultLocale };
+    const record = await prescriptionFor(ctx.orgId, d.patientId, rxId);
+    if (record && form.get("sendWhatsApp")) sent = (await sendRxOnWhatsApp(clinic, record, ctx.user.id)) ? "?sent=1" : "";
+    if (record && form.get("reminders")) await startRxReminders(clinic, record);
+  }
   revalidatePath(`/patients/${d.patientId}`);
-  redirect(`/patients/${d.patientId}/rx/${rxId}`);
+  redirect(`/patients/${d.patientId}/rx/${rxId}${sent}`);
 }
 
 export async function deleteRxFavorite(form: FormData): Promise<void> {

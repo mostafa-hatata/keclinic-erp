@@ -55,6 +55,7 @@ import {
   Repeat,
   MousePointerClick,
   AppWindow,
+  UserX,
 } from "lucide-react";
 
 export const navIcons = {
@@ -95,6 +96,7 @@ export const navIcons = {
   places: MapPinned,
   shared: FolderLock,
   waitlist: Hourglass,
+  noShow: UserX,
   plans: ClipboardList,
   consents: FileSignature,
   labs: FlaskConical,

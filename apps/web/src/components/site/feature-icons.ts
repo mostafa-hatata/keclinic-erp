@@ -1,4 +1,5 @@
-import { AppWindow, Rocket, BadgePercent, FileSignature, FlaskConical, Gift, Hourglass, ShieldPlus, ClipboardList, Banknote, Bot, Boxes, CalendarDays, ChartNoAxesCombined, ClipboardPlus, Globe2, Megaphone, MonitorSmartphone, Package, Plug, ReceiptText, Stethoscope, UserRound, UsersRound } from "lucide-react";
+import { AppWindow, Rocket, BadgePercent, FileSignature, FlaskConical, Gift, Hourglass,
+  UserX, ShieldPlus, ClipboardList, Banknote, Bot, Boxes, CalendarDays, ChartNoAxesCombined, ClipboardPlus, Globe2, Megaphone, MonitorSmartphone, Package, Plug, ReceiptText, Stethoscope, UserRound, UsersRound } from "lucide-react";
 import type { FeatureId } from "@/content/features";
 
 /** One icon per feature in content/features.ts. A missing id fails the typecheck. */
@@ -19,6 +20,7 @@ export const featureIcons: Record<FeatureId, typeof CalendarDays> = {
   freelance: ClipboardPlus,
   integrations: Plug,
   waitlist: Hourglass,
+  noshow: UserX,
   plans: ClipboardList,
   consents: FileSignature,
   labs: FlaskConical,

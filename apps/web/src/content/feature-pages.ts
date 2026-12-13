@@ -356,6 +356,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  noshow: {
+    group: "frontdesk",
+    posts: ["reduce-clinic-no-shows"],
+    ar: {
+      title: "توقع غياب المرضى عن المواعيد وتقليله · كي كلينك",
+      description: "نسبة غياب متوقعة لكل ميعاد من تاريخ المريض وتاريخ عيادتك، بالأسباب. ابعت تأكيد زيادة أو اطلب عربون بضغطة، والمريض يأكد من موبايله، وشوف مين من قائمة الانتظار ياخد مكانه.",
+      faq: [
+        { q: "النسبة بتتحسب إزاي؟", a: "بنبدأ من غياب المريض نفسه وإلغاءه في آخر لحظة، معدّلة على متوسط عيادتك عشان المريض الجديد ميبانش ١٠٠٪. وبعدين بنزوّد أو نقلل حسب: حاجز من بدري، أول زيارة، حجز أونلاين، أكد ولا لأ، وساعة الميعاد. وكل نسبة معاها أسبابها." },
+        { q: "محتاج أعمل حاجة عشان تشتغل؟", a: "لأ. بتشتغل من أول يوم على مواعيدك، وكل ما عيادتك تسجل حضور وغياب أكتر، الأرقام بتبقى أدق." },
+        { q: "أطلب عربون إمتى؟", a: "انت بتحدد من أي نسبة. المواعيد اللي فوقها بيظهر جنبها زرار «اطلب عربون» برسالة واتساب جاهزة، والعربون بيتسجل رصيد للمريض ويتخصم من فاتورته." },
+      ],
+    },
+    en: {
+      title: "Predict and reduce patient no-shows · KeClinic",
+      description: "An expected no-show chance for every visit from the patient's history and your clinic's, with reasons. Send an extra confirmation or ask for a deposit in one tap, let patients confirm from their phone, and see who on the waitlist could take the slot.",
+      faq: [
+        { q: "How is the chance worked out?", a: "We start from the patient's own no-shows and last-minute cancellations, leaning on your clinic's average so a new patient doesn't read as 100%. Then we adjust for booking far ahead, first visit, online booking, confirmation and the hour of the visit. Every score comes with its reasons." },
+        { q: "Do I need to set anything up?", a: "No. It works from day one on your bookings, and gets more accurate as your clinic records more attendance." },
+        { q: "When should I ask for a deposit?", a: "You pick the level. Visits above it show an Ask for a deposit button with a ready WhatsApp message; the deposit is saved as patient credit and comes off their bill." },
+      ],
+    },
+  },
   plans: {
     group: "clinical",
     posts: ["dental-treatment-plan-follow-through", "session-packages-guide"],

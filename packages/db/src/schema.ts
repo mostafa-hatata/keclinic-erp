@@ -876,3 +876,11 @@ export * from "./schema-admin";
 /* =========================================================== marketing */
 
 export * from "./schema-marketing";
+
+/* ===================================================== prescriptions (QR) */
+
+export * from "./schema-rx";
+
+/* ========================================================= no-show risk */
+
+export * from "./schema-noshow";
