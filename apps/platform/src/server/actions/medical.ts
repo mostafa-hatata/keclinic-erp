@@ -4,12 +4,11 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, newId, nextNumber, schema } from "@keclinic/db";
 import { aiConfigured, env } from "@/lib/env";
-import { costMicroUsd, doctorSpendKey, usd } from "@/lib/ai-cost";
 import { getLocale } from "@/lib/i18n";
-import { AI_USD_CAP } from "@/lib/pricing";
 import { ALL_TEETH, AESTHETIC_AREAS, ENTRY_KINDS, TOOTH_CONDITIONS, addDaysIso, recallDays, splitList } from "@/lib/medical/chart";
 import { todayIn, zonedToUtc } from "@/lib/time";
 import { AiError, summarizeHistory } from "@/server/ai";
+import { aiBudgetLeft, recordAiUsage } from "@/server/ai-usage";
 import { stripJpegMetadata } from "@/lib/photos/strip";
 import { audit } from "@/server/audit";
 import { aiPayload, loadMedicalRecord } from "@/server/medical";
@@ -279,14 +278,8 @@ export async function generateAiSummary(_: ActionResult | null, form: FormData):
     .from(schema.counter)
     .where(and(eq(schema.counter.organizationId, ctx.orgId), eq(schema.counter.key, key)));
   if ((used?.value ?? 0) >= env.aiMonthlyLimit) return fail("ai_limit");
-  // Per-doctor spend cap: keeps the AI add-on above 95% margin (see lib/pricing.ts).
-  const spendKey = doctorSpendKey(ctx.user.id, month);
-  const [spent] = await db
-    .select({ value: schema.counter.value })
-    .from(schema.counter)
-    .where(and(eq(schema.counter.organizationId, ctx.orgId), eq(schema.counter.key, spendKey)));
-  const capUsd = env.aiUsdCapPerDoctor ?? AI_USD_CAP[ctx.settings.country];
-  if (usd(spent?.value ?? 0) >= capUsd) return fail("ai_limit_doctor");
+  // Per-person spend cap: keeps the AI add-on at a 90% margin (see lib/pricing.ts).
+  if (!(await aiBudgetLeft(ctx))) return fail("ai_limit_doctor");
 
   let out;
   try {
@@ -295,11 +288,7 @@ export async function generateAiSummary(_: ActionResult | null, form: FormData):
     return fail(err instanceof AiError ? `ai_${err.code}` : "ai_failed");
   }
   await nextNumber(db, ctx.orgId, key);
-  const micro = costMicroUsd(out.inputTokens, out.outputTokens, env.aiPriceInPerMTok, env.aiPriceOutPerMTok);
-  await db
-    .insert(schema.counter)
-    .values({ organizationId: ctx.orgId, key: spendKey, value: micro })
-    .onConflictDoUpdate({ target: [schema.counter.organizationId, schema.counter.key], set: { value: sql`${schema.counter.value} + ${micro}` } });
+  const cost = await recordAiUsage(ctx, "summary", out.model, out.inputTokens, out.outputTokens);
   const values = {
     content: out.summary,
     inputHash: hash,
@@ -319,7 +308,7 @@ export async function generateAiSummary(_: ActionResult | null, form: FormData):
     action: "ai.summary",
     entity: "patient",
     entityId: rec.patient.id,
-    data: { model: out.model, inputTokens: out.inputTokens, outputTokens: out.outputTokens, usd: usd(micro) },
+    data: { model: out.model, inputTokens: out.inputTokens, outputTokens: out.outputTokens, usd: cost },
   });
   return done(rec.patient.id);
 }
