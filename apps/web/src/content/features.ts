@@ -97,6 +97,25 @@ export const features = [
     },
   },
   {
+    id: "directory",
+    status: "live",
+    since: "2026-12-13",
+    ar: {
+      eyebrow: "دليل كي كلينك للمرضى",
+      title: "اشتراكك بيجيب لك مرضى جداد من دليل كي كلينك",
+      body: "دليل عام فيه كل العيادات المشتركة في كي كلينك: المريض بيدوّر بالتخصص والمدينة، بيشوف الخدمات والأسعار والدكاترة ومواعيد العمل وتقييمات الزيارات الحقيقية، وبيحجز على طول في جدولك. بتظهر فيه بضغطة من الإعدادات، وده ضمن اشتراكك.",
+      bullets: ["بحث بالتخصص والمدينة في مصر والسعودية، أو باسم العيادة والمنطقة", "صفحة لعيادتك فيها الخدمات والأسعار والدكاترة والعنوان والمواعيد", "تقييمات من المرضى اللي زاروك بس، بعد الزيارة", "الحجز بيدخل جدولك على طول في الأوقات الفاضية بس", "الحجوزات اللي جاية من الدليل متعلّم عليها في الاستقبال، وبتشوف عددها كل شهر", "الدليل بـ ٤ لغات: عربي وإنجليزي وروسي وألماني، وصفحاته بتظهر في جوجل", "بتظهر أو تختفي بضغطة، وده ضمن الاشتراك"],
+      soon: [],
+    },
+    en: {
+      eyebrow: "KeClinic patient directory",
+      title: "Your subscription brings you new patients from the KeClinic directory",
+      body: "A public directory of every clinic on KeClinic: patients search by specialty and city, see your services, prices, doctors, opening hours and ratings from real visits, and book straight into your calendar. Turn it on with one click in Settings; it's part of your subscription.",
+      bullets: ["Search by specialty and city in Egypt and Saudi Arabia, or by clinic name and area", "A page for your clinic with services, prices, doctors, address and hours", "Ratings only from patients who visited, after their visit", "Bookings land in your calendar, in free slots only", "Directory bookings are marked at reception, and you see how many came each month", "The directory is in 4 languages (Arabic, English, Russian, German) and its pages show in Google", "Show or hide your clinic with one click, included in your subscription"],
+      soon: [],
+    },
+  },
+  {
     id: "billing",
     status: "live",
     since: "2026-12-09",

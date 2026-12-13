@@ -18,7 +18,7 @@ Built from walking through each person's day (December 2026). Code: `packages/db
 
 ## No-show prediction and QR prescriptions (December 2026)
 
-Code: `lib/no-show.ts` (score, pure, tested), `server/no-show.ts`, `lib/rx-schedule.ts` (medicine times, tested), `server/rx.ts`, `server/actions/noshow-rx.ts`, texts in `lib/dict-noshow-rx.ts`, schema `schema-noshow.ts` and `schema-rx.ts` (migration 0018).
+Code: `lib/no-show.ts` (score, pure, tested), `server/no-show.ts`, `lib/rx-schedule.ts` (medicine times, tested), `server/rx.ts`, `server/actions/noshow-rx.ts`, texts in `lib/dict-noshow-rx.ts`, schema `schema-noshow.ts` and `schema-rx.ts` (migration 0019).
 
 | Who | Need | Where |
 |---|---|---|

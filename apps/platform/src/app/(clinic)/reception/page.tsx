@@ -5,6 +5,7 @@ import { db, getOpenCashSession, schema } from "@keclinic/db";
 import { Section } from "@/components/ui/page-header";
 import { PageHeader } from "@/components/ui/page-header";
 import { colorOf } from "@/lib/colors";
+import { directoryDict } from "@/lib/dict-directory";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { dayRange, todayIn } from "@/lib/time";
@@ -195,6 +196,7 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                       {p && <span className="inline-flex items-center gap-1 text-muted"><span className={cn("size-2 rounded-full", colorOf(p.color).dot)} />{p.name}</span>}
                       {r.source === "walk_in" && <span className="badge bg-zinc-100 text-zinc-700">{d.walkIn}</span>}
                       {r.source === "online" && <span className="badge bg-sky-50 text-sky-700">{f.nav.booking}</span>}
+                      {r.source === "directory" && <span className="badge bg-amber-50 text-amber-800">{directoryDict[locale].badge}</span>}
                       {col.key === "waiting" && <span className={cn("badge", mins(r.checkedInAt) > 20 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{d.waitingFor(mins(r.checkedInAt))}</span>}
                       {col.key === "inside" && <span className="badge bg-violet-50 text-violet-700">{mins(r.startedAt)}′</span>}
                       {late && <span className="badge bg-red-50 text-red-700">{d.late}</span>}

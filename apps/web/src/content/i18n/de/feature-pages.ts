@@ -191,6 +191,14 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
       { q: "Erscheinen Anzahlungen in der Kasse?", a: "Ja. Bare Anzahlungen gehen in die offene Kassenschicht, und Barerstattungen werden daraus ausgezahlt." },
     ],
   },
+  directory: {
+    title: "KeClinic-Patientenverzeichnis: gefunden werden nach Fachrichtung und Stadt · KeClinic",
+    description: "Zeigen Sie Ihre Klinik im öffentlichen KeClinic-Verzeichnis: Patienten in Ägypten und Saudi-Arabien suchen nach Fachrichtung und Stadt, sehen Preise und Bewertungen echter Besuche und buchen direkt in Ihren Kalender. Im Abo enthalten.",
+    faq: [
+      { q: "Kostet das Verzeichnis extra?", a: "Nein. Das Verzeichnis ist im KeClinic-Abo enthalten. Schalten Sie es in den Einstellungen ein; die Online-Buchung muss aktiv sein." },
+      { q: "Wer bewertet die Klinik?", a: "Nur Patienten, die da waren, nach ihrem Besuch im Patientenportal." },
+    ],
+  },
   website: {
     title: "Praxis-Website: 5 Designs, Ihre Farben, Online-Buchung · KeClinic",
     description: "Eine Praxis-Website in Minuten: 5 Designs, Markenfarben, Texte für Ihr Fachgebiet, Leistungen und Ärzte aus dem System, Online-Buchung und Anfragen direkt im CRM.",

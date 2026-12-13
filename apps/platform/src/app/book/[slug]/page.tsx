@@ -23,7 +23,7 @@ import { onlinePackages } from "@/server/booking";
 export const metadata = { title: "Book", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-type SP = { s?: string; d?: string; date?: string; t?: string; w?: string };
+type SP = { s?: string; d?: string; date?: string; t?: string; w?: string; via?: string };
 
 export default async function BookPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SP> }) {
   const [{ slug }, sp, { t, m, f, locale }] = await Promise.all([params, searchParams, getI18n()]);
@@ -61,6 +61,8 @@ export default async function BookPage({ params, searchParams }: { params: Promi
     solo ? bookableWorkplaces(clinic.id) : Promise.resolve({ places: [], ownHasHours: true }),
   ]);
   const fd = freelanceDict[locale];
+  // came from the KeClinic patient directory: the booking is counted as the directory's
+  const via = sp.via === "directory" ? "directory" : undefined;
   // solo practices: where the visit is (their own place = "home", or one of the outside places they work at)
   const placeOpts = [...(where.ownHasHours || where.places.length === 0 ? [{ id: "home", name: clinic.name, address: clinic.settings.city }] : []), ...where.places];
   const placeParam = placeOpts.some((p) => p.id === sp.w) ? sp.w : placeOpts.length === 1 ? placeOpts[0]!.id : undefined;
@@ -71,7 +73,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
   const date = isDateString(sp.date) && sp.date >= today && sp.date <= addDays(today, 30) ? sp.date : today;
   const qs = (patch: Partial<SP>) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ s: sp.s, w: placeParam, d: doctorParam, date, t: sp.t, ...patch })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ s: sp.s, w: placeParam, d: doctorParam, date, t: sp.t, via, ...patch })) if (v) p.set(k, v);
     return `?${p.toString()}`;
   };
   const svcName = (s: (typeof services)[number]) => (locale === "ar" ? s.nameAr : s.nameEn);
@@ -261,7 +263,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
             {deposit > 0 && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{pd.booking.deposit(formatMoney(deposit, cur, locale))}</p>}
             <BookForm
               action={bookOnline}
-              hidden={{ slug, serviceId: service.id, doctor: doctorParam, date, minute: String(minute), where: placeParam ?? "" }}
+              hidden={{ slug, serviceId: service.id, doctor: doctorParam, date, minute: String(minute), where: placeParam ?? "", via: via ?? "" }}
               errors={{ ...m.errors, ...f.errors }}
               l={{ name: b.name, phone: b.phone, notes: b.notes, confirm: b.confirm, privacy: b.privacy }}
             />

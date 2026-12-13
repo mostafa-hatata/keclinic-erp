@@ -893,6 +893,10 @@ export * from "./schema-secretary";
 
 export * from "./schema-photos";
 
+/* =========================================================== directory */
+
+export * from "./schema-directory";
+
 /* ===================================================== prescriptions (QR) */
 
 export * from "./schema-rx";
