@@ -18,7 +18,7 @@ export type SiteContent = {
   specialty?: string;
   /** Language the site is written in */
   lang?: "ar" | "en";
-  show?: { prices?: boolean; doctors?: boolean; hours?: boolean; faq?: boolean; form?: boolean };
+  show?: { prices?: boolean; doctors?: boolean; hours?: boolean; faq?: boolean; form?: boolean; cases?: boolean };
 };
 
 /** The clinic's one-page website at /site/<slug>. */

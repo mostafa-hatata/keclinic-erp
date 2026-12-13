@@ -876,3 +876,7 @@ export * from "./schema-admin";
 /* =========================================================== marketing */
 
 export * from "./schema-marketing";
+
+/* ================================================ before & after photos */
+
+export * from "./schema-photos";

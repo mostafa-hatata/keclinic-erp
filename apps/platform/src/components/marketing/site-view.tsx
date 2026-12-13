@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { SiteTemplate, SpecialtyIcon } from "@/lib/marketing/site-content";
 import { cn } from "@/lib/utils";
+import { BeforeAfter } from "./before-after";
 
 /**
  * The five website templates. One data shape, five layouts: the clinic switches between them
@@ -43,7 +44,10 @@ export type SiteData = {
   phone: string | null;
   whatsappUrl: string | null;
   bookUrl: string | null;
-  show: { prices: boolean; doctors: boolean; hours: boolean; faq: boolean; form: boolean };
+  show: { prices: boolean; doctors: boolean; hours: boolean; faq: boolean; form: boolean; cases?: boolean };
+  /** Published before/after cases (photo URLs), with the patient's consent */
+  cases?: { id: string; title: string; caption: string | null; before: string; after: string }[];
+  casesT?: { section: string; sub: string; before: string; after: string; drag: string; note: string };
   t: {
     book: string;
     whatsapp: string;
@@ -182,6 +186,7 @@ export function SiteView({ d, form }: { d: SiteData; form?: React.ReactNode }) {
           {d.services.length > 0 && <a href="#services">{d.t.services}</a>}
           {d.show.doctors && d.doctors.length > 0 && <a href="#doctors">{d.t.doctors}</a>}
           {d.show.hours && <a href="#visit">{d.t.location}</a>}
+          {d.show.cases && d.cases && d.cases.length > 0 && d.casesT && <a href="#results">{d.casesT.section}</a>}
           {d.show.faq && <a href="#faq">{d.t.faq}</a>}
         </nav>
         {cta && (
@@ -439,6 +444,27 @@ export function SiteView({ d, form }: { d: SiteData; form?: React.ReactNode }) {
     </section>
   );
 
+  const cases = d.show.cases !== false && d.cases && d.cases.length > 0 && d.casesT && (
+    <section id="results" className={L.section}>
+      <div className={wrap}>
+        <H title={d.casesT.section} />
+        <p className={cn("-mt-6 mb-8 text-sm", L.muted, (d.template === "soft" || d.template === "bold") && "text-center")}>{d.casesT.sub}</p>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {d.cases.map((c) => (
+            <figure key={c.id} className={cn(d.template === "minimal" ? "" : L.card, "overflow-hidden !p-0")}>
+              <BeforeAfter before={c.before} after={c.after} dir={d.lang === "ar" ? "rtl" : "ltr"} labels={{ before: d.casesT!.before, after: d.casesT!.after, drag: d.casesT!.drag }} />
+              <figcaption className="p-4">
+                <p className="font-semibold">{c.title}</p>
+                {c.caption && <p className={cn("mt-1 text-sm", L.muted)}>{c.caption}</p>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className={cn("mt-6 text-center text-xs", L.muted)}>{d.casesT.note}</p>
+      </div>
+    </section>
+  );
+
   const faq = d.show.faq && (
     <section id="faq" className={cn(L.section, L.alt)}>
       <div className={cn(wrap, "max-w-3xl")}>
@@ -477,6 +503,7 @@ export function SiteView({ d, form }: { d: SiteData; form?: React.ReactNode }) {
       {services}
       {why}
       {doctors}
+      {cases}
       {visit}
       {faq}
       {contact}

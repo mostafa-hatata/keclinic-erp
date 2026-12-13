@@ -15,6 +15,7 @@ import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { accountDict } from "@/lib/dict-account";
+import { insightsDict } from "@/lib/dict-insights";
 import { marketingDict } from "@/lib/dict-marketing";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
@@ -129,6 +130,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/plans", label: xd.nav.plans, icon: "plans" as const },
         { href: "/consents", label: xd.nav.consents, icon: "consents" as const },
         ...(showMedical ? [{ href: "/labs", label: xd.nav.labs, icon: "labs" as const, badge: extraDue?.labsLate }] : []),
+        ...(showMedical ? [{ href: "/photos", label: insightsDict[locale].photos.nav, icon: "photos" as const }] : []),
       ],
     },
     ...(showCrm
@@ -154,6 +156,7 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/finance/cash", label: m.nav.cash, icon: "cash" as const },
               ...(can(r, "billing", "manage") ? [{ href: "/finance/expenses", label: m.nav.expenses, icon: "expenses" as const }] : []),
               ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/finance/reports", label: m.nav.reports, icon: "reports" as const }] : []),
+              ...(f.has("reports") && can(r, "report", "read") ? [{ href: "/benchmarks", label: insightsDict[locale].bench.nav, icon: "benchmarks" as const }] : []),
               ...(can(r, "report", "read") ? [{ href: "/finance/commissions", label: fd.nav.commissions, icon: "commissions" as const }] : []),
               { href: "/insurance", label: xd.nav.insurance, icon: "insurance" as const, badge: extraDue?.claims },
             ],

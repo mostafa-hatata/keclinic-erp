@@ -66,7 +66,7 @@ export default async function WebsiteBuilderPage() {
           headline: c.headline ?? "",
           subheadline: c.subheadline ?? "",
           about: c.about ?? "",
-          show: { prices: true, doctors: true, hours: true, faq: true, form: true, ...c.show },
+          show: { prices: true, doctors: true, hours: true, faq: true, form: true, cases: true, ...c.show },
         }}
         palettes={PALETTES}
         defaults={defaults}

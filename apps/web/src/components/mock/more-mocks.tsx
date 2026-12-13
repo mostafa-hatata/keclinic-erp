@@ -9,6 +9,18 @@ import type { Locale } from "@/lib/site";
 
 const t = {
   ar: {
+    bench: "عيادتك جنب السوق",
+    benchRows: [
+      { k: "الإشغال", you: 68, mid: 61, top: 74, f: "٪" },
+      { k: "نسبة الرجوع", you: 34, mid: 41, top: 52, f: "٪" },
+    ],
+    benchYou: "إنت",
+    benchMid: "المتوسط",
+    benchTop: "أحسن ربع",
+    benchNote: "من ١٢ عيادة أسنان في القاهرة، من غير أسماء",
+    ba: ["قبل", "بعد"],
+    baTitle: "فيلر شفايف",
+    baConsent: "المريضة وافقت على النشر",
     queueNow: "دلوقتي في الكشف",
     queueNext: "الجاي",
     queue: [
@@ -65,6 +77,18 @@ const t = {
     ],
   },
   en: {
+    bench: "Your clinic next to the market",
+    benchRows: [
+      { k: "Occupancy", you: 68, mid: 61, top: 74, f: "%" },
+      { k: "Return rate", you: 34, mid: 41, top: 52, f: "%" },
+    ],
+    benchYou: "You",
+    benchMid: "Middle",
+    benchTop: "Top quarter",
+    benchNote: "From 12 dental clinics in Cairo, no names",
+    ba: ["Before", "After"],
+    baTitle: "Lip filler",
+    baConsent: "Patient agreed to publishing",
     queueNow: "Now seeing",
     queueNext: "Next",
     queue: [
@@ -121,6 +145,18 @@ const t = {
     ],
   },
   ru: {
+    bench: "Ваша клиника на фоне рынка",
+    benchRows: [
+      { k: "Загрузка", you: 68, mid: 61, top: 74, f: "%" },
+      { k: "Возвраты", you: 34, mid: 41, top: 52, f: "%" },
+    ],
+    benchYou: "Вы",
+    benchMid: "Медиана",
+    benchTop: "Лучшая четверть",
+    benchNote: "По 12 стоматологиям Каира, без названий",
+    ba: ["До", "После"],
+    baTitle: "Филлер губ",
+    baConsent: "Пациентка согласилась на публикацию",
     queueNow: "Сейчас на приёме",
     queueNext: "Следующий",
     queue: [
@@ -177,6 +213,18 @@ const t = {
     ],
   },
   de: {
+    bench: "Ihre Praxis im Marktvergleich",
+    benchRows: [
+      { k: "Auslastung", you: 68, mid: 61, top: 74, f: "%" },
+      { k: "Wiederkehrrate", you: 34, mid: 41, top: 52, f: "%" },
+    ],
+    benchYou: "Sie",
+    benchMid: "Median",
+    benchTop: "Bestes Viertel",
+    benchNote: "Aus 12 Zahnarztpraxen in Kairo, ohne Namen",
+    ba: ["Vorher", "Nachher"],
+    baTitle: "Lippenfiller",
+    baConsent: "Patientin hat der Veröffentlichung zugestimmt",
     queueNow: "Jetzt im Behandlungsraum",
     queueNext: "Als Nächstes",
     queue: [
@@ -402,7 +450,57 @@ function IntegrationsMock({ l }: P) {
   );
 }
 
+function BenchmarksMock({ l }: P) {
+  const x = t[l];
+  const nf = new Intl.NumberFormat(l === "ar" ? "ar-EG" : l);
+  return (
+    <div className="p-5">
+      <p className="text-xs font-semibold">{x.bench}</p>
+      <div className="mt-3 space-y-3">
+        {x.benchRows.map((r) => (
+          <div key={r.k} className="rounded-xl p-3 ring-1 ring-line">
+            <p className="text-xs font-semibold">{r.k}</p>
+            <div className="mt-2 grid grid-cols-3 text-center text-[11px] text-black/50">
+              <span>{x.benchYou}<b className="block text-base text-brand-700">{nf.format(r.you)}{r.f}</b></span>
+              <span>{x.benchMid}<b className="block text-base text-ink">{nf.format(r.mid)}{r.f}</b></span>
+              <span>{x.benchTop}<b className="block text-base text-emerald-700">{nf.format(r.top)}{r.f}</b></span>
+            </div>
+            <div className="relative mt-2 h-1.5 rounded-full bg-black/[0.06]">
+              <span className="absolute -inset-y-1 w-0.5 bg-black/40" style={{ insetInlineStart: `${r.mid}%` }} />
+              <span className="absolute -inset-y-1 w-0.5 bg-emerald-600" style={{ insetInlineStart: `${r.top}%` }} />
+              <span className="absolute top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-white bg-brand-600 shadow" style={{ insetInlineStart: `${r.you}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-black/50">{x.benchNote}</p>
+    </div>
+  );
+}
+
+function BeforeAfterMock({ l }: P) {
+  const x = t[l];
+  return (
+    <div className="p-5">
+      <div className="relative grid aspect-[16/10] grid-cols-2 overflow-hidden rounded-xl">
+        <div className="bg-[linear-gradient(160deg,#d6b293,#a97b5c)]" />
+        <div className="bg-[linear-gradient(160deg,#f6e0cf,#e9c3a6)]" />
+        <span className="absolute inset-y-0 start-1/2 w-0.5 bg-white" />
+        <span className="absolute start-1/2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-white text-xs font-bold text-black/60 shadow ltr:-translate-x-1/2 rtl:translate-x-1/2">⇆</span>
+        <span className="absolute start-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">{x.ba[0]}</span>
+        <span className="absolute end-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">{x.ba[1]}</span>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold">{x.baTitle}</p>
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"><Check className="size-3" />{x.baConsent}</span>
+      </div>
+    </div>
+  );
+}
+
 export const moreMocks = {
+  benchmarks: BenchmarksMock,
+  "before-after": BeforeAfterMock,
   reception: ReceptionMock,
   booking: BookingMock,
   medical: MedicalMock,
