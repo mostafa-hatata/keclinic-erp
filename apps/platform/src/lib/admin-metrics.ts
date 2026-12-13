@@ -1,4 +1,5 @@
 /** Pure helpers for the admin area: list-price MRR per clinic, locale formatting and time buckets. */
+import { SECRETARY_PRICES } from "./pricing-secretary";
 import { MARKETING_FEATURES } from "@/server/plans";
 import { PRICES, marketingCost, type Country } from "./pricing";
 import { FREELANCE_PRICES } from "./pricing-freelance";
@@ -46,8 +47,9 @@ export function monthlyListPrice(c: PriceInput): { plan: number; ai: number; mar
   if (c.kind === "solo") plan = FREELANCE_PRICES[c.country].monthly;
   else if (c.planType === "flex") plan = pr.flexCore + MODULE_KEYS.filter((m) => c.modules.includes(m)).reduce((s, m) => s + pr.modules[m], 0);
   else plan = pr.fixed;
-  const ai = c.aiOn ? pr.aiPerDoctor * (c.kind === "solo" ? 1 : doctors) : 0;
   const on = new Set(c.features ?? []);
+  // AI add-ons: history summaries per doctor, plus the WhatsApp secretary's monthly base (extra conversations not counted here)
+  const ai = (c.aiOn ? pr.aiPerDoctor * (c.kind === "solo" ? 1 : doctors) : 0) + (on.has("ai_secretary") ? SECRETARY_PRICES[c.country].monthly : 0);
   const marketing = marketingCost(c.country, MARKETING_FEATURES.filter((k) => on.has(k)));
   return { plan, ai, marketing, total: plan + ai + marketing, currency: pr.currency };
 }
