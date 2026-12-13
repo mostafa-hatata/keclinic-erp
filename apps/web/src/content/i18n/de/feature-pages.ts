@@ -79,11 +79,12 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
     ],
   },
   ai: {
-    title: "KI-Assistent für Ärzte: Zusammenfassung der Krankengeschichte · KeClinic",
-    description: "Ein optionaler Zusatz, der die Krankengeschichte vor dem Besuch in Sekunden zusammenfasst, ohne Name, Telefonnummer oder Fotos des Patienten und nie zum Training von Modellen verwendet.",
+    title: "KI-Assistent für Praxen: Sprachnotizen und Finanzmanager · KeClinic",
+    description: "Der Arzt spricht, das System schreibt Befund und Rezept; ein Assistent antwortet aus den Zahlen Ihrer Praxis; dazu ein wöchentlicher Finanzbericht. Namen und Telefonnummern von Patienten gehen nie an die KI.",
     faq: [
-      { q: "Was genau wird übertragen?", a: "Nur die Krankengeschichte (Eingriffe, Diagnosen, Medikation und Alter), ohne Name, Telefonnummer, E-Mail, Geburtsdatum oder Fotos." },
-      { q: "Was kostet es?", a: "Ein Zusatz pro Arzt: 149 EGP im Monat in Ägypten oder 29 SAR in Saudi-Arabien, zusätzlich zu jedem Tarif." },
+      { q: "Was genau wird übertragen?", a: "Nur, was für die Antwort nötig ist: was der Arzt gesagt hat, die Zahlen (Umsatz, Besuche, Leistungen) oder die Krankengeschichte für eine Zusammenfassung. Nie Name, Telefonnummer, E-Mail, Geburtsdatum oder Fotos; Patienten erscheinen nur als Nummer." },
+      { q: "Wie wird Sprache zu Text?", a: "Direkt im Browser (Chrome, Edge oder Safari), während Sie sprechen. Dann ordnet der Assistent Befund und Rezept, und Sie prüfen vor dem Speichern. Tippen geht auch." },
+      { q: "Was kostet es?", a: "Ein Zusatz pro Arzt: 149 EGP im Monat in Ägypten oder 29 SAR in Saudi-Arabien, zusätzlich zu jedem Tarif. Enthalten sind Sprachnotizen, Assistent, Wochenbericht und Zusammenfassungen; das Monatskontingent pro Person reicht für etwa 480 Sprachnotizen." },
     ],
   },
   crm: {

@@ -9,9 +9,11 @@ import type { MarketingFeature } from "@/server/plans";
  * Clinicea $59-89 per practitioner, Sina AI notes 29-59 SAR per physician. We sit below the
  * multi-doctor plans in both markets while we're new. See docs/pricing.md.
  *
- * Margin rule: every line must keep > 95% margin over its variable cost. The only real
- * variable cost is AI, so its monthly spend per doctor is capped at 5% of its price
- * (AI_USD_CAP below), enforced in server/actions/medical.ts.
+ * Margin rule (Mostafa, Dec 2026): every AI feature is priced at its real cost plus a 90% margin,
+ * and stays cheap. AI is the only real variable cost, so each person's AI spend per month is
+ * capped at 10% of the add-on price (AI_USD_CAP below), enforced in server/ai-usage.ts.
+ * The add-on covers the history summary, voice visit notes, the assistant and the weekly
+ * financial report; lib/ai-plan.ts turns the cap into "about N voice notes" for the UI.
  *
  * Marketing add-ons (Dec 2026): no per-use cost (messages go through the clinic's own WhatsApp or
  * KeChat), so the only cost is hosting a one-page site and a few tables. The bundle caps the total.
@@ -92,8 +94,20 @@ export function marketingCost(country: Country, active: readonly MarketingFeatur
   return marketingQuote(country, active).total;
 }
 
-/** Max AI spend per doctor per month in USD: 5% of the add-on price (149 EGP ≈ $2.98 at 50 EGP/USD, 29 SAR ≈ $7.7). */
-export const AI_USD_CAP: Record<Country, number> = { EG: 0.14, SA: 0.38 };
+/** Conservative exchange rates used for AI cost math (USD per 1 unit of local currency). */
+export const USD_PER: Record<Country, number> = { EG: 1 / 50, SA: 1 / 3.75 };
+
+/** Share of the AI add-on price kept as margin. The rest is the most AI may cost us. */
+export const AI_MARGIN = 0.9;
+
+/**
+ * Max AI spend per person per month in USD: 10% of the add-on price, rounded down to the cent
+ * (149 EGP ≈ $2.98 → $0.29; 29 SAR ≈ $7.73 → $0.77).
+ */
+export const AI_USD_CAP: Record<Country, number> = {
+  EG: Math.floor(PRICES.EG.aiPerDoctor * USD_PER.EG * (1 - AI_MARGIN) * 100) / 100,
+  SA: Math.floor(PRICES.SA.aiPerDoctor * USD_PER.SA * (1 - AI_MARGIN) * 100) / 100,
+};
 
 export function formatPrice(amount: number, country: Country, locale: string) {
   return new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: PRICES[country].currency, maximumFractionDigits: 0 }).format(amount);

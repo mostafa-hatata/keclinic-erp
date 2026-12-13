@@ -877,6 +877,10 @@ export * from "./schema-admin";
 
 export * from "./schema-marketing";
 
+/* ======================================================== AI assistant */
+
+export * from "./schema-ai";
+
 /* =========================================================== directory */
 
 export * from "./schema-directory";
