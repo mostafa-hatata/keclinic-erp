@@ -32,6 +32,8 @@ const ar = {
     sms: "رسائل SMS",
     offline: "دعاية أوفلاين",
     unknown: "غير معروف",
+    directory: "دليل كي كلينك",
+    online: "الحجز أونلاين",
   } as Record<string, string>,
   stages: { new: "جديد", contacted: "اتكلمنا معاه", interested: "مهتم", booked: "حجز", converted: "بقى مريض", lost: "ضاع" },
   lostReasons: {
@@ -298,6 +300,8 @@ const en: Dict = {
     other: "Other",
     sms: "SMS",
     offline: "Offline",
+    directory: "KeClinic directory",
+    online: "Online booking",
     unknown: "Unknown",
   },
   stages: { new: "New", contacted: "Contacted", interested: "Interested", booked: "Booked", converted: "Patient", lost: "Lost" },

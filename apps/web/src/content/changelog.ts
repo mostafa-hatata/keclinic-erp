@@ -70,6 +70,20 @@ export const changelog: ChangelogEntry[] = [
     },
   },
   {
+    date: "2026-12-13",
+    features: ["directory", "booking"],
+    ar: {
+      title: "دليل كي كلينك للمرضى: اشتراكك بيجيب لك مرضى جداد",
+      body: "بقى فيه دليل عام فيه العيادات المشتركة في كي كلينك: المريض بيدوّر بالتخصص والمدينة، بيشوف أسعارك ودكاترتك وتقييمات زياراتك الحقيقية، وبيحجز في جدولك على طول. شغّله من الإعدادات.",
+      points: ["بحث بالتخصص والمدينة في مصر والسعودية", "صفحة لكل عيادة بالخدمات والأسعار والدكاترة والمواعيد", "تقييمات من المرضى اللي زاروا بس", "حجوزات الدليل متعلّم عليها في الاستقبال، وعددها في الإعدادات", "بـ ٤ لغات، وصفحاته بتظهر في جوجل"],
+    },
+    en: {
+      title: "KeClinic patient directory: your subscription now brings you new patients",
+      body: "There's now a public directory of clinics on KeClinic: patients search by specialty and city, see your prices, doctors and ratings from real visits, and book straight into your calendar. Turn it on in Settings.",
+      points: ["Search by specialty and city in Egypt and Saudi Arabia", "A page for every clinic with services, prices, doctors and hours", "Ratings only from patients who visited", "Directory bookings are marked at reception, with a count in Settings", "In 4 languages, and its pages show in Google"],
+    },
+  },
+  {
     date: "2026-12-12",
     features: ["patients"],
     ar: {

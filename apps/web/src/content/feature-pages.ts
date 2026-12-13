@@ -498,6 +498,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  directory: {
+    group: "growth",
+    posts: ["clinic-website-that-books"],
+    ar: {
+      title: "دليل كي كلينك للمرضى: عيادتك قدام مرضى بيدوروا على تخصصك في مدينتك · كي كلينك",
+      description: "اظهر في دليل كي كلينك العام: المرضى بيدوروا بالتخصص والمدينة في مصر والسعودية، بيشوفوا أسعارك وتقييمات زياراتك الحقيقية، وبيحجزوا في جدولك على طول. ضمن الاشتراك.",
+      faq: [
+        { q: "بدفع زيادة عشان أظهر في الدليل؟", a: "لأ. الظهور في الدليل ضمن اشتراكك في كي كلينك. بتشغّله من الإعدادات، ومحتاج بس يكون الحجز أونلاين شغال." },
+        { q: "مين بيقيّم العيادة؟", a: "المرضى اللي زاروك بس، من بوابتهم بعد الزيارة. مفيش تقييمات من ناس ماجوش، والتقييم الوحش بيعمل لك مهمة متابعة." },
+        { q: "أعرف منين إن المريض جالي من الدليل؟", a: "الحجز بيظهر في الاستقبال بعلامة «دليل كي كلينك»، وفي الإعدادات بتشوف عدد الحجوزات اللي جت من الدليل في آخر ٣٠ يوم." },
+      ],
+    },
+    en: {
+      title: "KeClinic patient directory: get found by patients searching your specialty in your city · KeClinic",
+      description: "List your clinic on the public KeClinic directory: patients in Egypt and Saudi Arabia search by specialty and city, see your prices and ratings from real visits, and book straight into your calendar. Included in your subscription.",
+      faq: [
+        { q: "Do I pay extra to be listed?", a: "No. Being in the directory is part of your KeClinic subscription. Turn it on in Settings; online booking just needs to be on." },
+        { q: "Who rates the clinic?", a: "Only patients who visited, from their portal after the visit. Nobody who didn't come can rate you, and a bad rating opens a follow-up task." },
+        { q: "How do I know a patient came from the directory?", a: "The booking shows at reception with a KeClinic directory tag, and Settings shows how many bookings the directory brought in the last 30 days." },
+      ],
+    },
+  },
   website: {
     group: "growth",
     posts: ["clinic-website-that-books", "clinic-marketing-plan"],
