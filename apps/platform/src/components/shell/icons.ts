@@ -59,6 +59,7 @@ import {
   AppWindow,
   Scale,
   Columns2,
+  UserX,
 } from "lucide-react";
 
 export const navIcons = {
@@ -101,6 +102,7 @@ export const navIcons = {
   shared: FolderLock,
   waitlist: Hourglass,
   secretary: BotMessageSquare,
+  noShow: UserX,
   plans: ClipboardList,
   consents: FileSignature,
   labs: FlaskConical,

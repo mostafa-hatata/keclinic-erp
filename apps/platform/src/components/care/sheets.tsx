@@ -35,7 +35,8 @@ function Signature({ label }: { label: string }) {
   );
 }
 
-export function RxSheet({ rx, d, locale }: { rx: Rx; d: CareDict; locale: Locale }) {
+/** `qr`: the pharmacy check code (SVG from uqr) with its caption, e.g. "Prescription no. 12 · scan to check". */
+export function RxSheet({ rx, d, locale, qr }: { rx: Rx; d: CareDict; locale: Locale; qr?: { svg: string; caption: string } }) {
   const tz = rx.head.timezone;
   const age = ageOn(rx.patient.birthDate, todayIn(tz));
   const first = rx.lines[0]!;
@@ -66,7 +67,17 @@ export function RxSheet({ rx, d, locale }: { rx: Rx; d: CareDict; locale: Locale
       </ol>
       {first.notes && <p className="whitespace-pre-line rounded-lg bg-zinc-50 p-3 text-sm">{first.notes}</p>}
       {first.nextDueOn && <p className="text-sm"><span className="text-muted">{d.rx.followUp}: </span><span className="font-semibold">{formatDate(first.nextDueOn, tz, locale)}</span></p>}
-      <Signature label={d.rx.signature} />
+      {qr ? (
+        <div className="flex items-end justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="size-24 shrink-0 rounded-lg border border-line bg-white p-1 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
+            <p className="max-w-40 whitespace-pre-line text-xs text-muted">{qr.caption}</p>
+          </div>
+          <Signature label={d.rx.signature} />
+        </div>
+      ) : (
+        <Signature label={d.rx.signature} />
+      )}
     </article>
   );
 }

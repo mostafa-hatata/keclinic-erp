@@ -11,6 +11,7 @@ import type { NavGroup } from "@/components/sidebar-nav";
 import { crmDictionaries } from "@/lib/dict-crm";
 import { extraDictionaries } from "@/lib/dict-extra";
 import { careDictionaries } from "@/lib/dict-care";
+import { noShowRxDict } from "@/lib/dict-noshow-rx";
 import { freelanceDict } from "@/lib/dict-freelance";
 import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
@@ -127,6 +128,7 @@ export default async function ClinicLayout({ children }: { children: React.React
               ...(f.has("ai_secretary") || can(r, "settings", "update")
                 ? [{ href: can(r, "appointment", "read_all") ? "/secretary" : "/secretary/followups", label: secretaryDict[locale].nav, icon: "secretary" as const, badge: f.has("ai_secretary") ? await secretaryBadge(ctx.orgId, ctx.user.id, can(r, "appointment", "read_all")) : undefined }]
                 : []),
+              ...(can(r, "appointment", "read_all") ? [{ href: "/no-show", label: noShowRxDict[locale].nav.risk, icon: "noShow" as const }] : []),
               { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
             ]
           : []),

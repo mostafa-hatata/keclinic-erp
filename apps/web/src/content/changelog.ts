@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-13",
+    features: ["noshow", "medical"],
+    ar: {
+      title: "توقع الغياب، وروشتة رقمية بكود QR",
+      body: "صفحة «توقع الغياب» بتوريك المواعيد اللي غالباً صاحبها مش هييجي وليه، وجنب كل واحد تأكيد زيادة أو طلب عربون أو مريض من قائمة الانتظار ياخد مكانه. والروشتة بقى عليها كود QR: الصيدلية تمسحه تتأكد منها وتسجّل الصرف، والمريض يستلمها على واتساب.",
+      points: ["نسبة غياب متوقعة لكل ميعاد بأسبابها، وشارة على كروت الاستقبال", "زرار «أكّد حضوري» في صفحة المريض", "صفحة للصيدلية تتأكد فيها من الروشتة وتسجّل إنها اتصرفت", "إرسال الروشتة للمريض على واتساب من صفحتها"],
+    },
+    en: {
+      title: "No-show prediction, and digital prescriptions with a QR code",
+      body: "The No-show risk page shows which visits will likely be missed and why, with an extra confirmation, a deposit request or a waitlist patient to take the slot next to each one. Prescriptions now carry a QR code: the pharmacy scans it to check it and record the dispensing, and the patient gets it on WhatsApp.",
+      points: ["Expected no-show chance per visit with reasons, and a badge on front desk cards", "A Confirm I'm coming button on the patient's page", "A pharmacy page to check the prescription and mark it dispensed", "Send the prescription to the patient on WhatsApp from its page"],
+    },
+  },
+  {
+    date: "2026-12-13",
     features: ["before-after"],
     ar: {
       title: "صور قبل وبعد بموافقة المريض، وعلى موقع العيادة بسلايدر",

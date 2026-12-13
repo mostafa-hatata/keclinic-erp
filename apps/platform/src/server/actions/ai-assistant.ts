@@ -3,8 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { db, newId, schema } from "@keclinic/db";
-import type { AiReportContent } from "@keclinic/db/schema";
+import { db, issuePrescription, newId, schema } from "@keclinic/db";
+import type { AiReportContent, RxLine } from "@keclinic/db/schema";
 import { allergyClashes } from "@/lib/care";
 import { aiConfigured } from "@/lib/env";
 import { getLocale } from "@/lib/i18n";
@@ -101,23 +101,22 @@ export async function saveDictation(input: SaveDictationInput): Promise<Fail | {
       .filter(([k, x]) => (k === "bp" ? /^\d{2,3}\/\d{2,3}$/.test(String(x)) : Number.isFinite(x))),
   );
   if (Object.keys(v).length) rows.push({ id: newId("med"), ...base, specialty: "general", kind: "vitals", title: "Vitals", notes: null, data: v });
-  // Same record shape as the prescription page (server/actions/care.ts), so print, QR and history treat it the same.
-  const rxId = rx.length ? newId("rx") : null;
-  rx.forEach((l, i) =>
-    rows.push({
-      id: newId("med"),
-      ...base,
-      specialty: "general",
-      kind: "prescription",
-      title: l.drug,
-      notes: null,
-      data: { rxId, dose: l.dose || undefined, frequency: l.frequency || undefined, duration: l.duration || undefined, line: i, source: "voice" },
-      nextDueOn: i === 0 ? followUp : null,
-    }),
-  );
-  if (rows.length === 0) return fail("ai_empty_dictation");
-  await db.insert(schema.medicalEntry).values(rows);
-  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "ai.dictation.saved", entity: "patient", entityId: d.patientId, data: { entries: rows.length, rxId } });
+  if (rows.length === 0 && rx.length === 0) return fail("ai_empty_dictation");
+  if (rows.length) await db.insert(schema.medicalEntry).values(rows);
+  // The prescription goes through issuePrescription, like the prescription page: numbered, with its QR code.
+  const rxId = rx.length
+    ? (
+        await issuePrescription(db, {
+          organizationId: ctx.orgId,
+          patientId: d.patientId,
+          userId: ctx.user.id,
+          lines: rx.map((l) => Object.fromEntries(Object.entries({ drug: l.drug, dose: l.dose, frequency: l.frequency, duration: l.duration }).filter(([, x]) => x)) as RxLine),
+          followUp,
+          source: "voice",
+        })
+      ).rxId
+    : null;
+  await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "ai.dictation.saved", entity: "patient", entityId: d.patientId, data: { entries: rows.length + rx.length, rxId } });
   revalidatePath(`/patients/${d.patientId}`);
   return { ok: true, href: rxId ? `/patients/${d.patientId}/rx/${rxId}` : `/patients/${d.patientId}` };
 }

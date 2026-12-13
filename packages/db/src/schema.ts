@@ -896,3 +896,11 @@ export * from "./schema-photos";
 /* =========================================================== directory */
 
 export * from "./schema-directory";
+
+/* ===================================================== prescriptions (QR) */
+
+export * from "./schema-rx";
+
+/* ========================================================= no-show risk */
+
+export * from "./schema-noshow";

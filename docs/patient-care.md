@@ -15,3 +15,16 @@ Built from walking through each person's day (December 2026). Code: `packages/db
 | Reception | Know who needs special care | Patient alert + tags (`patient.alert`, `patient.tags`) on the profile and on reception cards. Reception also sees "form ready" when an intake is waiting. |
 | Owner | Satisfaction per doctor | `/feedback` (report:read): average, net satisfaction, per doctor, unhappy list with "we called them". |
 | Owner | Who did what | `/activity` (team:manage): the audit log with area and person filters, 100 per page. |
+
+## No-show prediction and QR prescriptions (December 2026)
+
+Code: `lib/no-show.ts` (score, pure, tested), `server/no-show.ts`, `lib/rx-schedule.ts` (medicine times, tested), `server/rx.ts`, `server/actions/noshow-rx.ts`, texts in `lib/dict-noshow-rx.ts`, schema `schema-noshow.ts` and `schema-rx.ts` (migration 0019).
+
+| Who | Need | Where |
+|---|---|---|
+| Reception / owner | Know which visits will likely be missed and act | `/no-show` (appointment:read_all): score 0-100 with reasons, extra confirmation, deposit request, waitlist standby. Badge on `/reception` cards. Settings: auto-confirm, high-risk and deposit levels (`no_show_setting`). |
+| Patient | Confirm attendance | Portal button "Confirm I'm coming" sets the visit to `confirmed`. |
+| Automation | Extra confirmation the day before | Minute tick (`noShowAutoTick`, every 15 min): high-risk, unconfirmed visits 18-30 h away get one WhatsApp through KeChat. Only for clinics with an active KeChat connection. |
+| Doctor | Prescription the pharmacy can verify | Every sheet has a `prescription` record (number per clinic, QR code). `issuePrescription()` in `packages/db` is the one way to issue one (form, voice, AI). Older sheets get a record on first view (`ensurePrescription`). |
+| Pharmacy | Check and dispense | `/v/<code>` (public): clinic, doctor, date, first name + initial, medicines; "Mark as dispensed" with the pharmacy name. Voided lines void the sheet. |
+| Patient | Prescription on WhatsApp and medicine reminders | Through KeChat (falls back to a wa.me link for sending). Reminders read frequency/duration ("مرتين يومياً", "كل 8 ساعات", "أسبوع"), max 30 days / 90 messages, dropped if more than an hour late. The patient can stop them from the portal. |

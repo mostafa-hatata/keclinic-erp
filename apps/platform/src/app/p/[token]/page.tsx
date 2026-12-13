@@ -9,6 +9,9 @@ import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { cancelFromPortal } from "@/server/actions/public";
 import { publicClinic } from "@/server/booking";
 import { CancelButton } from "./cancel-button";
+import { ConfirmButton } from "./confirm-button";
+import { confirmFromPortal } from "@/server/actions/noshow-rx";
+import { noShowRxDict } from "@/lib/dict-noshow-rx";
 import { PortalCare } from "@/components/care/portal-care";
 import { careDictionaries } from "@/lib/dict-care";
 import { paymentsDict } from "@/lib/dict-payments";
@@ -16,7 +19,7 @@ import { paymentsDict } from "@/lib/dict-payments";
 export const metadata = { title: "My visits", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 export const dynamic = "force-dynamic";
 
-export default async function PortalPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ booked?: string; cancelled?: string; intake?: string; rated?: string; moved?: string }> }) {
+export default async function PortalPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ booked?: string; cancelled?: string; intake?: string; rated?: string; moved?: string; confirmed?: string }> }) {
   const [{ token }, sp, { t, m, f, locale }] = await Promise.all([params, searchParams, getI18n()]);
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound();
   const [p] = await db.select().from(schema.patient).where(eq(schema.patient.portalToken, token)).limit(1);
@@ -57,6 +60,7 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
   ]);
   const pt = f.portal;
   const cd = careDictionaries[locale];
+  const nr = noShowRxDict[locale];
   const now = new Date();
   const upcoming = visits.filter((v) => v.a.startsAt >= now && (v.a.status === "booked" || v.a.status === "confirmed")).reverse();
   const past = visits.filter((v) => v.a.status === "completed").slice(0, 10);
@@ -67,6 +71,7 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
     <PublicShell clinic={org.name} langLabel={t.common.language} footer={f.booking.poweredBy}>
       {sp.booked && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-emerald-800"><CheckCircle2 className="size-5 shrink-0" />{pt.booked}</p>}
       {sp.cancelled && <p className="rounded-xl bg-zinc-100 p-4 text-zinc-700">{pt.cancelled}</p>}
+      {sp.confirmed && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-emerald-800"><CheckCircle2 className="size-5 shrink-0" />{nr.portal.thanks}</p>}
       {payLinks.map((l) => (
         <Link key={l.token} href={`/pay/${l.token}`} className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-200">
           <span><span className="block font-semibold">{paymentsDict[locale].pay.title}: {formatMoney(l.amount, l.currency, locale)}</span><span className="text-sm">{l.description}</span></span>
@@ -96,7 +101,9 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
                 <p className="font-medium">{formatDateTime(v.a.startsAt, tz, locale)}</p>
                 <p className="text-sm text-muted">{svc(v)}{v.doctor ? ` · ${v.doctor}` : ""}</p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
+                {v.a.status === "booked" && <ConfirmButton action={confirmFromPortal} token={token} id={v.a.id} label={nr.portal.confirm} error={m.errors.default} />}
+                {v.a.status === "confirmed" && <span className="badge bg-emerald-50 text-emerald-800">{nr.portal.confirmed}</span>}
                 {v.a.providerUserId && v.a.startsAt.getTime() - now.getTime() > 2 * 3_600_000 && (
                   <Link href={`/p/${token}/reschedule/${v.a.id}`} className="btn-ghost px-2 py-1 text-xs text-brand-700">{cd.reschedule.button}</Link>
                 )}

@@ -19,6 +19,10 @@ import { ActionForm } from "@/components/action-form";
 import { careDictionaries } from "@/lib/dict-care";
 import { recordVitals } from "@/server/actions/care";
 import { QuickVisit } from "./quick-visit";
+import { RiskBadge } from "@/components/noshow/risk-badge";
+import { noShowRxDict } from "@/lib/dict-noshow-rx";
+import type { Risk } from "@/lib/no-show";
+import { riskFor } from "@/server/no-show";
 
 export const metadata = { title: "Front desk" };
 
@@ -90,6 +94,9 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
   const errors = { ...m.errors, ...f.errors };
   const due = (r: (typeof rows)[number]) => (r.invTotal === null ? (r.patientPackageId ? 0 : Number(r.price ?? 0)) : Number(r.invTotal) - Number(r.invPaid ?? 0));
 
+  const comingIds = rows.filter((r) => r.status === "booked" || r.status === "confirmed").map((r) => r.id);
+  const risks = comingIds.length && can(ctx.role, "appointment", "read_all") ? await riskFor(ctx.orgId, tz, comingIds) : new Map<string, Risk>();
+  const nd = noShowRxDict[locale].risk;
   const cols = [
     { key: "coming", title: d.coming, tone: "bg-sky-500", list: rows.filter((r) => r.status === "booked" || r.status === "confirmed") },
     {
@@ -193,6 +200,7 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                       {col.key === "waiting" && <span className={cn("badge", mins(r.checkedInAt) > 20 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{d.waitingFor(mins(r.checkedInAt))}</span>}
                       {col.key === "inside" && <span className="badge bg-violet-50 text-violet-700">{mins(r.startedAt)}′</span>}
                       {late && <span className="badge bg-red-50 text-red-700">{d.late}</span>}
+                      {col.key === "coming" && risks.get(r.id) && risks.get(r.id)!.level !== "low" && <RiskBadge risk={risks.get(r.id)!} d={nd} />}
                       {r.patientPackageId && <span className="badge gap-1 bg-brand-50 text-brand-700"><Package className="size-3" />{d.noCharge}</span>}
                       {r.intakeOpen && <span className="badge bg-sky-50 text-sky-800">{cd.intake.badge}</span>}
                       {r.hasVitals && <span className="badge bg-emerald-50 text-emerald-700">{cd.vitals.title} ✓</span>}
