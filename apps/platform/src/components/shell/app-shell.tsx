@@ -80,7 +80,7 @@ export function AppShell({
   theme: Theme;
   themeLabels: Record<Theme, string> & { toggle: string };
   helpHref: string;
-  /** Something that floats in the bottom start corner on every page (the AI assistant). */
+  /** Something that floats in the bottom end corner on every page (the AI assistant). */
   dock?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -314,7 +314,7 @@ export function AppShell({
       </nav>
 
       {dock && (
-        <div className={cn("no-print fixed bottom-[5.75rem] start-4 z-40 md:bottom-5 md:transition-[inset-inline-start] md:duration-300", collapsed ? "md:start-[92px]" : "md:start-[276px]")}>{dock}</div>
+        <div className="no-print fixed bottom-[5.75rem] end-4 z-40 md:bottom-5 md:end-6">{dock}</div>
       )}
 
       <CommandPalette open={palette} onOpenChange={setPalette} commands={commands} labels={s} searchPatientsLabel={s.searchPatients} />
