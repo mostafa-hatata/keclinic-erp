@@ -28,7 +28,7 @@ Yearly = 10 months. Early clinics get a special price.
 
 **Position**: Egypt, above the cheapest starter (Namra 499) on the core, but the full product for the whole clinic (899) costs about the same as Tabbaba's single-doctor plan and about half of its 3-doctor plan, with no setup fee. Saudi, well under the 600 SAR floor of local SaaS and under one Clinicea seat, until ZATCA and NPHIES are done. AI is cheaper than the WhatsApp AI bots in Egypt and in line with Sina's AI add-ons in Saudi.
 
-## Margin (> 95%)
-- AI: spend per doctor per month is capped at 5% of the add-on price (`AI_USD_CAP`: $0.14 Egypt ≈ 150 summaries, $0.38 Saudi), enforced in code. A summary costs about $0.001 on Claude Haiku 5.5.
+## Margin (AI: 90%, Mostafa Dec 2026)
+- AI: every AI feature is priced at its real cost plus a 90% margin. Each person's AI spend per month is capped at 10% of the add-on price (`AI_USD_CAP`: $0.29 Egypt, $0.77 Saudi), enforced in `server/ai-usage.ts`, and every call is logged with its tokens and cost in `ai_usage`. On Claude Haiku 5.5 a voice note costs about $0.0006, a question about $0.002, a weekly report about $0.001 and a summary about $0.001, so the Egypt allowance covers about 480 voice notes or 140 questions. Speech-to-text runs in the browser and costs nothing.
 - Hosting: about $20 / month for everything. Above ~25 paying clinics the per-clinic hosting share drops under 5% of the Egypt fixed price.
 - WhatsApp message fees (Meta) are passed through at cost, as the pricing FAQ says.

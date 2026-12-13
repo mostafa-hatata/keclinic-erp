@@ -103,8 +103,15 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1797152176750,
-      "tag": "0014_online_payments",
+      "when": 1797152096166,
+      "tag": "0014_ai_assistant",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797161342181,
+      "tag": "0015_online_payments",
       "breakpoints": true
     }
   ]

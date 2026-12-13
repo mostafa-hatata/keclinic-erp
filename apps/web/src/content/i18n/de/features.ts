@@ -67,9 +67,9 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
   },
   ai: {
     eyebrow: "KI-Assistent (Zusatz)",
-    title: "Eine kluge Zusammenfassung der Krankengeschichte in Sekunden",
-    body: "Ein optionaler Zusatz: Der Arzt drückt einen Knopf und bekommt vor dem Termin eine kurze Zusammenfassung der Vorgeschichte. Die Krankengeschichte wird ohne Name und Telefonnummer übertragen und nie zum Training von Modellen verwendet.",
-    bullets: ["Läuft nur, wenn der Arzt es anfordert", "Kein Name, keine Telefonnummer, keine Fotos", "Monatliches Kostenlimit pro Arzt", "Auf Arabisch, Englisch, Russisch oder Deutsch"],
+    title: "Ein KI-Assistent, der den Besuch nach Diktat schreibt und aus den Zahlen Ihrer Praxis antwortet",
+    body: "Der Arzt spricht, das System schreibt Befund und Rezept in die Patientenakte. Fragen Sie den Assistenten per Sprache oder Text alles über Ihre Praxis, beantwortet aus Ihren eigenen Daten. Und ein Finanzmanager schreibt Ihnen jede Woche einen Bericht: Umsatz, profitabelste Leistungen und was als Nächstes zu tun ist.",
+    bullets: ["Sprachnotizen: Beschwerden, Befund, Diagnose, Vitalwerte und Rezept, von Ihnen vor dem Speichern geprüft", "Warnung, wenn ein Medikament mit einer Allergie kollidiert", "Fragen Sie: „Wer schuldet uns Geld?“, „Wer war seit 3 Monaten nicht da?“ oder „Welcher Tag ist am vollsten?“", "Wöchentlicher Finanzbericht: berechnet, eingenommen, Ausgaben, netto und Gewinn je Leistung nach Material", "Eine Zusammenfassung der Krankengeschichte vor dem Besuch", "Namen und Telefonnummern von Patienten gehen nie an die KI und werden nie zum Training verwendet", "Jede Person sieht nur, was ihre Rolle erlaubt", "Auf Arabisch, Englisch, Russisch oder Deutsch"],
   },
   crm: {
     eyebrow: "CRM & Recall",

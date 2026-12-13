@@ -880,3 +880,7 @@ export * from "./schema-marketing";
 /* ============================================================ payments */
 
 export * from "./schema-payments";
+
+/* ======================================================== AI assistant */
+
+export * from "./schema-ai";
