@@ -2,6 +2,7 @@ import { pick } from "@/lib/locale";
 import { and, count, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { cookies } from "next/headers";
+import { AssistantDock } from "@/components/ai/assistant-dock";
 import { AppShell, type QuickAction, type ShellAlert } from "@/components/shell/app-shell";
 import { KeChatPromo, PROMO_COOKIE } from "@/components/kechat-promo";
 import { ClinicAnnouncements } from "@/components/admin/announcement-banner";
@@ -21,6 +22,8 @@ import { marketingDict } from "@/lib/dict-marketing";
 import { secretaryDict } from "@/lib/dict-secretary";
 import { secretaryBadge } from "@/server/secretary/badge";
 import { aiDict } from "@/lib/dict-ai";
+import { aiConfigured } from "@/lib/env";
+import { askScopes } from "@/server/assistant-tools";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
@@ -239,6 +242,8 @@ export default async function ClinicLayout({ children }: { children: React.React
     !(await cookies()).get(PROMO_COOKIE) &&
     !(await connectionsFor(ctx.orgId, "kechat")).length;
 
+  const scopes = askScopes(ctx);
+
   return (
     <AppShell
       locale={locale}
@@ -265,6 +270,22 @@ export default async function ClinicLayout({ children }: { children: React.React
       }}
       theme={theme}
       themeLabels={ad.theme}
+      dock={
+        f.has("ai_assistant") || can(r, "settings", "update") ? (
+          <AssistantDock
+            locale={locale}
+            country={ctx.settings.country}
+            on={f.has("ai_assistant") && aiConfigured}
+            canTurnOn={can(r, "settings", "update")}
+            suggestions={[
+              ...(scopes.money ? aiDict[locale].chat.suggestions.money : []),
+              ...(scopes.visits ? aiDict[locale].chat.suggestions.visits : []),
+              ...(scopes.patients && scopes.allVisits ? aiDict[locale].chat.suggestions.patients : []),
+            ]}
+            scopes={scopes}
+          />
+        ) : undefined
+      }
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(pick(locale, { ar: "محتاج مساعدة في كي كلينك", en: "I need help with KeClinic", ru: "Мне нужна помощь с KeClinic", de: "Ich brauche Hilfe mit KeClinic" }))}`}
     >
       <ClinicAnnouncements country={ctx.settings.country} locale={locale} />

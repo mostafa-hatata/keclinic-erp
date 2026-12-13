@@ -132,7 +132,7 @@ const History = z
 export type AskResult = { ok: true; answer: string; names: Record<string, string> } | Fail;
 
 /** One question to the assistant, with the last few turns for context. */
-export async function askAssistant(history: ChatTurn[]): Promise<AskResult> {
+export async function askAssistant(history: ChatTurn[], page?: string): Promise<AskResult> {
   const ctx = await requireClinic();
   const blocked = await gate(ctx);
   if (blocked) return blocked;
@@ -152,6 +152,7 @@ export async function askAssistant(history: ChatTurn[]): Promise<AskResult> {
       clinicName: ctx.clinicName,
       role: ctx.role,
       specialties: ctx.settings.specialties,
+      page: typeof page === "string" && /^\/[A-Za-z0-9/_-]{0,199}$/.test(page) ? page : undefined,
     });
     await recordAiUsage(ctx, "ask", out.model, out.inputTokens, out.outputTokens);
     // Swap patient ids for names, only for people this person may see.
