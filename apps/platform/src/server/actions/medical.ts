@@ -9,6 +9,7 @@ import { ALL_TEETH, AESTHETIC_AREAS, ENTRY_KINDS, TOOTH_CONDITIONS, addDaysIso, 
 import { todayIn, zonedToUtc } from "@/lib/time";
 import { AiError, summarizeHistory } from "@/server/ai";
 import { aiBudgetLeft, recordAiUsage } from "@/server/ai-usage";
+import { stripJpegMetadata } from "@/lib/photos/strip";
 import { audit } from "@/server/audit";
 import { aiPayload, loadMedicalRecord } from "@/server/medical";
 import { requirePermission } from "@/server/tenant";
@@ -219,7 +220,9 @@ export async function uploadPatientPhoto(_: ActionResult | null, form: FormData)
   if (!PHOTO_TYPES.includes(file.type)) return fail("photo_type");
   if (file.size > MAX_PHOTO_BYTES) return fail("photo_size");
   if (!(await ownPatient(ctx.orgId, d.patientId))) return fail("invalid");
-  const bytes = Buffer.from(await file.arrayBuffer());
+  // drop hidden metadata (GPS location, camera serials): photos can later be published as before/after cases
+  const raw = new Uint8Array(await file.arrayBuffer());
+  const bytes = Buffer.from(file.type === "image/jpeg" ? stripJpegMetadata(raw) : raw);
   const photoId = newId("pho");
   const tz = ctx.settings.timezone;
   await db.insert(schema.patientPhoto).values({
