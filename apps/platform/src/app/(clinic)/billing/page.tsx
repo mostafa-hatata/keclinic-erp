@@ -1,3 +1,5 @@
+import { SECRETARY_PRICES } from "@/lib/pricing-secretary";
+import { secretaryDict } from "@/lib/dict-secretary";
 import { intlTag, pick } from "@/lib/locale";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
@@ -46,7 +48,10 @@ export default async function BillingPage() {
   const mktQuote = marketingQuote(country, mktOn);
   const mktCost = mktQuote.total;
   const md = marketingDict[locale];
-  const estimate = planCost + aiCost + mktCost;
+  const secOn = ctx.features.has("ai_secretary");
+  const sec = SECRETARY_PRICES[country];
+  const sd = secretaryDict[locale];
+  const estimate = planCost + aiCost + mktCost + (secOn ? sec.monthly : 0);
   const iAmDoctor = ctx.memberships.some((m) => roleHas(m.role, "doctor"));
   const prices = {
     fixed: `${money(pr.fixed)}${a.common.perMonth}`,
@@ -124,7 +129,14 @@ export default async function BillingPage() {
           <section className="card p-5">
             <h3 className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4.5 text-emerald-600" />{b.whatsapp}</h3>
             <p className="mt-2 text-sm text-muted">{b.whatsappBody}</p>
-            <Link href="/integrations/kechat" className="btn-outline mt-4 text-xs">{b.connectWhatsapp}</Link>
+            <div className="mt-3 rounded-xl bg-emerald-50/70 p-3 text-sm dark:bg-emerald-500/10">
+              <p className="font-medium">{sd.nav}</p>
+              <p className="text-xs text-muted">{sd.offer.price(money(sec.monthly), nf.format(sec.included), new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: sec.currency, maximumFractionDigits: 2 }).format(sec.extra))}</p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/integrations/kechat" className="btn-outline text-xs">{b.connectWhatsapp}</Link>
+              <Link href="/secretary" className="btn-outline text-xs">{sd.nav}</Link>
+            </div>
           </section>
           <section className="card p-5 md:col-span-2">
             <h3 className="flex items-center gap-2 font-semibold"><Rocket className="size-4.5 text-brand-600" />{md.hub.title}</h3>

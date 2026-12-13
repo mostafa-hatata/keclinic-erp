@@ -19,7 +19,7 @@ A clinic sees its numbers next to the median and the top quarter of clinics in t
 
 ## Before/after photos
 
-- A case (`case_photo`, migration 0015) pairs a before photo and an after photo that already exist
+- A case (`case_photo`, migration 0016) pairs a before photo and an after photo that already exist
   in the patient's medical record (`patient_photo`). Deleting either photo deletes the case.
 - Publishing consent: the `photos_publish` preset in `lib/consent-templates.ts`, created as a normal
   consent form (`/s/<token>` to sign, WhatsApp link to send) and linked to the case.
