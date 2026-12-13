@@ -10,6 +10,7 @@ import { randomToken } from "@/server/integrations/crypto";
 import { activeProviders, paymentRules, setAccountError, type Account } from "./accounts";
 import { readReceipt } from "./instapay";
 import { fawryReference, fawryStatus, payUrl, paymobCheckout, ProviderError } from "./providers";
+import { setPaymentsAdapter } from "@/server/secretary/payments";
 
 /**
  * Payment links: the one place that creates, pays and expires them. Used by staff pages,
@@ -511,3 +512,12 @@ export async function expireLinks() {
   }
   return rows.length;
 }
+
+/* ------------------------------------------------------------- AI secretary */
+
+// The WhatsApp AI secretary (server/secretary) offers payment links and InstaPay checks once this is registered.
+setPaymentsAdapter({
+  createPaymentLink: (i) => createPaymentLink({ ...i, source: i.source ?? "kechat" }),
+  paymentStatus: async (i) => (await paymentStatus(i)) ?? "not_found",
+  submitInstapayProof: (i) => submitInstapayProof(i),
+});

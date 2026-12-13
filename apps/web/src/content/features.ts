@@ -246,7 +246,7 @@ export const features = [
         "كل واحد بيشوف اللي صلاحياته تسمح بيه بس",
         "عربي أو إنجليزي أو روسي أو ألماني",
       ],
-      soon: [],
+    soon: ["سكرتيرة واتساب AI على كي شات: ترد ٢٤ ساعة بالعامية، تحجز وتأكد وتلغي وتأجل، وتحوّل للريسبشن", "رسالة متابعة بعد الكشف حسب التخصص، والسكرتيرة تقرا الرد وتنبّه الدكتور لو المريض مش كويس"],
     },
     en: {
       eyebrow: "AI assistant (add-on)",
@@ -262,7 +262,7 @@ export const features = [
         "Everyone sees only what their role allows",
         "Arabic, English, Russian or German",
       ],
-      soon: [],
+    soon: ["AI WhatsApp secretary on KeChat: answers 24/7 in the patient's dialect, books, confirms, cancels and reschedules, hands off to the front desk", "Post-visit follow-up by specialty; the secretary reads the answer and alerts the doctor when a patient isn't well"],
     },
   },
   {

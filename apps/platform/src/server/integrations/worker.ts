@@ -14,6 +14,8 @@ import { wantsEvent } from "@/lib/webhook-url";
 import { PartnerError } from "./oauth";
 import { kepixelInput, webhookData } from "./payloads";
 import { expireLinks } from "@/server/payments/links";
+import { answerMissed } from "@/server/secretary/inbox";
+import { aiFollowUpsOn, followupsTick } from "@/server/secretary/followups";
 
 /**
  * Runs every minute inside the app (see instrumentation.ts). Each step claims its rows
@@ -64,6 +66,8 @@ async function keChatWebhooks(c: Connection) {
   if (!events.length) return;
   const s = c.settings as KeChatSettings;
   const secret = decrypt(c.outboundSecretEnc);
+  // our AI follow-ups replace KeChat's plain one
+  const ownFollowUps = await aiFollowUpsOn(c.organizationId).catch(() => false);
   for (const ev of events) {
     // KeChat is the source of leads; and until KeChat gives us its webhook URL there is nobody to send to.
     if (ev.type === "lead.created" || !c.outboundUrl || !secret) {
@@ -80,7 +84,7 @@ async function keChatWebhooks(c: Connection) {
       await done(ev.id, "skipped");
       continue;
     }
-    const body = JSON.stringify({ id: ev.id, type: ev.type, created_at: ev.createdAt.toISOString(), clinic_id: ev.organizationId, connection_id: c.id, notify: { ...DEFAULT_MESSAGES, ...s.messages }, data });
+    const body = JSON.stringify({ id: ev.id, type: ev.type, created_at: ev.createdAt.toISOString(), clinic_id: ev.organizationId, connection_id: c.id, notify: { ...DEFAULT_MESSAGES, ...s.messages, ...(ownFollowUps ? { followUp: false } : {}) }, data });
     try {
       const r = await postSigned({ url: c.outboundUrl, secret, eventId: ev.id, type: ev.type, body });
       if (r.ok) await done(ev.id, "sent");
@@ -215,6 +219,9 @@ export async function integrationsTick() {
     }
     // online payments: close expired links (and cancel bookings whose deposit never came)
     await expireLinks().catch((e) => console.error("[payments] expire", e));
+    // AI secretary: answers missed WhatsApp messages and sends post-visit follow-ups
+    await answerMissed().catch((e) => console.error("[secretary] tick", e));
+    await followupsTick().catch((e) => console.error("[followups] tick", e));
     // housekeeping, cheap
     if (Math.random() < 0.02) {
       await db.delete(schema.integrationInbound).where(lt(schema.integrationInbound.receivedAt, new Date(Date.now() - 30 * 86_400_000)));

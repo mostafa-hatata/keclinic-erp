@@ -884,3 +884,7 @@ export * from "./schema-payments";
 /* ======================================================== AI assistant */
 
 export * from "./schema-ai";
+
+/* ======================================================= ai secretary */
+
+export * from "./schema-secretary";
