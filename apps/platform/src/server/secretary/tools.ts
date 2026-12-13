@@ -1,4 +1,6 @@
 import "server-only";
+// registers the payments adapter (payment links, InstaPay) with the secretary
+import "@/server/payments/links";
 import { and, eq } from "drizzle-orm";
 import { createLead, createTask, db, schema } from "@keclinic/db";
 import { addDays, todayIn } from "@/lib/time";

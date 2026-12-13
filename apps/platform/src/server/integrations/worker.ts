@@ -13,6 +13,7 @@ import { postSigned, type WebhookSettings } from "./webhooks";
 import { wantsEvent } from "@/lib/webhook-url";
 import { PartnerError } from "./oauth";
 import { kepixelInput, webhookData } from "./payloads";
+import { expireLinks } from "@/server/payments/links";
 import { answerMissed } from "@/server/secretary/inbox";
 import { aiFollowUpsOn, followupsTick } from "@/server/secretary/followups";
 
@@ -216,6 +217,8 @@ export async function integrationsTick() {
         await updateConnection(c.id, { lastError: (e as Error).message.slice(0, 300) }).catch(() => null);
       }
     }
+    // online payments: close expired links (and cancel bookings whose deposit never came)
+    await expireLinks().catch((e) => console.error("[payments] expire", e));
     // AI secretary: answers missed WhatsApp messages and sends post-visit follow-ups
     await answerMissed().catch((e) => console.error("[secretary] tick", e));
     await followupsTick().catch((e) => console.error("[followups] tick", e));

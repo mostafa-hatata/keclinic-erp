@@ -88,7 +88,7 @@ export default async function ExpensesPage() {
                 <div>
                   <label className="label" htmlFor="method">{m.money.method}</label>
                   <select id="method" name="method" className="input" defaultValue="cash">
-                    {Object.entries(m.money.methods).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    {Object.entries(m.money.methods).filter(([k]) => k !== "online" && k !== "fawry").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </div>
               </div>

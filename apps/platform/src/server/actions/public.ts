@@ -9,6 +9,9 @@ import { hhmm } from "@/lib/slots";
 import { audit } from "@/server/audit";
 import { daySlots, onlineDoctors, publicClinic } from "@/server/booking";
 import { ensurePortalToken, findOrCreatePatient, normalizePhone } from "@/server/portal";
+import { createPaymentLink } from "@/server/payments/links";
+import { bookingDeposit } from "@/server/payments/accounts";
+import type { Country } from "@/lib/payments";
 
 export type PublicResult = { ok: false; error: string } | null;
 
@@ -104,6 +107,12 @@ export async function bookOnline(_: PublicResult, form: FormData): Promise<Publi
   const token = await ensurePortalToken(patient.id);
   revalidatePath("/reception");
   revalidatePath("/appointments");
+  // the clinic asks for a deposit on online bookings: send the patient to pay it
+  const deposit = await bookingDeposit(clinic.id, clinic.settings.country as Country, Number(svc.price));
+  if (deposit > 0) {
+    const link = await createPaymentLink({ orgId: clinic.id, purpose: "deposit", appointmentId: id, amount: deposit, source: "booking" }).catch((e) => (console.error("[payments] booking deposit", e), null));
+    if (link) redirect(`/pay/${link.token}`);
+  }
   redirect(`/p/${token}?booked=1`);
 }
 

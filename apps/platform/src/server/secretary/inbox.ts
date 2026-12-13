@@ -1,4 +1,6 @@
 import "server-only";
+// registers the payments adapter (payment links, InstaPay) with the secretary
+import "@/server/payments/links";
 import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { createTask, db, newId, schema } from "@keclinic/db";
 import { MAX_REPLIES_PER_CONVERSATION } from "@/lib/pricing-secretary";

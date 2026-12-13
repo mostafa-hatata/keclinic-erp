@@ -13,6 +13,12 @@ import { waLink } from "@/lib/freelance";
 import { accountDict } from "@/lib/dict-account";
 import { hoursLines } from "@/lib/clinic-profile";
 import { BookForm } from "./book-form";
+import { PackageForm } from "./package-form";
+import { paymentsDict } from "@/lib/dict-payments";
+import { buyPackageOnline } from "@/server/actions/payments";
+import { activeProviders, bookingDeposit, paymentRules } from "@/server/payments/accounts";
+import type { Country } from "@/lib/payments";
+import { onlinePackages } from "@/server/booking";
 
 export const metadata = { title: "Book", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -111,12 +117,31 @@ export default async function BookPage({ params, searchParams }: { params: Promi
       </section>
     ) : null;
 
+  const pd = paymentsDict[locale];
   // step 1: service
   if (!service) {
+    const rules = await paymentRules(clinic.id);
+    const pkgs = rules.sellPackagesOnline && (await activeProviders(clinic.id, clinic.settings.country as Country)).length ? await onlinePackages(clinic.id) : [];
     return shell(
       <>
         <h1 className="text-2xl font-bold">{b.title}</h1>
         {info}
+        {pkgs.length > 0 && (
+          <section className="card space-y-3 p-5">
+            <h2 className="font-semibold">{pd.booking.packages}</h2>
+            <ul className="space-y-3">
+              {pkgs.map((p) => (
+                <li key={p.id} className="space-y-2 rounded-xl border border-line bg-white p-3">
+                  <p className="flex items-center justify-between gap-3">
+                    <span className="font-medium">{p.name}</span>
+                    <span className="text-end text-sm"><b>{formatMoney(p.price, cur, locale)}</b><br /><span className="text-xs text-muted">{pd.booking.sessions(p.sessions)}</span></span>
+                  </p>
+                  <PackageForm action={buyPackageOnline} slug={slug} packageId={p.id} l={{ name: pd.booking.name, phone: pd.booking.phone, buy: pd.booking.buy }} errors={pd.errors} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className="card space-y-3 p-5">
           <Step n={1} title={b.step1} />
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -187,6 +212,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
   const doneDoctor = doctorParam === "any" ? b.anyDoctor : doctors.find((d) => d.id === doctorParam)?.name;
   const minute = sp.t !== undefined && /^\d+$/.test(sp.t) && merged.includes(Number(sp.t)) ? Number(sp.t) : null;
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const deposit = minute === null ? 0 : await bookingDeposit(clinic.id, clinic.settings.country as Country, Number(service.price));
 
   return shell(
     <>
@@ -234,6 +260,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
               {solo && donePlace && <span className="flex items-center gap-1.5"><MapPin className="size-4" />{donePlace}</span>}
               {Number(service.price) > 0 && <span>{b.price}: {formatMoney(service.price, cur, locale)}</span>}
             </div>
+            {deposit > 0 && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{pd.booking.deposit(formatMoney(deposit, cur, locale))}</p>}
             <BookForm
               action={bookOnline}
               hidden={{ slug, serviceId: service.id, doctor: doctorParam, date, minute: String(minute), where: placeParam ?? "", via: via ?? "" }}

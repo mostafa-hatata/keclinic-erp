@@ -79,7 +79,7 @@ async function authenticate(req: Request): Promise<ApiContext | Response> {
   };
 }
 
-const domainStatus: Record<string, number> = { not_found: 404, slot_taken: 409, already_completed: 409, too_late: 409, invalid_phone: 400, reason_required: 400 };
+const domainStatus: Record<string, number> = { not_found: 404, already_paid: 409, expired: 409, provider_off: 409, too_large: 413, slot_taken: 409, already_completed: 409, too_late: 409, invalid_phone: 400, reason_required: 400 };
 
 /** Wraps a route handler: authenticates, runs, and turns thrown errors into JSON. */
 export function withApi<P = Record<string, string>>(fn: (req: Request, ctx: ApiContext, params: P) => Promise<Response>) {
