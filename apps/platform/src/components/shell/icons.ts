@@ -1,4 +1,5 @@
 import {
+  BotMessageSquare,
   BarChart3,
   BellRing,
   Filter,
@@ -98,6 +99,7 @@ export const navIcons = {
   places: MapPinned,
   shared: FolderLock,
   waitlist: Hourglass,
+  secretary: BotMessageSquare,
   noShow: UserX,
   plans: ClipboardList,
   consents: FileSignature,

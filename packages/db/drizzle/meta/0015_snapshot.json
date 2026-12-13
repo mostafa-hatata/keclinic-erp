@@ -1,5 +1,5 @@
 {
-  "id": "527a26d9-c0a0-426a-a5f4-676a5b6c1834",
+  "id": "20c2d072-fef7-4d54-86d6-d1a5150201b4",
   "prevId": "99406aec-3523-40f0-9569-194e9647a070",
   "version": "7",
   "dialect": "postgresql",
@@ -12578,8 +12578,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.prescription": {
-      "name": "prescription",
+    "public.followup_rule": {
+      "name": "followup_rule",
       "schema": "",
       "columns": {
         "id": {
@@ -12594,93 +12594,36 @@
           "primaryKey": false,
           "notNull": true
         },
-        "patient_id": {
-          "name": "patient_id",
+        "key": {
+          "name": "key",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "rx_id": {
-          "name": "rx_id",
+        "specialty": {
+          "name": "specialty",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "number": {
-          "name": "number",
+        "after_days": {
+          "name": "after_days",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "code": {
-          "name": "code",
+        "message": {
+          "name": "message",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "appointment_id": {
-          "name": "appointment_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "issued_by_user_id": {
-          "name": "issued_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "items": {
-          "name": "items",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'manual'"
-        },
-        "issued_at": {
-          "name": "issued_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "dispensed_at": {
-          "name": "dispensed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dispensed_by": {
-          "name": "dispensed_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "voided_at": {
-          "name": "voided_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reminders_on": {
-          "name": "reminders_on",
+        "active": {
+          "name": "active",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": false
+          "default": true
         },
         "created_at": {
           "name": "created_at",
@@ -12691,8 +12634,8 @@
         }
       },
       "indexes": {
-        "prescription_rx_uq": {
-          "name": "prescription_rx_uq",
+        "followup_rule_key_uq": {
+          "name": "followup_rule_key_uq",
           "columns": [
             {
               "expression": "organization_id",
@@ -12701,7 +12644,7 @@
               "nulls": "last"
             },
             {
-              "expression": "rx_id",
+              "expression": "key",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12712,53 +12655,11 @@
           "method": "btree",
           "with": {}
         },
-        "prescription_code_uq": {
-          "name": "prescription_code_uq",
-          "columns": [
-            {
-              "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prescription_org_number_uq": {
-          "name": "prescription_org_number_uq",
+        "followup_rule_org_idx": {
+          "name": "followup_rule_org_idx",
           "columns": [
             {
               "expression": "organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prescription_patient_idx": {
-          "name": "prescription_patient_idx",
-          "columns": [
-            {
-              "expression": "patient_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "issued_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12771,9 +12672,9 @@
         }
       },
       "foreignKeys": {
-        "prescription_organization_id_organization_id_fk": {
-          "name": "prescription_organization_id_organization_id_fk",
-          "tableFrom": "prescription",
+        "followup_rule_organization_id_organization_id_fk": {
+          "name": "followup_rule_organization_id_organization_id_fk",
+          "tableFrom": "followup_rule",
           "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
@@ -12783,45 +12684,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "prescription_patient_id_patient_id_fk": {
-          "name": "prescription_patient_id_patient_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "patient",
-          "columnsFrom": [
-            "patient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "prescription_appointment_id_appointment_id_fk": {
-          "name": "prescription_appointment_id_appointment_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "appointment",
-          "columnsFrom": [
-            "appointment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "prescription_issued_by_user_id_user_id_fk": {
-          "name": "prescription_issued_by_user_id_user_id_fk",
-          "tableFrom": "prescription",
-          "tableTo": "user",
-          "columnsFrom": [
-            "issued_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12830,8 +12692,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.rx_reminder": {
-      "name": "rx_reminder",
+    "public.followup_send": {
+      "name": "followup_send",
       "schema": "",
       "columns": {
         "id": {
@@ -12846,8 +12708,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "prescription_id": {
-          "name": "prescription_id",
+        "rule_id": {
+          "name": "rule_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "appointment_id": {
+          "name": "appointment_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -12858,28 +12726,63 @@
           "primaryKey": false,
           "notNull": true
         },
-        "send_at": {
-          "name": "send_at",
+        "doctor_user_id": {
+          "name": "doctor_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "due_at": {
+          "name": "due_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
-        },
-        "drugs": {
-          "name": "drugs",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
         },
         "status": {
           "name": "status",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'pending'"
+          "default": "'scheduled'"
         },
-        "message_id": {
-          "name": "message_id",
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reply_flag": {
+          "name": "reply_flag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reply_summary": {
+          "name": "reply_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "replied_at": {
+          "name": "replied_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed_by_user_id": {
+          "name": "reviewed_by_user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -12893,8 +12796,29 @@
         }
       },
       "indexes": {
-        "rx_reminder_due_idx": {
-          "name": "rx_reminder_due_idx",
+        "followup_send_uq": {
+          "name": "followup_send_uq",
+          "columns": [
+            {
+              "expression": "rule_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "appointment_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "followup_send_due_idx": {
+          "name": "followup_send_due_idx",
           "columns": [
             {
               "expression": "status",
@@ -12903,7 +12827,7 @@
               "nulls": "last"
             },
             {
-              "expression": "send_at",
+              "expression": "due_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12914,11 +12838,23 @@
           "method": "btree",
           "with": {}
         },
-        "rx_reminder_rx_idx": {
-          "name": "rx_reminder_rx_idx",
+        "followup_send_flag_idx": {
+          "name": "followup_send_flag_idx",
           "columns": [
             {
-              "expression": "prescription_id",
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reply_flag",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reviewed_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12931,9 +12867,9 @@
         }
       },
       "foreignKeys": {
-        "rx_reminder_organization_id_organization_id_fk": {
-          "name": "rx_reminder_organization_id_organization_id_fk",
-          "tableFrom": "rx_reminder",
+        "followup_send_organization_id_organization_id_fk": {
+          "name": "followup_send_organization_id_organization_id_fk",
+          "tableFrom": "followup_send",
           "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
@@ -12944,12 +12880,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "rx_reminder_prescription_id_prescription_id_fk": {
-          "name": "rx_reminder_prescription_id_prescription_id_fk",
-          "tableFrom": "rx_reminder",
-          "tableTo": "prescription",
+        "followup_send_rule_id_followup_rule_id_fk": {
+          "name": "followup_send_rule_id_followup_rule_id_fk",
+          "tableFrom": "followup_send",
+          "tableTo": "followup_rule",
           "columnsFrom": [
-            "prescription_id"
+            "rule_id"
           ],
           "columnsTo": [
             "id"
@@ -12957,9 +12893,22 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "rx_reminder_patient_id_patient_id_fk": {
-          "name": "rx_reminder_patient_id_patient_id_fk",
-          "tableFrom": "rx_reminder",
+        "followup_send_appointment_id_appointment_id_fk": {
+          "name": "followup_send_appointment_id_appointment_id_fk",
+          "tableFrom": "followup_send",
+          "tableTo": "appointment",
+          "columnsFrom": [
+            "appointment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "followup_send_patient_id_patient_id_fk": {
+          "name": "followup_send_patient_id_patient_id_fk",
+          "tableFrom": "followup_send",
           "tableTo": "patient",
           "columnsFrom": [
             "patient_id"
@@ -12969,6 +12918,32 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "followup_send_doctor_user_id_user_id_fk": {
+          "name": "followup_send_doctor_user_id_user_id_fk",
+          "tableFrom": "followup_send",
+          "tableTo": "user",
+          "columnsFrom": [
+            "doctor_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "followup_send_reviewed_by_user_id_user_id_fk": {
+          "name": "followup_send_reviewed_by_user_id_user_id_fk",
+          "tableFrom": "followup_send",
+          "tableTo": "user",
+          "columnsFrom": [
+            "reviewed_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -12977,8 +12952,94 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.no_show_action": {
-      "name": "no_show_action",
+    "public.secretary_settings": {
+      "name": "secretary_settings",
+      "schema": "",
+      "columns": {
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "replies": {
+          "name": "replies",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "follow_ups": {
+          "name": "follow_ups",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_cap": {
+          "name": "monthly_cap",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1000
+        },
+        "handoff_user_id": {
+          "name": "handoff_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "secretary_settings_organization_id_organization_id_fk": {
+          "name": "secretary_settings_organization_id_organization_id_fk",
+          "tableFrom": "secretary_settings",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "secretary_settings_handoff_user_id_user_id_fk": {
+          "name": "secretary_settings_handoff_user_id_user_id_fk",
+          "tableFrom": "secretary_settings",
+          "tableTo": "user",
+          "columnsFrom": [
+            "handoff_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wa_conversation": {
+      "name": "wa_conversation",
       "schema": "",
       "columns": {
         "id": {
@@ -12993,23 +13054,252 @@
           "primaryKey": false,
           "notNull": true
         },
-        "appointment_id": {
-          "name": "appointment_id",
+        "connection_id": {
+          "name": "connection_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
+        "contact_name": {
+          "name": "contact_name",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "score": {
-          "name": "score",
+        "patient_id": {
+          "name": "patient_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ai'"
+        },
+        "handoff_reason": {
+          "name": "handoff_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "handoff_at": {
+          "name": "handoff_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "urgent": {
+          "name": "urgent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "last_inbound_at": {
+          "name": "last_inbound_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_message_at": {
+          "name": "last_message_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_replies": {
+          "name": "window_replies",
           "type": "integer",
           "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unread": {
+          "name": "unread",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "wa_conversation_phone_uq": {
+          "name": "wa_conversation_phone_uq",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "phone",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "wa_conversation_org_idx": {
+          "name": "wa_conversation_org_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_message_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "wa_conversation_organization_id_organization_id_fk": {
+          "name": "wa_conversation_organization_id_organization_id_fk",
+          "tableFrom": "wa_conversation",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "wa_conversation_connection_id_integration_connection_id_fk": {
+          "name": "wa_conversation_connection_id_integration_connection_id_fk",
+          "tableFrom": "wa_conversation",
+          "tableTo": "integration_connection",
+          "columnsFrom": [
+            "connection_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "wa_conversation_patient_id_patient_id_fk": {
+          "name": "wa_conversation_patient_id_patient_id_fk",
+          "tableFrom": "wa_conversation",
+          "tableTo": "patient",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wa_message": {
+      "name": "wa_message",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
           "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conversation_id": {
+          "name": "conversation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "direction": {
+          "name": "direction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -13017,8 +13307,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "channel": {
-          "name": "channel",
+        "error": {
+          "name": "error",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -13032,26 +13322,11 @@
         }
       },
       "indexes": {
-        "no_show_action_appt_idx": {
-          "name": "no_show_action_appt_idx",
+        "wa_message_conv_idx": {
+          "name": "wa_message_conv_idx",
           "columns": [
             {
-              "expression": "appointment_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "no_show_action_org_idx": {
-          "name": "no_show_action_org_idx",
-          "columns": [
-            {
-              "expression": "organization_id",
+              "expression": "conversation_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13067,12 +13342,33 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "wa_message_ext_uq": {
+          "name": "wa_message_ext_uq",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "external_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
-        "no_show_action_organization_id_organization_id_fk": {
-          "name": "no_show_action_organization_id_organization_id_fk",
-          "tableFrom": "no_show_action",
+        "wa_message_organization_id_organization_id_fk": {
+          "name": "wa_message_organization_id_organization_id_fk",
+          "tableFrom": "wa_message",
           "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
@@ -13083,12 +13379,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "no_show_action_appointment_id_appointment_id_fk": {
-          "name": "no_show_action_appointment_id_appointment_id_fk",
-          "tableFrom": "no_show_action",
-          "tableTo": "appointment",
+        "wa_message_conversation_id_wa_conversation_id_fk": {
+          "name": "wa_message_conversation_id_wa_conversation_id_fk",
+          "tableFrom": "wa_message",
+          "tableTo": "wa_conversation",
           "columnsFrom": [
-            "appointment_id"
+            "conversation_id"
           ],
           "columnsTo": [
             "id"
@@ -13096,9 +13392,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "no_show_action_user_id_user_id_fk": {
-          "name": "no_show_action_user_id_user_id_fk",
-          "tableFrom": "no_show_action",
+        "wa_message_user_id_user_id_fk": {
+          "name": "wa_message_user_id_user_id_fk",
+          "tableFrom": "wa_message",
           "tableTo": "user",
           "columnsFrom": [
             "user_id"
@@ -13107,67 +13403,6 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.no_show_setting": {
-      "name": "no_show_setting",
-      "schema": "",
-      "columns": {
-        "organization_id": {
-          "name": "organization_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "auto_confirm": {
-          "name": "auto_confirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "high_from": {
-          "name": "high_from",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 40
-        },
-        "deposit_from": {
-          "name": "deposit_from",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 55
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "no_show_setting_organization_id_organization_id_fk": {
-          "name": "no_show_setting_organization_id_organization_id_fk",
-          "tableFrom": "no_show_setting",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

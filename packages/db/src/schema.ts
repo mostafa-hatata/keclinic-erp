@@ -881,6 +881,10 @@ export * from "./schema-marketing";
 
 export * from "./schema-ai";
 
+/* ======================================================= ai secretary */
+
+export * from "./schema-secretary";
+
 /* ===================================================== prescriptions (QR) */
 
 export * from "./schema-rx";
