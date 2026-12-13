@@ -45,7 +45,29 @@ function Rich({ text, names }: { text: string; names: Record<string, string> }) 
   return <>{out}</>;
 }
 
-export function AssistantChat({ locale, country, suggestions }: { locale: Locale; country: string; suggestions: string[] }) {
+export function AssistantChat({
+  locale,
+  country,
+  suggestions,
+  compact,
+  page,
+  intro,
+  pending,
+  onPendingUsed,
+}: {
+  locale: Locale;
+  country: string;
+  suggestions: string[];
+  /** The small version that lives in the floating dock. */
+  compact?: boolean;
+  /** The page the person is on, so "this patient" and "this page" make sense. */
+  page?: string;
+  /** Shown above the suggestions when the chat is empty (the dock's tips). */
+  intro?: React.ReactNode;
+  /** A question to ask right away (from a tip's "Ask"). */
+  pending?: string | null;
+  onPendingUsed?: () => void;
+}) {
   const d = aiDict[locale];
   const c = d.chat;
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -81,10 +103,17 @@ export function AssistantChat({ locale, country, suggestions }: { locale: Locale
     setInput("");
     start(async () => {
       const history = next.filter((m) => !m.error).map(({ role, text }) => ({ role, text }));
-      const res = await askAssistant(history);
+      const res = await askAssistant(history, page);
       setMsgs((m) => [...m, res.ok ? { role: "assistant", text: res.answer, names: res.names } : { role: "assistant", text: d.errors[res.error] ?? d.errors.default!, error: true }]);
     });
   };
+
+  useEffect(() => {
+    if (!pending) return;
+    onPendingUsed?.();
+    ask(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
 
   const speak = (m: Msg) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -96,19 +125,21 @@ export function AssistantChat({ locale, country, suggestions }: { locale: Locale
   };
 
   return (
-    <section className="card flex min-h-[28rem] flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <h2 className="flex items-center gap-2 font-semibold"><Bot className="size-4.5 text-violet-600" />{c.title}</h2>
+    <section className={cn("flex flex-col overflow-hidden", compact ? "h-full min-h-0" : "card min-h-[28rem]")}>
+      <div className={cn("flex items-center justify-between gap-3 border-b border-line", compact ? "px-4 py-2" : "px-5 py-3")}>
+        {!compact && <h2 className="flex items-center gap-2 font-semibold"><Bot className="size-4.5 text-violet-600" />{c.title}</h2>}
+        {compact && <span className="text-xs text-muted">{msgs.length ? "" : c.title}</span>}
         {msgs.length > 0 && (
           <button type="button" className="btn-ghost text-xs" onClick={() => setMsgs([])} disabled={busy}><RotateCcw className="size-3.5" />{c.clear}</button>
         )}
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4" aria-live="polite">
+      <div className={cn("flex-1 space-y-4 overflow-y-auto", compact ? "min-h-0 px-4 py-3" : "px-5 py-4")} aria-live="polite">
+        {msgs.length === 0 && intro}
         {msgs.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {suggestions.map((s) => (
-              <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-start text-sm text-violet-900 transition hover:bg-violet-100">{s}</button>
+              <button key={s} type="button" onClick={() => ask(s)} className={cn("rounded-full border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-start text-violet-900 transition hover:bg-violet-100", compact ? "text-xs" : "text-sm")}>{s}</button>
             ))}
           </div>
         )}
@@ -153,10 +184,10 @@ export function AssistantChat({ locale, country, suggestions }: { locale: Locale
             maxLength={1000}
             aria-label={c.title}
           />
-          <button className="btn-primary h-10" disabled={busy || !input.trim()}><Send className="size-4 rtl:-scale-x-100" />{c.send}</button>
+          <button className="btn-primary h-10" disabled={busy || !input.trim()} aria-label={c.send}><Send className="size-4 rtl:-scale-x-100" />{!compact && c.send}</button>
         </div>
         {speech.error && <p className="mt-1 text-xs text-amber-700">{speech.error === "denied" ? d.mic.denied : d.mic.unsupported}</p>}
-        <p className="mt-1.5 text-[11px] text-muted">{c.hint}</p>
+        {!compact && <p className="mt-1.5 text-[11px] text-muted">{c.hint}</p>}
       </form>
     </section>
   );

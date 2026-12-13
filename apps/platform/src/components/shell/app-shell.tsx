@@ -63,6 +63,7 @@ export function AppShell({
   theme,
   themeLabels,
   helpHref,
+  dock,
   children,
 }: {
   locale: Locale;
@@ -79,6 +80,8 @@ export function AppShell({
   theme: Theme;
   themeLabels: Record<Theme, string> & { toggle: string };
   helpHref: string;
+  /** Something that floats in the bottom start corner on every page (the AI assistant). */
+  dock?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const s = shellDictionaries[locale];
@@ -309,6 +312,10 @@ export function AppShell({
           {s.more}
         </button>
       </nav>
+
+      {dock && (
+        <div className={cn("no-print fixed bottom-[5.75rem] start-4 z-40 md:bottom-5 md:transition-[inset-inline-start] md:duration-300", collapsed ? "md:start-[92px]" : "md:start-[276px]")}>{dock}</div>
+      )}
 
       <CommandPalette open={palette} onOpenChange={setPalette} commands={commands} labels={s} searchPatientsLabel={s.searchPatients} />
     </div>

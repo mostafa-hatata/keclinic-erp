@@ -141,8 +141,9 @@ export async function askClinic(
   history: ChatTurn[],
   tools: Anthropic.Tool[],
   run: ToolRunner,
-  ctx: { locale: Locale; today: string; weekday: string; timezone: string; currency: string; clinicName: string; role: string; specialties: string[] },
+  ctx: { locale: Locale; today: string; weekday: string; timezone: string; currency: string; clinicName: string; role: string; specialties: string[]; page?: string },
 ): Promise<{ answer: string } & AiCallUsage> {
+  const patientOnPage = ctx.page ? /^\/patients\/(pat_[A-Za-z0-9_-]{4,40})(?:\/|$)/.exec(ctx.page)?.[1] : undefined;
   const system = [
     `You are the AI assistant inside KeClinic, the clinic management system of "${ctx.clinicName}". You answer the clinic team's questions about their own clinic: money, visits, patients, services, team and stock.`,
     "Always get numbers from the tools; never invent or estimate figures. If no tool can answer, say what you can't see and suggest where in KeClinic to look. Pick sensible dates when the question has none (e.g. 'this month').",
@@ -151,6 +152,7 @@ export async function askClinic(
     "Be short and useful: lead with the answer, then at most 5 bullets ('- '). When it helps, end with one practical suggestion. Money in " + ctx.currency + " with thousands separators.",
     `Today is ${ctx.weekday} ${ctx.today} (${ctx.timezone}). Weeks start on Saturday. The person asking is a ${ctx.role}. Specialties: ${ctx.specialties.join(", ") || "general"}.`,
     LANG[ctx.locale] + " Answer in the language of the question.",
+    ...(ctx.page ? [`The person is on the KeClinic page ${ctx.page}.` + (patientOnPage ? ` "This patient" means [[${patientOnPage}]]; look them up with the tools.` : "")] : []),
   ].join("\n");
 
   const messages: Anthropic.MessageParam[] = history.map((t) => ({ role: t.role, content: t.text }));
