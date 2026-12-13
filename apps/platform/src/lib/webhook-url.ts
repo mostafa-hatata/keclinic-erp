@@ -5,7 +5,7 @@
  */
 import { isIP } from "node:net";
 
-export const WEBHOOK_EVENTS = ["appointment.created", "appointment.updated", "appointment.cancelled", "appointment.completed", "appointment.no_show", "invoice.paid", "lead.created"] as const;
+export const WEBHOOK_EVENTS = ["appointment.created", "appointment.updated", "appointment.cancelled", "appointment.completed", "appointment.no_show", "invoice.paid", "payment.paid", "lead.created"] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 /** True for addresses a webhook must never reach. */

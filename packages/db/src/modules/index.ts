@@ -6,3 +6,4 @@ export * from "./scheduling";
 export * from "./team";
 export * from "./freelance";
 export * from "./extra";
+export * from "./payments";

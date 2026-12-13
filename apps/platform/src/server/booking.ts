@@ -118,3 +118,12 @@ export async function bookableWorkplaces(orgId: string) {
     .limit(1);
   return { places: rows, ownHasHours: !!own };
 }
+
+/** Packages a patient can buy from the booking page. */
+export async function onlinePackages(orgId: string) {
+  return db
+    .select({ id: schema.servicePackage.id, name: schema.servicePackage.name, sessions: schema.servicePackage.sessions, price: schema.servicePackage.price })
+    .from(schema.servicePackage)
+    .where(and(eq(schema.servicePackage.organizationId, orgId), eq(schema.servicePackage.active, true)))
+    .orderBy(asc(schema.servicePackage.price));
+}

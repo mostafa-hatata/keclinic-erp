@@ -118,7 +118,7 @@ export const ruIntegrations: DeepPartial<IntegrationsDict> = {
     state: "Статус",
     tries: "Попытки",
     status: { pending: "В очереди", sent: "Отправлено", failed: "Повторяем", dead: "Не доставлено", skipped: "Не требуется" },
-    events: { "appointment.created": "Новая запись", "appointment.updated": "Перенос", "appointment.cancelled": "Отмена", "appointment.completed": "Визит завершён", "appointment.no_show": "Неявка", "invoice.paid": "Счёт оплачен", "lead.created": "Новый лид", ping: "Тест" },
+    events: { "appointment.created": "Новая запись", "appointment.updated": "Перенос", "appointment.cancelled": "Отмена", "appointment.completed": "Визит завершён", "appointment.no_show": "Неявка", "invoice.paid": "Счёт оплачен", "payment.paid": "Онлайн-оплата получена", "lead.created": "Новый лид", ping: "Тест" },
   },
   dev: {
     title: "Вебхуки и API",
