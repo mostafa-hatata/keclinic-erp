@@ -207,4 +207,20 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
       { q: "Werden Nachrichten automatisch gesendet?", a: "Jede Nachricht öffnet sich in WhatsApp mit dem Namen des Patienten, und mit verbundenem KeChat lassen sich alle auf einmal senden." },
     ],
   },
+  benchmarks: {
+    title: "Praxis-Benchmarks: Auslastung, Preise und Wiederkehr im Vergleich · KeClinic",
+    description: "Auslastung, Wiederkehrrate, Nichterscheinen, Durchschnittsrechnung und neue Patienten neben dem Median der Praxen Ihres Fachgebiets in Ihrer Stadt, und Ihre Preise neben dem Markt, ohne Namen.",
+    faq: [
+      { q: "Sehen andere Praxen meine Zahlen?", a: "Nein. Niemand sieht die Zahlen oder den Namen einer einzelnen Praxis. Gezeigt werden nur Median und bestes Viertel, jede Zahl aus mindestens 5 Praxen." },
+      { q: "Kann ich das Teilen beenden?", a: "Ja, mit einem Klick auf der Vergleichsseite. Dann zählen Ihre Zahlen nicht mehr, und Sie sehen den Vergleich auch nicht." },
+    ],
+  },
+  "before-after": {
+    title: "Vorher-nachher-Fotos für Praxen, mit Einwilligung · KeClinic",
+    description: "Vorher-nachher-Fälle aus den Fotos der Patientenakte, Einwilligung per E-Signatur über WhatsApp und ein Schieberegler auf Ihrer Praxis-Website ohne Patientennamen.",
+    faq: [
+      { q: "Kann ich Fotos ohne Einwilligung veröffentlichen?", a: "Nein. Veröffentlichen geht erst nach der Unterschrift, und bei Widerruf verschwinden die Fotos sofort von der Website." },
+      { q: "Wird der Name gezeigt?", a: "Nein. Die Website zeigt nur die zwei Fotos, die Behandlung und eine kurze Beschreibung; versteckte Bilddaten werden entfernt." },
+    ],
+  },
 };

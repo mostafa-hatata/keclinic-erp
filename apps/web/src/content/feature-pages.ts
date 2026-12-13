@@ -520,6 +520,50 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  benchmarks: {
+    group: "money",
+    posts: ["reduce-clinic-no-shows", "patient-recall-intervals"],
+    ar: {
+      title: "قارن عيادتك بعيادات تخصصك: الإشغال والأسعار والرجوع · كي كلينك",
+      description: "شوف نسبة الإشغال ورجوع المرضى والغياب ومتوسط الفاتورة والمرضى الجداد جنب متوسط عيادات تخصصك في مدينتك، وأسعار خدماتك جنب السوق، من غير أسماء.",
+      faq: [
+        { q: "العيادات التانية هتشوف أرقامي؟", a: "لأ. محدش بيشوف رقم عيادة لوحدها ولا اسمها. بنعرض المتوسط وأحسن ربع بس، وأي رقم لازم يكون محسوب من ٥ عيادات على الأقل." },
+        { q: "بتقارنوني بمين بالظبط؟", a: "بعيادات نفس تخصصك في مدينتك. لو مدينتك فيها أقل من ٥ عيادات على كي كلينك، بنقارنك بعيادات تخصصك في بلدك كلها." },
+        { q: "أقدر أوقف مشاركة أرقامي؟", a: "أيوه، بضغطة من صفحة المقارنة. ساعتها أرقامك مش بتدخل في المتوسط، ومش هتشوف المقارنة كمان." },
+      ],
+    },
+    en: {
+      title: "Benchmark your clinic: occupancy, prices and return rate vs. your specialty · KeClinic",
+      description: "See your occupancy, return rate, no-shows, average invoice and new patients next to the middle of clinics in your specialty and city, and your prices next to the market, with no names.",
+      faq: [
+        { q: "Can other clinics see my numbers?", a: "No. Nobody sees a single clinic's number or name. We show only the middle and the top quarter, and every number comes from at least 5 clinics." },
+        { q: "Who am I compared with?", a: "Clinics in your specialty in your city. If your city has fewer than 5 such clinics on KeClinic, we compare you with your specialty across your country." },
+        { q: "Can I stop sharing my numbers?", a: "Yes, in one click on the benchmarks page. Your numbers then leave the averages, and you no longer see the comparison either." },
+      ],
+    },
+  },
+  "before-after": {
+    group: "clinical",
+    posts: ["clinic-website-that-books", "clinic-content-ideas"],
+    ar: {
+      title: "صور قبل وبعد للعيادات بموافقة المريض ونشر على موقعك · كي كلينك",
+      description: "اعمل حالات قبل وبعد من صور ملف المريض، واطلب موافقة النشر بتوقيع إلكتروني على واتساب، وانشرها على موقع العيادة بسلايدر من غير اسم المريض.",
+      faq: [
+        { q: "ينفع أنشر صور مريض من غير موافقته؟", a: "لأ. النشر مش بيشتغل غير بعد ما المريض يوقّع على موافقة النشر، ولو سحب موافقته الصور بتتشال من الموقع فوراً." },
+        { q: "اسم المريض بيظهر؟", a: "لأ. الموقع بيعرض الصورتين واسم العلاج ووصف قصير بس، وبيانات الصورة المخفية زي المكان بتتشال." },
+        { q: "محتاج موقع العيادة عشان أستخدمها؟", a: "الحالات والموافقات شغالة في الملف الطبي لأي عيادة. النشر على الموقع محتاج إضافة موقع العيادة." },
+      ],
+    },
+    en: {
+      title: "Before and after photos for clinics, with consent and website publishing · KeClinic",
+      description: "Make before/after cases from the patient's file photos, collect publishing consent with an e-signature on WhatsApp, and show them on your clinic website as a slider, without the patient's name.",
+      faq: [
+        { q: "Can I publish a patient's photos without consent?", a: "No. Publishing only works once the patient has signed the publishing consent, and if they withdraw it the photos come off the website at once." },
+        { q: "Is the patient's name shown?", a: "No. The website shows the two photos, the treatment and a short caption only, and hidden photo data such as location is removed." },
+        { q: "Do I need the clinic website to use it?", a: "Cases and consents work in the medical record for every clinic. Publishing on the website needs the Clinic website add-on." },
+      ],
+    },
+  },
 };
 
 export const featurePages = localizeRecord(basePages, ruFeaturePages, deFeaturePages);

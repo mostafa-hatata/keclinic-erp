@@ -54,6 +54,19 @@ export const CONSENT_PRESETS: ConsentPreset[] = [
     en: { title: "Minor procedure and local anaesthetic consent", body: `${common.en}\n\nI agree to local anaesthetic. I understand that the procedure can leave a mark or scar, that bleeding or infection are possible, and that a sample may be sent for testing.` },
   },
   {
+    /** Used by before/after photos: a case can go on the clinic website only once this is signed. */
+    key: "photos_publish",
+    specialties: ["aesthetics", "dental", "dermatology"],
+    ar: {
+      title: "موافقة على نشر صور قبل وبعد",
+      body: "أوافق إن العيادة تنشر صور قبل وبعد العلاج الخاصة بيا على موقع العيادة وصفحاتها على السوشيال ميديا، عشان توري نتايج شغلها.\n\nبشرط: من غير اسمي أو أي بيانات بتعرّف بيا، ومن غير ما يبان وشي إلا لو العلاج نفسه في الوش ووافقت على كده. وأعرف إني أقدر أسحب موافقتي في أي وقت بإني أبلّغ العيادة، والصور هتتشال من موقع العيادة فوراً. الموافقة دي مش شرط عشان آخد العلاج.",
+    },
+    en: {
+      title: "Consent to publish before and after photos",
+      body: "I agree that the clinic may publish my before and after treatment photos on the clinic's website and social media pages to show the results of its work.\n\nOn condition that: my name and any detail that identifies me are never shown, and my face is not shown unless the treatment itself is on the face and I have agreed to that. I understand I can withdraw this consent at any time by telling the clinic, and the photos will be taken off the clinic's website straight away. This consent is not a condition of my treatment.",
+    },
+  },
+  {
     key: "minor",
     specialties: ["pediatrics", "dental", "psychology"],
     ar: { title: "موافقة ولي الأمر على علاج طفل", body: `أقر أنا ولي الأمر الموقع أدناه إني الوصي القانوني على الطفل المذكور، وإن الدكتور شرح لي العلاج والبدائل والمخاطر، وأوافق على علاجه في العيادة.` },

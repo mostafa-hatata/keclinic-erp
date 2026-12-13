@@ -11,6 +11,8 @@ import { marketingDict } from "@/lib/dict-marketing";
 import { HEX, SITE_TEMPLATES, SPECIALTY_CONTENT, paletteFor, siteSpecialty, type SiteTemplate } from "@/lib/marketing/site-content";
 import { formatMoney } from "@/lib/utils";
 import { clinicWhatsapp, loadSite, logEvent, publicUrl, siteDoctors, siteServices, trafficSource } from "@/server/marketing";
+import { insightsDict } from "@/lib/dict-insights";
+import { publicCases } from "@/server/photos";
 import { getSession } from "@/server/tenant";
 
 export const dynamic = "force-dynamic";
@@ -69,9 +71,14 @@ export default async function ClinicSitePage({ params, searchParams }: { params:
   const color = (v: string | undefined, saved: string | undefined, fallback: string) => (preview && v && HEX.test(`#${v}`) ? `#${v}` : saved && HEX.test(saved) ? saved : fallback);
   const primary = color(sp.p, cfg?.primaryColor, pal.primary);
   const accent = color(sp.a, cfg?.accentColor, pal.accent);
-  const show = { prices: true, doctors: true, hours: true, faq: true, form: true, ...c.show };
+  const show = { prices: true, doctors: true, hours: true, faq: true, form: true, cases: true, ...c.show };
 
-  const [services, doctors] = await Promise.all([siteServices(site.id), show.doctors ? siteDoctors(site.id) : Promise.resolve([])]);
+  const [services, doctors, cases] = await Promise.all([
+    siteServices(site.id),
+    show.doctors ? siteDoctors(site.id) : Promise.resolve([]),
+    show.cases ? publicCases(site.id) : Promise.resolve([]),
+  ]);
+  const ph = insightsDict[lang].photos;
   const cur = site.settings.currency;
   const profile = site.settings.profile ?? {};
   const hasHours = profile.hours && Object.keys(profile.hours).length > 0;
@@ -103,6 +110,14 @@ export default async function ClinicSitePage({ params, searchParams }: { params:
     whatsappUrl: clinicWhatsapp(site.settings),
     bookUrl: site.bookingOpen ? `/book/${slug}${sp.utm_source ? `?utm_source=${encodeURIComponent(sp.utm_source)}` : "?utm_source=website"}` : null,
     show,
+    cases: cases.map((x) => ({
+      id: x.id,
+      title: x.title,
+      caption: x.caption,
+      before: `/site/${slug}/photos/${x.id}/before${preview ? "?preview=1" : ""}`,
+      after: `/site/${slug}/photos/${x.id}/after${preview ? "?preview=1" : ""}`,
+    })),
+    casesT: { section: ph.site.section, sub: ph.site.sub, before: ph.before, after: ph.after, drag: ph.site.drag, note: ph.site.note },
     t: d.pub,
   };
   const utm = Object.fromEntries(Object.entries({ utm_source: sp.utm_source ?? "website", utm_medium: sp.utm_medium, utm_campaign: sp.utm_campaign }).filter(([, v]) => v)) as Record<string, string>;

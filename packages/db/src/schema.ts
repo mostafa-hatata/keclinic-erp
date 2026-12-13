@@ -884,3 +884,7 @@ export * from "./schema-ai";
 /* ======================================================= ai secretary */
 
 export * from "./schema-secretary";
+
+/* ================================================ before & after photos */
+
+export * from "./schema-photos";

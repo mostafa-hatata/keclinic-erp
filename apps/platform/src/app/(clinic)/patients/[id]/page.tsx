@@ -16,6 +16,7 @@ import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { MedicalRecord } from "@/components/medical/medical-record";
 import { RecordShareCard } from "@/components/freelance/record-share-card";
 import { PatientExtras } from "@/components/extra/patient-extras";
+import { PatientCases } from "@/components/photos/cases";
 import { PatientCareCard } from "@/components/care/patient-care-card";
 import { requirePermission } from "@/server/tenant";
 import { sharePortal } from "@/server/actions/desk";
@@ -104,6 +105,7 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
 
       <PatientCareCard ctx={ctx} patient={p} locale={locale} />
       {can(ctx.role, "medical", "read") && <MedicalRecord ctx={ctx} patientId={p.id} locale={locale} />}
+      {can(ctx.role, "medical", "read") && <PatientCases ctx={ctx} patientId={p.id} locale={locale} />}
       {can(ctx.role, "medical", "read") && <RecordShareCard ctx={ctx} patientId={p.id} />}
       {ctx.features.has("crm") && can(ctx.role, "crm", "read") && <PatientCrmCard patientId={p.id} phone={p.phone} name={p.fullName} />}
       <PatientExtras ctx={ctx} patientId={p.id} locale={locale} />
