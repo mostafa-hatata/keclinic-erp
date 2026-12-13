@@ -220,7 +220,7 @@ export function InvoiceBuilder(props: {
         <section className="card space-y-3 p-5">
           <h3 className="flex items-center gap-2 font-semibold"><Wallet className="size-4 text-brand-600" /> {l.payNow}</h3>
           <div className="grid grid-cols-3 gap-1.5">
-            {Object.entries(props.methods).map(([k, v]) => (
+            {Object.entries(props.methods).filter(([k]) => k !== "online" && k !== "fawry").map(([k, v]) => (
               <button key={k} type="button" onClick={() => setPay((p) => ({ ...p, method: k }))} className={cn("rounded-lg border px-2 py-1.5 text-xs font-medium transition", pay.method === k ? "border-brand-500 bg-brand-50 text-brand-800" : "border-line hover:bg-black/[0.03]")}>
                 {v}
               </button>

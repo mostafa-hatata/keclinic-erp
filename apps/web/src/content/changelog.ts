@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    features: ["payments", "booking", "packages"],
+    ar: {
+      title: "الدفع أونلاين: عربون وباقات بالفيزا وفوري وإنستاباي والتقسيط",
+      body: "ابعت للمريض لينك دفع، أو خلّي لينك الحجز يطلب العربون لوحده. المريض يدفع بالكارت أو المحفظة أو كود فوري أو إنستاباي أو بالتقسيط، والدفعة تتسجل لوحدها على حساب العيادة.",
+      points: ["Paymob: كارت ومحافظ وvalU وسهولة وسيمبل وأمان في مصر، وتابي وتمارا ومدى في السعودية", "كود فوري يتدفع في أي منفذ", "إنستاباي بصورة التحويل، والـ AI يراجعها قبل ما تأكد", "العربون يأكد الحجز، والحجز اللي ماتدفعش يتلغي لوحده لو حبيت", "المريض يشتري الباقة من صفحة الحجز"],
+    },
+    en: {
+      title: "Online payments: deposits and packages by card, Fawry, InstaPay and installments",
+      body: "Send the patient a payment link, or let your booking link ask for the deposit by itself. They pay by card, wallet, Fawry code, InstaPay or in installments, and the payment records itself in the clinic's own account.",
+      points: ["Paymob: cards, wallets, valU, Souhoola, Sympl and Aman in Egypt; Tabby, Tamara and mada in Saudi Arabia", "A Fawry code paid at any outlet", "InstaPay by transfer screenshot, checked by AI before you confirm", "A paid deposit confirms the visit; unpaid bookings can cancel themselves", "Patients buy packages from the booking page"],
+    },
+  },
+  {
     date: "2026-12-12",
     features: ["patients"],
     ar: {

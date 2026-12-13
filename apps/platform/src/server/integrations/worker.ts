@@ -13,6 +13,7 @@ import { postSigned, type WebhookSettings } from "./webhooks";
 import { wantsEvent } from "@/lib/webhook-url";
 import { PartnerError } from "./oauth";
 import { kepixelInput, webhookData } from "./payloads";
+import { expireLinks } from "@/server/payments/links";
 
 /**
  * Runs every minute inside the app (see instrumentation.ts). Each step claims its rows
@@ -212,6 +213,8 @@ export async function integrationsTick() {
         await updateConnection(c.id, { lastError: (e as Error).message.slice(0, 300) }).catch(() => null);
       }
     }
+    // online payments: close expired links (and cancel bookings whose deposit never came)
+    await expireLinks().catch((e) => console.error("[payments] expire", e));
     // housekeeping, cheap
     if (Math.random() < 0.02) {
       await db.delete(schema.integrationInbound).where(lt(schema.integrationInbound.receivedAt, new Date(Date.now() - 30 * 86_400_000)));

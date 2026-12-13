@@ -130,6 +130,28 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
   },
+  payments: {
+    group: "money",
+    posts: ["reduce-clinic-no-shows", "clinic-daily-cash-closing"],
+    ar: {
+      title: "دفع أونلاين للعيادة: عربون وباقات بفوري وإنستاباي والتقسيط · كي كلينك",
+      description: "لينك دفع للعربون والباقات وباقي الفواتير بالكارت والمحافظ وكود فوري وإنستاباي، وتقسيط valU وتابي وتمارا، والدفعة تتسجل لوحدها على حساب العيادة.",
+      faq: [
+        { q: "الفلوس بتروح فين؟", a: "على حساب العيادة نفسها عند Paymob أو فوري أو حسابك في إنستاباي. كي كلينك مش بيمسك فلوس ومش بياخد عمولة على الدفع، ورسوم شركة الدفع حسب عقدك معاها." },
+        { q: "إزاي إنستاباي بيتأكد؟", a: "المريض بيكتب العنوان أو الرقم اللي حوّل منه ويرفع صورة التحويل. الـ AI بيقرا المبلغ والحساب المحوّل عليه والتاريخ ورقم العملية ويقولك لو فيه حاجة مش مظبوطة أو رقم عملية متكرر، وانت بتأكد بعد ما تشوف تطبيق البنك. وتقدر تخليه يأكد لوحده لما كل حاجة تطابق." },
+        { q: "المريض يقدر يقسّط؟", a: "أيوه، لو مفعّل valU أو سهولة أو سيمبل أو أمان في مصر، أو تابي أو تمارا في السعودية، على حساب Paymob بتاعك، هيظهروا للمريض في صفحة الدفع." },
+      ],
+    },
+    en: {
+      title: "Online payments for clinics: deposits and packages by Fawry, InstaPay and installments · KeClinic",
+      description: "Payment links for deposits, packages and invoice balances by card, wallet, Fawry code and InstaPay, with valU, Tabby and Tamara installments, recorded by themselves in the clinic's own account.",
+      faq: [
+        { q: "Where does the money go?", a: "To the clinic's own account at Paymob or Fawry, or your InstaPay account. KeClinic never holds the money and takes no cut of payments; the payment company's fees follow your contract with them." },
+        { q: "How is InstaPay checked?", a: "The patient enters the address or number they paid from and uploads the transfer screenshot. AI reads the amount, receiver, date and transaction number and tells you if something is off or the number was used before; you confirm after checking your bank app, or let clean matches confirm themselves." },
+        { q: "Can patients pay in installments?", a: "Yes. If valU, Souhoola, Sympl or Aman in Egypt, or Tabby or Tamara in Saudi Arabia, are turned on in your Paymob account, patients see them on the payment page." },
+      ],
+    },
+  },
   inventory: {
     group: "money",
     posts: ["clinic-inventory-expiry", "pediatric-clinic-vaccine-reminders", "clinic-net-profit-calculation"],
