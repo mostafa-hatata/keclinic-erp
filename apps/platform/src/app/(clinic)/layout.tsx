@@ -16,6 +16,7 @@ import { roleHas } from "@/lib/freelance";
 import { integrationsDict } from "@/lib/dict-integrations";
 import { accountDict } from "@/lib/dict-account";
 import { marketingDict } from "@/lib/dict-marketing";
+import { aiDict } from "@/lib/dict-ai";
 import { MARKETING_TOOLS } from "@/lib/marketing/tools";
 import { getTheme } from "@/lib/theme";
 import { shellDictionaries } from "@/lib/dict-shell";
@@ -93,7 +94,11 @@ export default async function ClinicLayout({ children }: { children: React.React
 
   const groups: NavGroup[] = [
     {
-      items: [{ href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" }],
+      items: [
+        { href: "/dashboard", label: t.nav.dashboard, icon: "dashboard" },
+        // AI assistant: everyone once the add-on is on; before that, only people who can turn it on.
+        ...(f.has("ai_assistant") || can(r, "settings", "update") ? [{ href: "/assistant", label: aiDict[locale].nav, icon: "assistant" as const }] : []),
+      ],
     },
     ...(showDoctorHub
       ? [
