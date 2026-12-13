@@ -3,6 +3,7 @@ import { createLead, db, logActivity, markMessage, schema } from "@keclinic/db";
 import { e164, verifySignature } from "@/lib/integration-sign";
 import { audit } from "@/server/audit";
 import { decrypt } from "@/server/integrations/crypto";
+import { recordInbound } from "@/server/secretary/inbox";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           .where(and(eq(schema.patient.organizationId, orgId), inArray(schema.patient.phone, [phone, local])))
           .limit(1);
         const text = str(d.text) ?? str((d.message as Record<string, unknown> | undefined)?.text);
+        const media = (d.media ?? d.image ?? (d.message as Record<string, unknown> | undefined)?.media ?? {}) as Record<string, unknown>;
+        // AI secretary: stores the message and answers in a few seconds when the clinic has it on
+        await recordInbound({ orgId, connectionId: id, phone, text: text ?? "", contactName: str(contact.name) ?? str(d.name), externalId: eventId ?? str(d.id), mediaUrl: str(media.url) }).catch((e) => console.error("[secretary] inbound", e));
         if (patient) {
           if (text) await logActivity(db, { organizationId: orgId, patientId: patient.id, type: "whatsapp", body: text.slice(0, 1000) });
           break;
@@ -79,9 +83,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       case "message.delivered":
       case "message.read":
         if (reference?.startsWith("msg_")) await markMessage(db, reference, "delivered");
+        else if (reference?.startsWith("wam_")) await db.update(schema.waMessage).set({ status: type === "message.read" ? "read" : "delivered" }).where(and(eq(schema.waMessage.id, reference), eq(schema.waMessage.organizationId, orgId)));
         break;
       case "message.failed":
         if (reference?.startsWith("msg_")) await markMessage(db, reference, "failed", { error: (str(d.error) ?? "failed").slice(0, 300) });
+        else if (reference?.startsWith("wam_")) await db.update(schema.waMessage).set({ status: "failed", error: (str(d.error) ?? "failed").slice(0, 300) }).where(and(eq(schema.waMessage.id, reference), eq(schema.waMessage.organizationId, orgId)));
         break;
       case "contact.opted_out":
         await audit({ organizationId: orgId, userId: null, action: "whatsapp.opted_out", entity: "contact", entityId: str(d.phone) ?? str(contact.phone), data: { connectionId: id } });
