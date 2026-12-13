@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    features: ["ai", "medical", "reports"],
+    ar: {
+      title: "المساعد الذكي: الكشف بصوتك، واسأل عيادتك، ومدير مالي كل أسبوع",
+      body: "الدكتور يدوس «اكتب الكشف بالصوت» ويتكلم بالعربي، والسيستم يكتب الشكوى والتشخيص والعلامات الحيوية والروشتة وانت تراجع قبل الحفظ. ومن صفحة «المساعد الذكي» تسأل بالصوت أو الكتابة عن أي حاجة في عيادتك، وكل أسبوع المدير المالي بيكتبلك الإيراد وأكتر خدمات بتكسب وتعمل إيه.",
+      points: ["الروشتة بتتحفظ في ملف المريض وبتتطبع زي أي روشتة، مع تحذير الحساسية", "أسئلة زي «مين عليه فلوس؟» و«مين ماجاش من ٣ شهور؟» والرد بأسماء المرضى ولينك لملفاتهم", "المكسب من كل خدمة بعد تكلفة الخامات", "أسماء المرضى وتليفوناتهم مش بتتبعت للذكاء الاصطناعي"],
+    },
+    en: {
+      title: "AI assistant: dictate the visit, ask your clinic, and a weekly financial manager",
+      body: "The doctor presses Dictate the visit and speaks; the system writes the complaint, diagnosis, vitals and prescription, and you check it before saving. On the AI assistant page, ask anything about your clinic by voice or text, and every week the financial manager writes up your revenue, most profitable services and what to do next.",
+      points: ["The prescription is saved to the patient's file and prints like any other, with the allergy warning", "Questions like \"Who owes us money?\" and \"Who hasn't been back in 3 months?\", answered with patient names linked to their files", "Profit per service after consumables", "Patient names and phones are never sent to the AI"],
+    },
+  },
+  {
     date: "2026-12-12",
     features: ["patients"],
     ar: {

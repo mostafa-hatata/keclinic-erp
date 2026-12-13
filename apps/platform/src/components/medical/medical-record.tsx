@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { pick } from "@/lib/locale";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@keclinic/db";
-import { AlertTriangle, CalendarClock, ClipboardList, HeartPulse, ImageIcon, Pill, Sparkles, Stethoscope, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarClock, ClipboardList, HeartPulse, ImageIcon, Mic, Pill, Sparkles, Stethoscope, Trash2 } from "lucide-react";
+import { aiDict } from "@/lib/dict-ai";
+import { aiAllowance } from "@/lib/ai-plan";
 import { ActionForm } from "@/components/action-form";
 import { Section } from "@/components/ui/page-header";
 import { medDictionaries, type MedDict } from "@/lib/dict-medical";
@@ -104,7 +107,12 @@ export async function MedicalRecord({ ctx, patientId, locale }: { ctx: ClinicCon
       <section className="card overflow-hidden border-brand-200">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-gradient-to-l from-brand-50/60 to-white px-5 py-3.5">
           <h2 className="flex items-center gap-2 font-semibold"><Stethoscope className="size-4.5 text-brand-600" />{d.brief}</h2>
-          {aiOn && aiConfigured && brief.isReturning && <AiButton patientId={patientId} locale={locale} hasSummary={!!summary} />}
+          <div className="flex flex-wrap items-center gap-2">
+            {aiOn && aiConfigured && canWrite && (
+              <Link href={`/patients/${patientId}/dictate`} className="btn-outline border-violet-200 text-violet-700 hover:bg-violet-50"><Mic className="size-4" />{aiDict[locale].dictate.button}</Link>
+            )}
+            {aiOn && aiConfigured && brief.isReturning && <AiButton patientId={patientId} locale={locale} hasSummary={!!summary} />}
+          </div>
         </div>
 
         {(p?.allergies.length || p?.conditions.length || p?.medications.length) ? (
@@ -376,6 +384,8 @@ export async function AiSettingsCard({ ctx, locale, editable }: { ctx: ClinicCon
       <p className="text-sm text-muted">{d.body}</p>
       <p className="mt-2 text-xs text-muted">{d.privacy}</p>
       {on && <p className="mt-2 text-xs text-violet-800">{d.usage(used?.value ?? 0, env.aiMonthlyLimit)}</p>}
+      <p className="mt-2 text-xs text-muted">{aiDict[locale].allowance.covers(aiAllowance(ctx.settings.country).dictation, aiAllowance(ctx.settings.country).ask)}</p>
+      {on && <Link href="/assistant" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:underline"><Sparkles className="size-3.5" />{aiDict[locale].nav}</Link>}
       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="text-muted line-through">{formatPrice(PRICES[ctx.settings.country].aiPerDoctor, ctx.settings.country, locale)} {d.perDoctor}</span>
         <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">{d.freeNow}</span>
