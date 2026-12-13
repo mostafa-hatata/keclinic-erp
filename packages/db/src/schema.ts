@@ -876,3 +876,7 @@ export * from "./schema-admin";
 /* =========================================================== marketing */
 
 export * from "./schema-marketing";
+
+/* =========================================================== directory */
+
+export * from "./schema-directory";

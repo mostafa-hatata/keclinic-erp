@@ -15,6 +15,8 @@ export const DEMO_URL = "https://calendly.com/mostafa-hatata/30min";
 export const appLinks = {
   signUp: `${APP_URL}/sign-up`,
   signIn: `${APP_URL}/sign-in`,
+  /** The public patient directory, in the page's language */
+  directory: (l: string) => `${APP_URL}/${l}/clinics`,
 };
 
 export function waLink(text?: string) {

@@ -26,6 +26,8 @@ export const deCrm: DeepPartial<CrmDict> = {
     website: "Website",
     phone_call: "Anruf",
     walk_in: "Laufkundschaft",
+    directory: "KeClinic-Verzeichnis",
+    online: "Online-Buchung",
     referral: "Empfehlung",
     other: "Sonstiges",
     sms: "SMS",

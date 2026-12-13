@@ -24,7 +24,7 @@ export default async function TrafficPage() {
         count(*) filter (where kind = 'site_view')::int as views,
         count(*) filter (where kind = 'link_click')::int as clicks,
         count(*) filter (where kind in ('site_lead', 'form_submit'))::int as leads,
-        (select count(*)::int from appointment a where a.organization_id = ${org} and a.source = 'online' and a.created_at >= ${since}) as bookings
+        (select count(*)::int from appointment a where a.organization_id = ${org} and a.source in ('online', 'directory') and a.created_at >= ${since}) as bookings
       from mkt_event where organization_id = ${org} and created_at >= ${since}
     `),
     db.execute(sql`select to_char(created_at at time zone ${tz}, 'YYYY-MM-DD') as day, count(*)::int as n from mkt_event where organization_id = ${org} and kind = 'site_view' and created_at >= ${since} group by 1`),

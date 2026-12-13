@@ -7,6 +7,9 @@ import { specialties } from "@/content/specialties";
 import { why } from "@/content/why";
 import { Logo } from "./logo";
 
+/** Link to the patient directory (for patients who land on the site). */
+const FIND_CLINIC = { ar: "دوّر على عيادة واحجز", en: "Find a clinic and book", ru: "Найти клинику и записаться", de: "Klinik finden und buchen" } as const;
+
 export function Footer({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   const bl = blogLocale(l);
@@ -68,6 +71,7 @@ export function Footer({ d }: { d: Dict }) {
         { href: href(l, "/terms"), label: d.footer.terms },
         { href: appLinks.signIn, label: d.nav.signIn, external: true },
         { href: appLinks.signUp, label: d.nav.start, external: true },
+        { href: appLinks.directory(l), label: FIND_CLINIC[l], external: true },
       ],
     },
   ];

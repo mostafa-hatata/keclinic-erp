@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { Building2, ChevronLeft, ChevronRight, Globe, Languages, Palette, Plug, Settings, Stethoscope, UserRound, UsersRound, WalletCards } from "lucide-react";
+import { Building2, Store, ChevronLeft, ChevronRight, Globe, Languages, Palette, Plug, Settings, Stethoscope, UserRound, UsersRound, WalletCards } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-toggle";
@@ -12,6 +12,12 @@ import { can } from "@/lib/permissions";
 import { getTheme } from "@/lib/theme";
 import { setClinicLocale, setMyLocale } from "@/server/actions/account";
 import { setOnlineBooking } from "@/server/actions/clinic";
+import { saveListing } from "@/server/actions/directory";
+import { directoryDict } from "@/lib/dict-directory";
+import { CITIES, guessCity } from "@/lib/directory/cities";
+import { clinicPath } from "@/lib/directory/paths";
+import { directoryBookings30d } from "@/server/directory";
+import { DirectoryForm } from "./directory-form";
 import { requirePermission } from "@/server/tenant";
 
 export const metadata = { title: "Settings" };
@@ -24,6 +30,10 @@ export default async function SettingsPage() {
   const [org] = await db.select({ slug: schema.organization.slug }).from(schema.organization).where(eq(schema.organization.id, ctx.orgId)).limit(1);
   const bookingUrl = org?.slug ? `${env.appUrl}/book/${org.slug}` : null;
   const ob = f.settings;
+  const dd = directoryDict[locale];
+  const [listing] = await db.select().from(schema.clinicListing).where(eq(schema.clinicListing.organizationId, ctx.orgId)).limit(1);
+  const listed = !!listing?.listed && ctx.settings.onlineBooking;
+  const fromDirectory = listing?.listed ? await directoryBookings30d(ctx.orgId) : 0;
   const Arrow = locale === "ar" ? ChevronLeft : ChevronRight;
   const links = [
     { href: "/clinic", icon: Building2, ...st.links.clinic, show: true },
@@ -76,6 +86,36 @@ export default async function SettingsPage() {
               <button className={ctx.settings.onlineBooking ? "btn-outline" : "btn-primary"}>{ctx.settings.onlineBooking ? ob.turnOff : ob.turnOn}</button>
             </form>
           )}
+        </section>
+      )}
+
+      {ctx.features.has("online_booking") && org?.slug && (
+        <section className="card space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-semibold"><Store className="size-4 text-brand-600" />{dd.settings.title}</h2>
+            <span className={listed ? "badge bg-emerald-50 text-emerald-700" : "badge bg-zinc-100 text-zinc-600"}>{listed ? dd.settings.on : dd.settings.off}</span>
+          </div>
+          <p className="text-sm text-muted">{dd.settings.hint}</p>
+          {!ctx.settings.onlineBooking && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{dd.settings.needsBooking}</p>}
+          {listed && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2 text-sm">
+              <span>{dd.settings.stats(fromDirectory)}</span>
+              <a href={clinicPath(locale, org.slug)} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">{dd.settings.view}</a>
+            </div>
+          )}
+          {editable && (
+            <DirectoryForm
+              action={saveListing}
+              listed={listed}
+              canList={ctx.settings.onlineBooking}
+              values={{ city: listing?.city ?? guessCity(ctx.settings.city, ctx.settings.country) ?? "", area: listing?.area ?? "", tagline: listing?.tagline ?? "" }}
+              cities={(ctx.settings.country === "SA" ? (["SA", "EG"] as const) : (["EG", "SA"] as const))
+                .map((c) => ({ group: dd.country[c], options: CITIES.filter((x) => x.country === c).map((x) => ({ key: x.key, label: x[locale] })) }))}
+              l={{ city: dd.settings.city, pickCity: dd.settings.pickCity, area: dd.settings.area, areaPh: dd.settings.areaPh, tagline: dd.settings.tagline, taglinePh: dd.settings.taglinePh, save: dd.settings.save, saved: dd.settings.saved, turnOn: dd.settings.turnOn, turnOff: dd.settings.turnOff }}
+              errors={{ city_required: dd.settings.cityRequired, booking_off: dd.settings.needsBooking, default: a.common.error }}
+            />
+          )}
+          <p className="text-xs text-muted">{dd.settings.tips}</p>
         </section>
       )}
 

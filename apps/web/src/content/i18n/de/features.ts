@@ -134,6 +134,12 @@ export const deFeatures: Partial<Record<FeatureId, DeepPartial<FeatureCopy>>> = 
     body: "Patienten sammeln Punkte auf ihre Zahlungen, und wenn eine von ihnen empfohlene Person zum ersten Mal zahlt, bekommen beide Bonuspunkte. Punkte werden zu Guthaben. Anzahlungen und Vorauszahlungen werden als Patientenguthaben geführt, mit dem jede Rechnung bezahlt oder das erstattet werden kann.",
     bullets: ["Punkte auf jede Zahlung zum von Ihnen gewählten Satz", "Ein Bonus für den Empfehlenden und den neuen Patienten", "Punkte in Guthaben umwandeln", "Anzahlungen und Vorauszahlungen in der Kasse erfasst", "Jede Rechnung mit Guthaben bezahlen und Guthaben erstatten", "Top-Patienten nach Punkten und neueste Empfehlungen"],
   },
+  directory: {
+    eyebrow: "KeClinic-Patientenverzeichnis",
+    title: "Ihr Abo bringt neue Patienten aus dem KeClinic-Verzeichnis",
+    body: "Ein öffentliches Verzeichnis aller Kliniken auf KeClinic: Patienten suchen nach Fachrichtung und Stadt, sehen Leistungen, Preise, Ärzte, Öffnungszeiten und Bewertungen echter Besuche und buchen direkt in Ihren Kalender. Mit einem Klick in den Einstellungen aktiv und im Abo enthalten.",
+    bullets: ["Suche nach Fachrichtung und Stadt in Ägypten und Saudi-Arabien oder nach Name und Viertel", "Eine Seite für Ihre Klinik mit Leistungen, Preisen, Ärzten, Adresse und Zeiten", "Bewertungen nur von Patienten, die da waren", "Buchungen landen in Ihrem Kalender, nur in freien Zeiten", "Buchungen aus dem Verzeichnis sind am Empfang markiert, mit Monatszahl", "Das Verzeichnis gibt es in 4 Sprachen (Arabisch, Englisch, Russisch, Deutsch), die Seiten erscheinen bei Google", "Mit einem Klick zeigen oder verbergen, im Abo enthalten"],
+  },
   website: {
     eyebrow: "Praxis-Website (Zusatzmodul)",
     title: "Eine Website für Ihre Praxis in Minuten: 5 Designs, Ihre Farben, Texte für Ihr Fachgebiet",
