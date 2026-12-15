@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { doctorsCopy } from "@/content/doctors";
-import { photoNote } from "@/content/photos";
 import type { Locale } from "@/lib/site";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { SectionHeading } from "@/components/site/section";
@@ -38,7 +37,6 @@ export function Team({ d }: { d: Dict }) {
             </BlurFade>
           ))}
         </div>
-        <p className="mt-6 text-center text-[11px] text-muted">{photoNote[l]}</p>
       </div>
     </section>
   );

@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { appLinks, DEMO_URL, type Locale } from "@/lib/site";
 import { cn } from "@/lib/cn";
-import { photoNote } from "@/content/photos";
 import { Photo } from "./photo";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { BorderBeam } from "@/components/magic/border-beam";
@@ -37,7 +36,6 @@ export function CtaBand({ d, title, sub, photo = false }: { d: Dict; title?: str
             {photo ? (
               <figure className="relative mx-auto mt-10 hidden aspect-square w-64 overflow-hidden rounded-[1.75rem] ring-1 ring-white/15 lg:mt-0 lg:block">
                 <Photo k="doctor-coat" l={l} sizes="256px" />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-[10px] text-white/70">{photoNote[l]}</figcaption>
               </figure>
             ) : null}
           </div>
