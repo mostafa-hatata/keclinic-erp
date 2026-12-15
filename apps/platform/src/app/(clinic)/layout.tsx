@@ -51,7 +51,8 @@ export default async function ClinicLayout({ children }: { children: React.React
   const cd = crmDictionaries[locale];
   const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
   const { start: dayStart, end: dayEnd } = dayRange(todayIn(ctx.settings.timezone), ctx.settings.timezone);
-  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow]] = await Promise.all([
+  const readAllVisits = can(r, "appointment", "read_all");
+  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow], [extraDue], [invites], secBadge, showPromo] = await Promise.all([
     showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
     showBilling
       ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
@@ -78,25 +79,31 @@ export default async function ClinicLayout({ children }: { children: React.React
           eq(schema.appointment.status, "arrived"),
           gte(schema.appointment.startsAt, dayStart),
           lt(schema.appointment.startsAt, dayEnd),
-          can(r, "appointment", "read_all") ? undefined : eq(schema.appointment.providerUserId, ctx.user.id),
+          readAllVisits ? undefined : eq(schema.appointment.providerUserId, ctx.user.id),
         ),
       ),
+    db
+      .select({
+        waiting: sql<number>`(select count(*)::int from waitlist_entry w where w.organization_id = ${ctx.orgId} and w.status = 'waiting')`,
+        labsLate: sql<number>`(select count(*)::int from lab_order o where o.organization_id = ${ctx.orgId} and o.status = 'sent' and o.due_on < current_date)`,
+        claims: sql<number>`(select count(*)::int from insurance_claim c where c.organization_id = ${ctx.orgId} and c.status in ('submitted','approved'))`,
+      })
+      .from(sql`(select 1) x`),
+    db
+      .select({ n: count() })
+      .from(schema.clinicInvite)
+      .where(and(eq(schema.clinicInvite.doctorUserId, ctx.user.id), eq(schema.clinicInvite.status, "pending"))),
+    f.has("appointments") && f.has("ai_secretary") ? secretaryBadge(ctx.orgId, ctx.user.id, readAllVisits) : Promise.resolve(undefined),
+    // Invite owners/admins to connect WhatsApp until they do; hidden for a week after closing it.
+    f.has("appointments") && can(r, "settings", "update")
+      ? cookies().then(async (c) => !c.get(PROMO_COOKIE) && !(await connectionsFor(ctx.orgId, "kechat")).length)
+      : Promise.resolve(false),
   ]);
   const lowStock = lowItems.length;
   const xd = extraDictionaries[locale];
   const showMedical = can(r, "medical", "read");
-  const [extraDue] = await db
-    .select({
-      waiting: sql<number>`(select count(*)::int from waitlist_entry w where w.organization_id = ${ctx.orgId} and w.status = 'waiting')`,
-      labsLate: sql<number>`(select count(*)::int from lab_order o where o.organization_id = ${ctx.orgId} and o.status = 'sent' and o.due_on < current_date)`,
-      claims: sql<number>`(select count(*)::int from insurance_claim c where c.organization_id = ${ctx.orgId} and c.status in ('submitted','approved'))`,
-    })
-    .from(sql`(select 1) x`);
   const fl = freelanceDict[locale];
-  const [{ n: invitesWaiting }] = (await db
-    .select({ n: count() })
-    .from(schema.clinicInvite)
-    .where(and(eq(schema.clinicInvite.doctorUserId, ctx.user.id), eq(schema.clinicInvite.status, "pending")))) as [{ n: number }];
+  const invitesWaiting = invites?.n ?? 0;
   const showDoctorHub = ctx.memberships.some((mb) => roleHas(mb.role, "doctor")) || invitesWaiting > 0;
 
   const groups: NavGroup[] = [
@@ -129,7 +136,7 @@ export default async function ClinicLayout({ children }: { children: React.React
               { href: "/appointments", label: m.nav.calendar, icon: "appointments" as const },
               { href: "/waitlist", label: xd.nav.waitlist, icon: "waitlist" as const, badge: extraDue?.waiting },
               ...(f.has("ai_secretary") || can(r, "settings", "update")
-                ? [{ href: can(r, "appointment", "read_all") ? "/secretary" : "/secretary/followups", label: secretaryDict[locale].nav, icon: "secretary" as const, badge: f.has("ai_secretary") ? await secretaryBadge(ctx.orgId, ctx.user.id, can(r, "appointment", "read_all")) : undefined }]
+                ? [{ href: can(r, "appointment", "read_all") ? "/secretary" : "/secretary/followups", label: secretaryDict[locale].nav, icon: "secretary" as const, badge: secBadge }]
                 : []),
               ...(can(r, "appointment", "read_all") ? [{ href: "/no-show", label: noShowRxDict[locale].nav.risk, icon: "noShow" as const }] : []),
               { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
@@ -234,13 +241,6 @@ export default async function ClinicLayout({ children }: { children: React.React
     ...(showBilling && can(r, "billing", "collect") ? [{ label: sd.newInvoice, href: "/finance/invoices/new", icon: "newInvoice" as const }] : []),
     ...(showBilling && can(r, "billing", "manage") ? [{ label: sd.newExpense, href: "/finance/expenses", icon: "newExpense" as const }] : []),
   ];
-
-  // Invite owners/admins to connect WhatsApp until they do; hidden for a week after closing it.
-  const showPromo =
-    f.has("appointments") &&
-    can(r, "settings", "update") &&
-    !(await cookies()).get(PROMO_COOKIE) &&
-    !(await connectionsFor(ctx.orgId, "kechat")).length;
 
   const scopes = askScopes(ctx);
 
