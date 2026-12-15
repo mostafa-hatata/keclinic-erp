@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-15",
+    features: ["crm"],
+    ar: {
+      title: "الـCRM بقى يفكّر المرضى لوحده",
+      body: "تذكيرات الرجوع بقت تتبعت على واتساب لوحدها أول ما ميعاد المريض ييجي، حسب قواعد تخصصك (بوتوكس، تنظيف أسنان، جلسة ليزر...). وخطط العلاج اللي مستنية موافقة ظهرت في قايمة المتابعة، والليدز الجديدة بتتوزع بالدور على الفريق.",
+      points: ["زرار «أوتوماتيك» على كل قاعدة رجوع، بحد أقصى في اليوم وساعات إرسال", "خطط علاج مستنية رد أو ماكملتش، برسالة فيها لينك الموافقة", "توزيع الليدز اللي جاية من واتساب والموقع والإعلانات بالدور", "أداء الفريق: سرعة أول رد ونسبة التحويل", "شريحة «عيد ميلاده الأسبوع ده» برسالة تهنئة جاهزة"],
+    },
+    en: {
+      title: "The CRM now brings patients back on its own",
+      body: "Recall reminders now go out on WhatsApp by themselves when a patient falls due, following your specialty's rules (Botox, dental cleaning, the next laser session...). Treatment plans waiting for approval show up in the follow-up list, and new leads are shared round-robin across the team.",
+      points: ["An Auto switch on every recall rule, with a daily cap and sending hours", "Treatment plans unanswered or unfinished, with a message carrying the approval link", "Round-robin assignment for leads from WhatsApp, the website and ads", "Team performance: time to first reply and conversion", "A Birthday this week segment with a ready greeting"],
+    },
+  },
+  {
     date: "2026-12-13",
     features: ["ai"],
     ar: {
