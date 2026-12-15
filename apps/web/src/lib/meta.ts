@@ -13,11 +13,34 @@ type Extra = {
   languages?: Partial<Record<Locale | "x-default", string>>;
 };
 
+/**
+ * Search results show about 60 title characters: a long title drops its " · KeClinic" suffix
+ * (the brand still goes out as og:site_name and in the JSON-LD).
+ */
+export function shortTitle(t: string) {
+  if (t.length <= 62) return t;
+  for (const suffix of [" · KeClinic", " · كي كلينك"]) if (t.endsWith(suffix)) return t.slice(0, -suffix.length);
+  return t;
+}
+
+/**
+ * Meta descriptions are cut at ~160 characters in results. Keep whole sentences that fit; otherwise
+ * cut at the last word and add an ellipsis. Page copy keeps the full text.
+ */
+export function snippet(s: string, max = 160) {
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const end = Math.max(head.lastIndexOf(". "), head.lastIndexOf("。"), head.lastIndexOf(".\u00a0"));
+  if (end >= 90) return head.slice(0, end + 1);
+  const cut = head.slice(0, head.lastIndexOf(" ")).replace(/[\s,،:;·–-]+$/, "");
+  return `${cut}…`;
+}
+
 /** Title, description, canonical, hreflang, Open Graph (with a 1200×630 image) and Twitter card for one page. */
 export function pageMeta(d: Dict, path: string, m?: { title: string; description: string }, x: Extra = {}): Metadata {
   const l = d.locale as Locale;
-  const title = m?.title ?? d.meta.title;
-  const description = m?.description ?? d.meta.description;
+  const title = shortTitle(m?.title ?? d.meta.title);
+  const description = snippet(m?.description ?? d.meta.description);
   const image = { url: ogImage(l, path), width: 1200, height: 630, alt: title };
   return {
     title,

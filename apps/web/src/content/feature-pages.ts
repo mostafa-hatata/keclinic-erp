@@ -524,7 +524,7 @@ const basePages: Record<FeatureId, FeaturePage> = {
     group: "growth",
     posts: ["clinic-website-that-books"],
     ar: {
-      title: "دليل كي كلينك للمرضى: عيادتك قدام مرضى بيدوروا على تخصصك في مدينتك · كي كلينك",
+      title: "دليل المرضى: عيادتك قدام المرضى اللي بيدوروا في مدينتك · كي كلينك",
       description: "اظهر في دليل كي كلينك العام: المرضى بيدوروا بالتخصص والمدينة في مصر والسعودية، بيشوفوا أسعارك وتقييمات زياراتك الحقيقية، وبيحجزوا في جدولك على طول. ضمن الاشتراك.",
       faq: [
         { q: "بدفع زيادة عشان أظهر في الدليل؟", a: "لأ. الظهور في الدليل ضمن اشتراكك في كي كلينك. بتشغّله من الإعدادات، ومحتاج بس يكون الحجز أونلاين شغال." },
@@ -533,7 +533,7 @@ const basePages: Record<FeatureId, FeaturePage> = {
       ],
     },
     en: {
-      title: "KeClinic patient directory: get found by patients searching your specialty in your city · KeClinic",
+      title: "Patient directory: get found by patients in your city · KeClinic",
       description: "List your clinic on the public KeClinic directory: patients in Egypt and Saudi Arabia search by specialty and city, see your prices and ratings from real visits, and book straight into your calendar. Included in your subscription.",
       faq: [
         { q: "Do I pay extra to be listed?", a: "No. Being in the directory is part of your KeClinic subscription. Turn it on in Settings; online booking just needs to be on." },
