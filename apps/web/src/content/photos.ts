@@ -3,8 +3,8 @@ import type { Locale } from "@/lib/site";
 /**
  * Real photos on the marketing site. Every one is a stock photo used under the Unsplash License
  * (https://unsplash.com/license): free for commercial use, no permission needed. They show doctors
- * and clinics in general and are never presented as KeClinic customers, so pages that show them
- * also show `photoNote`.
+ * and clinics in general: never put a name, quote or clinic on them that would present them as
+ * KeClinic customers. Credits live here only (Mostafa asked for no caption on the site, 2026-12-15).
  *
  * Files live in public/photos/<key>-<width>.webp (cropped and encoded once, see `widths`).
  * Add a photo: download it from images.unsplash.com (never Unsplash+), crop it to the aspect below,
@@ -94,12 +94,4 @@ export const photos: Record<PhotoKey, Photo> = {
     },
     credit: { name: "Usman Yousaf", url: "https://unsplash.com/photos/man-in-white-dress-shirt-wearing-black-framed-eyeglasses-pTrhfmj2jDA" },
   },
-};
-
-/** Shown under photo sections: the people are stock photos, not KeClinic customers. */
-export const photoNote: Record<Locale, string> = {
-  ar: "صور توضيحية (Unsplash)، مش عملاء كي كلينك.",
-  en: "Stock photos (Unsplash) for illustration, not KeClinic customers.",
-  ru: "Фото со стока (Unsplash) для иллюстрации, это не клиенты KeClinic.",
-  de: "Stockfotos (Unsplash) zur Illustration, keine KeClinic-Kunden.",
 };
