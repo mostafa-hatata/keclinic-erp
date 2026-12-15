@@ -45,7 +45,9 @@ const rewrite = (html) =>
       const [base, rest = ""] = p.split(/(?=[?#])/);
       return `${a}="${newPath(base)}${rest}"`;
     })
-    .replace(/\/(?:(?:ar|ru|de)\/)?__ALT_(\w+)__/g, "{{alt:$1}}");
+    .replace(/\/(?:(?:ar|ru|de)\/)?__ALT_(\w+)__/g, "{{alt:$1}}")
+    // Photos from public/photos ship as theme assets (see icons below).
+    .replace(/(src|srcSet|srcset)="([^"]*\/photos\/[^"]*)"/g, (_m, a, v) => `${a}="${v.replace(/(^|\s)\/photos\//g, "$1/wp-content/themes/keclinic/assets/")}"`);
 
 const fileFor = (p) => {
   const rel = p === "/" ? "index" : p.slice(1);
@@ -115,6 +117,9 @@ const llms = fs.existsSync(path.join(app, "llms.txt.body")) ? rewrite(fs.readFil
 const icons = {
   "icon.svg": fs.readFileSync(path.join(root, "src/app/en/icon.svg")).toString("base64"),
   "logo.png": fs.readFileSync(path.join(root, "public/logo.png")).toString("base64"),
+  ...Object.fromEntries(
+    fs.readdirSync(path.join(root, "public/photos")).filter((f) => f.endsWith(".webp")).map((f) => [f, fs.readFileSync(path.join(root, "public/photos", f)).toString("base64")]),
+  ),
 };
 const bundle = { built: new Date().toISOString(), pages, chrome, css, fonts, llms, icons };
 fs.mkdirSync(out, { recursive: true });
