@@ -17,6 +17,7 @@ import {
   newId,
   queueMessage,
   renderTemplate,
+  saveCrmSettings,
   schema,
   sendToSegment,
   setLeadStage,
@@ -230,19 +231,39 @@ export async function createRuleAction(_: ActionResult | null, form: FormData): 
 export async function updateRuleAction(form: FormData): Promise<void> {
   const ctx = await ctxFor("manage");
   const parsed = z
-    .object({ ruleId: id, intervalDays: z.coerce.number().int().min(1).max(1095).optional(), message: opt(1000), active: z.enum(["true", "false"]).optional() })
+    .object({ ruleId: id, intervalDays: z.coerce.number().int().min(1).max(1095).optional(), message: opt(1000), active: z.enum(["true", "false"]).optional(), autoSend: z.enum(["true", "false"]).optional() })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return;
-  const { ruleId, intervalDays, message, active } = parsed.data;
+  const { ruleId, intervalDays, message, active, autoSend } = parsed.data;
   await db
     .update(schema.crmRecallRule)
     .set({
       ...(intervalDays ? { intervalDays } : {}),
       ...(message ? { message } : {}),
       ...(active ? { active: active === "true" } : {}),
+      ...(autoSend ? { autoSend: autoSend === "true" } : {}),
     })
     .where(and(eq(schema.crmRecallRule.id, ruleId), eq(schema.crmRecallRule.organizationId, ctx.orgId)));
   revalidatePath("/crm/rules");
+}
+
+const SettingsInput = z.object({
+  leadAssign: z.enum(["none", "round_robin"]),
+  autoDailyCap: z.coerce.number().int().min(1).max(500),
+  autoFromHour: z.coerce.number().int().min(0).max(23),
+  autoToHour: z.coerce.number().int().min(1).max(24),
+});
+
+export async function saveCrmSettingsAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const ctx = await ctxFor("manage");
+  const parsed = SettingsInput.safeParse(Object.fromEntries(form));
+  const roles = form.getAll("assignRoles").map(String).filter((r) => ["reception", "admin", "owner", "doctor"].includes(r));
+  if (!parsed.success || parsed.data.autoToHour <= parsed.data.autoFromHour) return fail("invalid");
+  if (parsed.data.leadAssign === "round_robin" && roles.length === 0) return fail("invalid");
+  return run(async () => {
+    await saveCrmSettings(db, ctx.orgId, { ...parsed.data, assignRoles: roles.join(",") || "reception,admin,owner" });
+    await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "crm.settings", entity: "crm_settings", entityId: ctx.orgId, data: { ...parsed.data, roles } });
+  }, ["/crm/rules"]);
 }
 
 /* ============================================================ campaigns */
@@ -308,6 +329,7 @@ const FilterInput = z.object({
   neverVisited: bool,
   minNoShows: optInt(100),
   minSpend: optInt(100_000_000),
+  birthdayWithinDays: optInt(60),
 });
 
 /** Strips empty values so saved filters stay readable. */

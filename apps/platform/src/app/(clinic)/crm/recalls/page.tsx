@@ -2,16 +2,17 @@ import { pick } from "@/lib/locale";
 import Link from "next/link";
 import { and, asc, eq, gt, inArray, lte } from "drizzle-orm";
 import { BellRing, CalendarPlus, Send } from "lucide-react";
-import { db, lapseDaysFor, missedToRebook, renderTemplate, schema, segmentPatients, unfinishedPackages } from "@keclinic/db";
+import { db, lapseDaysFor, missedToRebook, plansToFollow, renderTemplate, schema, segmentPatients, unfinishedPackages } from "@keclinic/db";
 import { ContactLinks, Pill } from "@/components/crm/bits";
 import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import { queueMessageAction, setRecallStatusAction } from "@/server/actions/crm";
 import { getCrm } from "@/server/crm";
+import { env } from "@/lib/env";
 
 export const metadata = { title: "Recalls" };
 
-const TABS = ["due", "upcoming", "packages", "missed", "lapsed"] as const;
+const TABS = ["due", "upcoming", "packages", "plans", "missed", "lapsed"] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function RecallsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -44,6 +45,7 @@ export default async function RecallsPage({ searchParams }: { searchParams: Prom
           .limit(300)
       : [];
   const packages = tab === "packages" ? await unfinishedPackages(db, ctx.orgId) : [];
+  const plans = tab === "plans" ? await plansToFollow(db, ctx.orgId) : [];
   const missed = tab === "missed" ? await missedToRebook(db, ctx.orgId) : [];
   const lapsed = tab === "lapsed" ? await segmentPatients(db, ctx.orgId, { lastVisitMinDays: lapseDays, noUpcoming: true }, 300) : [];
 
@@ -73,7 +75,7 @@ export default async function RecallsPage({ searchParams }: { searchParams: Prom
       <PageHeader title={c.recalls.title} subtitle={c.recalls.subtitle} icon={BellRing} />
       <div className="inline-flex max-w-full overflow-x-auto rounded-xl bg-black/[0.04] p-1 text-sm">
         {TABS.map((k) => (
-          <Link key={k} href={`/crm/recalls?tab=${k}`} className={cn("shrink-0 rounded-lg px-3 py-1.5", tab === k ? "bg-white shadow-sm" : "text-muted")}>{c.recalls[k]}</Link>
+          <Link key={k} href={`/crm/recalls?tab=${k}`} className={cn("shrink-0 rounded-lg px-3 py-1.5", tab === k ? "bg-white shadow-sm" : "text-muted")}>{k === "plans" ? c.plans.tab : c.recalls[k]}</Link>
         ))}
       </div>
       {tab === "lapsed" && <p className="text-sm text-muted">{c.recalls.lapsedHint(lapseDays)}</p>}
@@ -162,6 +164,31 @@ export default async function RecallsPage({ searchParams }: { searchParams: Prom
                     <td><Actions patientId={a.patientId} phone={a.phone} text={fill(missMsg, a.patientName)} /></td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          ))}
+
+        {tab === "plans" &&
+          (plans.length === 0 ? empty : (
+            <table className="data-table">
+              <thead><tr><th>{m.invoices.patient}</th><th>{c.plans.name}</th><th>{c.plans.left}</th><th>{c.plans.since}</th><th></th></tr></thead>
+              <tbody>
+                {plans.map((p) => {
+                  const tpl = p.status === "proposed" ? c.plans.quoteMsg : c.plans.stalledMsg;
+                  const text = renderTemplate(tpl, { name: first(p.patientName), plan: p.title, link: `${env.appUrl}/s/${p.token}` });
+                  return (
+                    <tr key={p.id}>
+                      <td><Link href={`/patients/${p.patientId}`} className="font-medium hover:text-brand-700">{p.patientName}</Link><p className="text-xs text-muted" dir="ltr">{p.phone}</p></td>
+                      <td>
+                        <Link href={`/plans/${p.id}`} className="font-medium hover:text-brand-700">{p.title}</Link>
+                        <p className="text-xs"><Pill tone={p.status === "proposed" ? "due" : "open"}>{p.status === "proposed" ? c.plans.quote : c.plans.stalled}</Pill></p>
+                      </td>
+                      <td className="tabular-nums">{formatMoney(p.leftValue, cur, locale)}<p className="text-xs text-muted">{c.plans.items(p.leftItems)}</p></td>
+                      <td className="text-muted">{formatDate(p.updatedAt, tz, locale)}</td>
+                      <td><Actions patientId={p.patientId} phone={p.phone} text={text} /></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           ))}

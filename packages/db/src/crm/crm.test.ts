@@ -6,10 +6,14 @@ import assert from "node:assert/strict";
 import { and, eq } from "drizzle-orm";
 import { db, sql } from "../client";
 import { newId } from "../ids";
-import { appointment, clinicSettings, crmCampaign, crmLead, crmMessage, crmRecall, crmRecallRule, crmTask, organization, patient, payment, invoice, service } from "../schema";
+import { member, treatmentPlan, treatmentPlanItem, user, appointment, clinicSettings, crmCampaign, crmLead, crmMessage, crmRecall, crmRecallRule, crmTask, organization, patient, payment, invoice, service } from "../schema";
 import {
   RECALL_TEMPLATES,
+  autoSendRecalls,
   completeTask,
+  plansToFollow,
+  saveCrmSettings,
+  teamPerformance,
   convertLead,
   createLead,
   ensureCrmDefaults,
@@ -73,7 +77,6 @@ describe("crm flow (integration)", { skip: !enabled }, () => {
   });
   after(async () => {
     await sql`delete from organization where id = ${orgId}`.catch(() => {});
-    await sql.end();
   });
 
   it("creates a lead from a campaign utm, dedupes by phone, and converts it", async () => {
@@ -171,4 +174,83 @@ describe("crm flow (integration)", { skip: !enabled }, () => {
     assert.equal(m!.status, "sent");
     assert.ok(m!.sentAt);
   });
+});
+
+describe("crm automation (integration)", { skip: !enabled }, () => {
+  const org2 = newId("org");
+  const users = [newId("usr"), newId("usr"), newId("usr")].sort();
+  let svc = "";
+  before(async () => {
+    await db.insert(organization).values({ id: org2, name: "Auto clinic", slug: org2 });
+    await db.insert(clinicSettings).values({ organizationId: org2, country: "EG", currency: "EGP", timezone: "UTC", specialties: ["dental"] });
+    await db.insert(user).values(users.map((id, i) => ({ id, name: "U" + i, email: `${id}@x.test` })));
+    await db.insert(member).values([
+      { id: newId("mem"), organizationId: org2, userId: users[0]!, role: "reception" },
+      { id: newId("mem"), organizationId: org2, userId: users[1]!, role: "doctor" },
+      { id: newId("mem"), organizationId: org2, userId: users[2]!, role: "reception" },
+    ]);
+    svc = newId("svc");
+    await db.insert(service).values({ id: svc, organizationId: org2, specialty: "dental", category: "hygiene", nameAr: "تنظيف", nameEn: "Scaling", price: "500" });
+  });
+  after(async () => {
+    await sql`delete from organization where id = ${org2}`.catch(() => {});
+    await sql`delete from "user" where id in ${sql(users)}`.catch(() => {});
+  });
+
+  it("hands unowned leads to reception in turn and logs first response", async () => {
+    await saveCrmSettings(db, org2, { leadAssign: "round_robin", assignRoles: "reception" });
+    const owners: (string | null)[] = [];
+    for (let i = 0; i < 3; i++) {
+      const { id } = await createLead(db, { organizationId: org2, fullName: "L" + i, phone: "+2015" + String(Date.now() + i).slice(-8), source: "website" });
+      const [l] = await db.select().from(crmLead).where(eq(crmLead.id, id));
+      owners.push(l!.ownerUserId);
+    }
+    assert.deepEqual(owners, [users[0], users[2], users[0]]);
+    const team = await teamPerformance(db, org2, new Date(Date.now() - 86_400_000));
+    assert.equal(team.find((t) => t.ownerUserId === users[0])!.leads, 2);
+  });
+
+  it("sends due recalls on rules with auto-send, once, within the cap", async () => {
+    await ensureCrmDefaults(db, org2, ["dental"], "ar");
+    await db.update(crmRecallRule).set({ autoSend: true }).where(and(eq(crmRecallRule.organizationId, org2), eq(crmRecallRule.key, "dental.cleaning")));
+    await saveCrmSettings(db, org2, { autoFromHour: 0, autoToHour: 24, autoDailyCap: 1 });
+    for (let i = 0; i < 2; i++) {
+      const pid = newId("pat");
+      await db.insert(patient).values({ id: pid, organizationId: org2, fullName: "مريض " + i, phone: "+2016" + String(Date.now() + i).slice(-8) });
+      const old = new Date(Date.now() - 185 * 86_400_000);
+      await db.insert(appointment).values({ id: newId("apt"), organizationId: org2, patientId: pid, serviceId: svc, startsAt: old, endsAt: new Date(old.getTime() + 1_800_000), status: "completed" });
+    }
+    const a = await autoSendRecalls(db, { organizationId: org2, clinicName: "Ke", timezone: "UTC" });
+    assert.equal(a.queued, 1);
+    const b = await autoSendRecalls(db, { organizationId: org2, clinicName: "Ke", timezone: "UTC" });
+    assert.equal(b.skipped, "cap");
+    await saveCrmSettings(db, org2, { autoDailyCap: 10 });
+    const c = await autoSendRecalls(db, { organizationId: org2, clinicName: "Ke", timezone: "UTC" });
+    assert.equal(c.queued, 1);
+    const d = await autoSendRecalls(db, { organizationId: org2, clinicName: "Ke", timezone: "UTC" });
+    assert.equal(d.queued, 0);
+    const msgs = await db.select().from(crmMessage).where(eq(crmMessage.organizationId, org2));
+    assert.equal(msgs.length, 2);
+    assert.ok(msgs.every((m) => m.recallId && m.body.includes("مريض")));
+  });
+
+  it("lists unanswered quotes and stalled accepted plans", async () => {
+    const pid = newId("pat");
+    await db.insert(patient).values({ id: pid, organizationId: org2, fullName: "Plan", phone: "+2017" + String(Date.now()).slice(-8), birthDate: new Date().toISOString().slice(0, 10) });
+    const planId = newId("tp");
+    const old = new Date(Date.now() - 5 * 86_400_000);
+    await db.insert(treatmentPlan).values({ id: planId, organizationId: org2, patientId: pid, title: "Implants", status: "proposed", token: newId("tok"), createdAt: old, updatedAt: old });
+    await db.insert(treatmentPlanItem).values({ id: newId("tpi"), organizationId: org2, planId, description: "Implant 36", quantity: 2, unitPrice: "10000" });
+    await sql`update treatment_plan set updated_at = ${old.toISOString()} where id = ${planId}`;
+    const list = await plansToFollow(db, org2);
+    const hit = list.find((p) => p.id === planId)!;
+    assert.equal(hit.status, "proposed");
+    assert.equal(hit.leftValue, 20000);
+    const bday = await segmentPatients(db, org2, { birthdayWithinDays: 0 });
+    assert.deepEqual(bday.map((b) => b.id), [pid]);
+  });
+});
+
+after(async () => {
+  if (enabled) await sql.end();
 });
