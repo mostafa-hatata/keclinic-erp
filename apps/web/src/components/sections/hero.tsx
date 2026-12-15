@@ -6,7 +6,6 @@ import type { Locale } from "@/lib/site";
 import { appLinks, DEMO_URL, href } from "@/lib/site";
 import { specialtyList } from "@/content/specialties";
 import { doctorsCopy } from "@/content/doctors";
-import { photoNote } from "@/content/photos";
 import { specialtyIcons } from "@/components/site/specialty-icons";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { ShinyBadge } from "@/components/magic/shiny-badge";
@@ -64,7 +63,6 @@ export function Hero({ l }: { l: Locale }) {
           <figure className="relative aspect-[4/5] overflow-hidden rounded-[2rem] ring-1 ring-white/15 sm:aspect-[5/5] lg:aspect-[4/5]">
             <Photo k="two-doctors" l={l} priority sizes="(min-width: 1024px) 460px, (min-width: 640px) 448px, 92vw" />
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/80 to-transparent" />
-            <figcaption className="absolute start-4 top-3 rounded-full bg-black/35 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur">{photoNote[l]}</figcaption>
           </figure>
           {/* A slice of the app over the photo: today's visits, as in the real dashboard. */}
           <div className="absolute -bottom-6 start-3 w-[17rem] rounded-2xl border border-black/5 bg-white p-3.5 text-ink shadow-2xl shadow-black/40 sm:-start-8 sm:w-72">
