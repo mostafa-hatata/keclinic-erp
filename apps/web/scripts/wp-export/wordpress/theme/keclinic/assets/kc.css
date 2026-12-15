@@ -30,8 +30,6 @@ header[data-kc-dark]:not(.kc-solid) .kc-current { color: #fff; }
 }
 
 /* Product tour. */
-.kc-mock { opacity: 0; transform: scale(.97); filter: blur(6px); pointer-events: none; transition: opacity .45s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), filter .45s cubic-bezier(.2,.8,.2,1); }
-.kc-mock.kc-on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
 .kc-fade:not([hidden]) { animation: kc-up .3s ease-out; }
 @keyframes kc-up { from { opacity: 0; transform: translateY(12px); } }
 [data-kc-progress] { transform: scaleX(0); }
