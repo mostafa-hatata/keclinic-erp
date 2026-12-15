@@ -12,7 +12,7 @@ import { getCrm, specialtyName } from "@/server/crm";
 
 export const metadata = { title: "Segments" };
 
-const KEYS = ["lastVisitMinDays", "lastVisitMaxDays", "serviceKeyword", "specialty", "source", "gender", "hasUnusedPackage", "noUpcoming", "neverVisited", "minNoShows", "minSpend"] as const;
+const KEYS = ["lastVisitMinDays", "lastVisitMaxDays", "serviceKeyword", "specialty", "source", "gender", "hasUnusedPackage", "noUpcoming", "neverVisited", "minNoShows", "minSpend", "birthdayWithinDays"] as const;
 
 function toQuery(f: SegmentFilters, name?: string) {
   const p = new URLSearchParams({ run: "1" });
@@ -34,7 +34,9 @@ export default async function SegmentsPage({ searchParams }: { searchParams: Pro
   ]);
   const presets = segmentPresetsFor(ctx.settings.specialties);
   const name = (sp.name ?? "").slice(0, 120);
-  const defaultMsg = pick(locale, { ar: "أهلاً {name} 🌸 عندنا عرض خاص ليك في {clinic} الشهر ده. تحب نحجزلك؟", en: "Hi {name}, we have a special offer for you at {clinic} this month. Shall we book you in?", ru: "Здравствуйте, {name}! В этом месяце в {clinic} для вас специальное предложение. Записать вас?", de: "Hallo {name}, diesen Monat haben wir in {clinic} ein besonderes Angebot für Sie. Sollen wir Sie eintragen?" });
+  const offerMsg = pick(locale, { ar: "أهلاً {name} 🌸 عندنا عرض خاص ليك في {clinic} الشهر ده. تحب نحجزلك؟", en: "Hi {name}, we have a special offer for you at {clinic} this month. Shall we book you in?", ru: "Здравствуйте, {name}! В этом месяце в {clinic} для вас специальное предложение. Записать вас?", de: "Hallo {name}, diesen Monat haben wir in {clinic} ein besonderes Angebot für Sie. Sollen wir Sie eintragen?" });
+  const birthdayMsg = pick(locale, { ar: "كل سنة وإنت طيب يا {name} 🎂 هديتك من {clinic}: خصم خاص على زيارتك الجاية الشهر ده. نحجزلك؟", en: "Happy birthday {name}! 🎂 A gift from {clinic}: a special discount on your next visit this month. Shall we book you in?", ru: "С днём рождения, {name}! 🎂 Подарок от {clinic}: скидка на следующий визит в этом месяце. Записать вас?", de: "Alles Gute zum Geburtstag, {name}! 🎂 Ein Geschenk von {clinic}: ein Rabatt auf Ihren nächsten Besuch diesen Monat. Sollen wir Sie eintragen?" });
+  const defaultMsg = sp.birthdayWithinDays ? birthdayMsg : offerMsg;
   const f = filters ?? {};
 
   return (
@@ -82,6 +84,7 @@ export default async function SegmentsPage({ searchParams }: { searchParams: Pro
             </select>
           </div>
           <div><label className="label" htmlFor="minNoShows">{s.minNoShows}</label><input id="minNoShows" name="minNoShows" type="number" min={0} className="input" defaultValue={f.minNoShows ?? ""} /></div>
+          <div><label className="label" htmlFor="birthdayWithinDays">{c.birthday}</label><input id="birthdayWithinDays" name="birthdayWithinDays" type="number" min={0} max={60} className="input" defaultValue={f.birthdayWithinDays ?? ""} /></div>
           <div><label className="label" htmlFor="minSpend">{s.minSpend}</label><input id="minSpend" name="minSpend" type="number" min={0} className="input" defaultValue={f.minSpend ?? ""} /></div>
           <div className="flex flex-wrap items-center gap-4 sm:col-span-3 lg:col-span-4">
             {(["hasUnusedPackage", "noUpcoming", "neverVisited"] as const).map((k) => (

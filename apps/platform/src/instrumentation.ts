@@ -9,10 +9,12 @@ export async function register() {
   const { integrationsTick } = await import("./server/integrations/worker");
   const { rxReminderTick } = await import("./server/rx");
   const { noShowAutoTick } = await import("./server/no-show");
+  const { crmAutoTick } = await import("./server/crm-auto");
   // Medicine reminders and no-show confirmations go into the WhatsApp outbox first, then KeChat sends them.
   const run = async () => {
     await rxReminderTick().catch((e) => console.error("[rx] reminder tick failed", e));
     await noShowAutoTick().catch((e) => console.error("[no-show] tick failed", e));
+    await crmAutoTick().catch((e) => console.error("[crm] tick failed", e));
     await integrationsTick().catch((e) => console.error("[integrations] tick failed", e));
   };
   setTimeout(run, Math.min(15_000, Number(process.env.INTEGRATIONS_TICK_MS) || 15_000));

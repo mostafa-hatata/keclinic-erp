@@ -17,7 +17,9 @@ import {
   crmMessage,
   crmRecall,
   crmRecallRule,
+  crmSettings,
   crmTask,
+  member,
   patient,
   patientPackage,
   payment,
@@ -79,6 +81,7 @@ export async function createLead(db: DB, input: CreateLeadInput): Promise<{ id: 
       return { id: open.id, created: false };
     }
 
+    const ownerUserId = input.ownerUserId ?? (await pickAssignee(tx, input.organizationId));
     let campaignId = input.campaignId ?? null;
     if (campaignId) {
       const [c] = await tx.select({ id: crmCampaign.id }).from(crmCampaign).where(and(eq(crmCampaign.id, campaignId), eq(crmCampaign.organizationId, input.organizationId)));
@@ -113,7 +116,7 @@ export async function createLead(db: DB, input: CreateLeadInput): Promise<{ id: 
       specialty: input.specialty ?? null,
       serviceId: input.serviceId ?? null,
       value: input.value != null ? String(input.value) : null,
-      ownerUserId: input.ownerUserId ?? null,
+      ownerUserId,
       patientId: existingPatient?.id ?? null,
       firstMessage: input.message ?? null,
       notes: input.notes ?? null,
@@ -136,7 +139,7 @@ export async function createLead(db: DB, input: CreateLeadInput): Promise<{ id: 
         title: name,
         type: input.source === "whatsapp" ? "whatsapp" : "call",
         dueAt: new Date(now.getTime() + follow * 60_000),
-        assignedUserId: input.ownerUserId ?? null,
+        assignedUserId: ownerUserId,
         createdByUserId: input.userId ?? null,
       });
     }
@@ -541,6 +544,14 @@ export async function segmentPatients(db: Conn, organizationId: string, f: Segme
   }
   if (f.minNoShows) conds.push(sql`v.no_shows >= ${f.minNoShows}`);
   if (f.minSpend) conds.push(sql`coalesce(sp.spent, 0) >= ${f.minSpend}`);
+  if (f.birthdayWithinDays != null) {
+    const n = Math.min(60, Math.max(0, Math.floor(f.birthdayWithinDays)));
+    conds.push(sql`p.birth_date is not null and (case
+      when to_char(current_date, 'MMDD') <= to_char(current_date + ${n}::int, 'MMDD')
+        then to_char(p.birth_date, 'MMDD') between to_char(current_date, 'MMDD') and to_char(current_date + ${n}::int, 'MMDD')
+      else to_char(p.birth_date, 'MMDD') >= to_char(current_date, 'MMDD') or to_char(p.birth_date, 'MMDD') <= to_char(current_date + ${n}::int, 'MMDD')
+    end)`);
+  }
 
   const rows = await db.execute<{ id: string; full_name: string; phone: string; gender: string | null; source: string | null; last_visit: string | null; no_shows: number; spent: string | null }>(sql`
     select p.id, p.full_name, p.phone, p.gender, p.source, v.last_visit::text as last_visit, coalesce(v.no_shows, 0)::int as no_shows, sp.spent::text as spent
@@ -752,4 +763,186 @@ export async function crmClinicInfo(db: Conn, organizationId: string) {
     .from(clinicSettings)
     .where(eq(clinicSettings.organizationId, organizationId));
   return { specialties: s?.specialties ?? [], locale: (s?.locale === "en" ? "en" : "ar") as "ar" | "en" };
+}
+
+/* ============================================================ settings */
+
+export type CrmSettings = typeof crmSettings.$inferSelect;
+
+export async function getCrmSettings(db: Conn, organizationId: string): Promise<CrmSettings> {
+  const [row] = await db.select().from(crmSettings).where(eq(crmSettings.organizationId, organizationId));
+  return (
+    row ?? {
+      organizationId,
+      leadAssign: "none",
+      assignRoles: "reception,admin,owner",
+      lastAssignedUserId: null,
+      autoDailyCap: 40,
+      autoFromHour: 11,
+      autoToHour: 20,
+      updatedAt: new Date(),
+    }
+  );
+}
+
+export async function saveCrmSettings(
+  db: Conn,
+  organizationId: string,
+  patch: Partial<Pick<CrmSettings, "leadAssign" | "assignRoles" | "autoDailyCap" | "autoFromHour" | "autoToHour">>,
+) {
+  await db.insert(crmSettings).values({ organizationId, ...patch }).onConflictDoUpdate({ target: crmSettings.organizationId, set: patch });
+}
+
+/**
+ * Round-robin owner for a lead that arrived without one (WhatsApp, website, ads):
+ * the next team member, in a stable order, whose role is in the clinic's list.
+ */
+async function pickAssignee(tx: Conn, organizationId: string): Promise<string | null> {
+  const [s] = await tx.select().from(crmSettings).where(eq(crmSettings.organizationId, organizationId)).for("update");
+  if (!s || s.leadAssign !== "round_robin") return null;
+  const roles = s.assignRoles.split(",").map((r) => r.trim()).filter(Boolean);
+  const people = (await tx.select({ userId: member.userId, role: member.role }).from(member).where(eq(member.organizationId, organizationId)).orderBy(member.userId))
+    .filter((m) => m.role.split(",").some((r) => roles.includes(r.trim())));
+  if (!people.length) return null;
+  const at = people.findIndex((p) => p.userId === s.lastAssignedUserId);
+  const next = people[(at + 1) % people.length]!.userId;
+  await tx.update(crmSettings).set({ lastAssignedUserId: next }).where(eq(crmSettings.organizationId, organizationId));
+  return next;
+}
+
+/* ===================================================== automatic recalls */
+
+/** Local hour (0-23) in a time zone. */
+function hourIn(timeZone: string, at: Date) {
+  return Number(new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", hour: "2-digit" }).format(at));
+}
+
+/**
+ * Queues the WhatsApp reminder of every due recall whose rule has auto-send on, within
+ * the clinic's sending hours and daily cap, then marks the recall as contacted.
+ * Recalls that fell due more than 3 weeks ago are left for a person to judge.
+ */
+export async function autoSendRecalls(
+  db: DB,
+  input: { organizationId: string; clinicName: string; timezone: string; now?: Date },
+): Promise<{ queued: number; skipped?: "hours" | "cap" }> {
+  const now = input.now ?? new Date();
+  const s = await getCrmSettings(db, input.organizationId);
+  const h = hourIn(input.timezone, now);
+  if (h < s.autoFromHour || h >= s.autoToHour) return { queued: 0, skipped: "hours" };
+  await refreshRecalls(db, input.organizationId);
+  const [sentToday] = await db.execute<{ n: number }>(sql`
+    select count(*)::int as n from crm_message
+    where organization_id = ${input.organizationId} and recall_id is not null and created_by_user_id is null
+      and created_at >= (date_trunc('day', now() at time zone ${input.timezone}) at time zone ${input.timezone})
+  `);
+  const room = s.autoDailyCap - Number(sentToday?.n ?? 0);
+  if (room <= 0) return { queued: 0, skipped: "cap" };
+  const due = await db
+    .select({ id: crmRecall.id, patientId: crmRecall.patientId, name: patient.fullName, phone: patient.phone, message: crmRecallRule.message })
+    .from(crmRecall)
+    .innerJoin(crmRecallRule, eq(crmRecallRule.id, crmRecall.ruleId))
+    .innerJoin(patient, eq(patient.id, crmRecall.patientId))
+    .where(
+      and(
+        eq(crmRecall.organizationId, input.organizationId),
+        eq(crmRecall.status, "due"),
+        eq(crmRecallRule.autoSend, true),
+        eq(crmRecallRule.active, true),
+        sql`${crmRecall.dueAt} <= ${now.toISOString()} and ${crmRecall.dueAt} > ${new Date(now.getTime() - 21 * 86_400_000).toISOString()}`,
+        sql`not exists (select 1 from crm_message m where m.recall_id = ${crmRecall.id})`,
+        sql`coalesce(${crmRecallRule.message}, '') <> ''`,
+      ),
+    )
+    .orderBy(crmRecall.dueAt)
+    .limit(room);
+  let queued = 0;
+  for (const r of due) {
+    // Claim the recall first so a second app instance never sends it twice.
+    const claimed = await db
+      .update(crmRecall)
+      .set({ status: "contacted", contactedAt: now })
+      .where(and(eq(crmRecall.id, r.id), eq(crmRecall.status, "due")))
+      .returning({ id: crmRecall.id });
+    if (!claimed.length) continue;
+    const body = renderTemplate(r.message ?? "", { name: r.name.split(/\s+/)[0], clinic: input.clinicName });
+    await queueMessage(db, { organizationId: input.organizationId, toPhone: r.phone, body, patientId: r.patientId, recallId: r.id });
+    await logActivity(db, { organizationId: input.organizationId, patientId: r.patientId, type: "whatsapp", body, outcome: null });
+    queued++;
+  }
+  return { queued };
+}
+
+/* ======================================================= treatment plans */
+
+/**
+ * Treatment plans that need a nudge: quotes the patient has not answered after
+ * `quoteDays`, and accepted plans with work left and nothing booked for `stallDays`.
+ */
+export async function plansToFollow(db: Conn, organizationId: string, quoteDays = 3, stallDays = 21) {
+  const rows = await db.execute<{
+    id: string; title: string; status: string; token: string; patient_id: string; full_name: string; phone: string;
+    created_at: string; updated_at: string; left_value: string | null; left_items: number;
+  }>(sql`
+    select tp.id, tp.title, tp.status, tp.token, tp.patient_id, p.full_name, p.phone, tp.created_at::text, tp.updated_at::text,
+      (select sum(i.quantity * i.unit_price) from treatment_plan_item i where i.plan_id = tp.id and i.status = 'planned')::text as left_value,
+      (select count(*)::int from treatment_plan_item i where i.plan_id = tp.id and i.status = 'planned') as left_items
+    from treatment_plan tp
+    join patient p on p.id = tp.patient_id
+    where tp.organization_id = ${organizationId}
+      and not exists (select 1 from appointment a where a.patient_id = tp.patient_id and a.starts_at > now() and a.status in ('booked','confirmed','arrived'))
+      and (
+        (tp.status = 'proposed' and tp.updated_at < now() - make_interval(days => ${quoteDays}))
+        or (tp.status = 'accepted'
+            and exists (select 1 from treatment_plan_item i where i.plan_id = tp.id and i.status = 'planned')
+            and coalesce((select max(a.ends_at) from appointment a where a.patient_id = tp.patient_id and a.status = 'completed'), tp.updated_at) < now() - make_interval(days => ${stallDays}))
+      )
+    order by tp.updated_at
+    limit 300
+  `);
+  return [...rows].map((r) => ({
+    id: r.id,
+    title: r.title,
+    status: r.status as "proposed" | "accepted",
+    token: r.token,
+    patientId: r.patient_id,
+    patientName: r.full_name,
+    phone: r.phone,
+    updatedAt: new Date(r.updated_at),
+    leftValue: Number(r.left_value ?? 0),
+    leftItems: Number(r.left_items),
+  }));
+}
+
+/* ======================================================= team performance */
+
+/** Per lead owner: leads, converted, lost, and median minutes to the first human contact. */
+export async function teamPerformance(db: Conn, organizationId: string, sinceDate: Date) {
+  const since = sinceDate.toISOString();
+  const rows = await db.execute<{ owner: string | null; name: string | null; leads: number; converted: number; lost: number; median_min: string | null; open_late: number }>(sql`
+    with l as (
+      select l.*, (
+        select min(a.created_at) from crm_activity a
+        where a.lead_id = l.id and a.user_id is not null and a.type in ('call','whatsapp','sms','stage','note')
+      ) as first_touch
+      from crm_lead l where l.organization_id = ${organizationId} and l.created_at >= ${since}
+    )
+    select l.owner_user_id as owner, u.name, count(*)::int as leads,
+      count(*) filter (where l.stage = 'converted')::int as converted,
+      count(*) filter (where l.stage = 'lost')::int as lost,
+      (percentile_cont(0.5) within group (order by extract(epoch from (l.first_touch - l.created_at)) / 60) filter (where l.first_touch is not null))::text as median_min,
+      count(*) filter (where l.stage in ('new','contacted','interested','booked') and l.next_follow_up_at < now())::int as open_late
+    from l left join "user" u on u.id = l.owner_user_id
+    group by l.owner_user_id, u.name
+    order by count(*) desc
+  `);
+  return [...rows].map((r) => ({
+    ownerUserId: r.owner,
+    name: r.name,
+    leads: Number(r.leads),
+    converted: Number(r.converted),
+    lost: Number(r.lost),
+    medianMinutes: r.median_min == null ? null : Math.round(Number(r.median_min)),
+    late: Number(r.open_late),
+  }));
 }

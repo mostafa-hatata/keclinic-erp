@@ -150,6 +150,8 @@ export const crmRecallRule = pgTable(
     intervalDays: integer("interval_days").notNull(),
     message: text("message"),
     active: boolean("active").notNull().default(true),
+    /** Send the WhatsApp reminder on its own when the recall falls due (needs WhatsApp connected) */
+    autoSend: boolean("auto_send").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("crm_recall_rule_org_idx").on(t.organizationId), uniqueIndex("crm_recall_rule_org_key_uq").on(t.organizationId, t.key)],
@@ -224,3 +226,18 @@ export const crmMessage = pgTable(
   },
   (t) => [index("crm_message_status_idx").on(t.status, t.createdAt), index("crm_message_org_idx").on(t.organizationId, t.createdAt)],
 );
+
+/** Per-clinic CRM switches: who gets new leads, and the daily cap and hours for automatic reminders. */
+export const crmSettings = pgTable("crm_settings", {
+  organizationId: text("organization_id").primaryKey().references(() => organization.id, { onDelete: "cascade" }),
+  /** none | round_robin: leads that arrive without an owner (WhatsApp, website, ads) go to the next team member */
+  leadAssign: text("lead_assign").notNull().default("none"),
+  /** Roles that receive round-robin leads (comma separated) */
+  assignRoles: text("assign_roles").notNull().default("reception,admin,owner"),
+  lastAssignedUserId: text("last_assigned_user_id"),
+  /** Automatic recall reminders: at most this many a day, sent between these local hours */
+  autoDailyCap: integer("auto_daily_cap").notNull().default(40),
+  autoFromHour: integer("auto_from_hour").notNull().default(11),
+  autoToHour: integer("auto_to_hour").notNull().default(20),
+  updatedAt: updatedAt(),
+});
