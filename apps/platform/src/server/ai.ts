@@ -64,7 +64,32 @@ export class AiError extends Error {
   }
 }
 
+const LANGUAGE: Record<Locale, string> = {
+  ar: "Write in clear, simple Egyptian/Saudi-friendly Arabic. Keep service and product names as recorded.",
+  en: "Write in clear, simple English.",
+  ru: "Write in clear, simple Russian. Keep service and product names as recorded.",
+  de: "Write in clear, simple German. Keep service and product names as recorded.",
+};
+
+/** The reception brief: the same four fields, read by the front desk instead of the doctor. */
+function deskPrompt(locale: Locale) {
+  return [
+    "You help the reception desk of a clinic get ready for a patient. You receive the patient's visits, bookings, packages, money and team notes as JSON (no identity data and no medical record).",
+    "Fill the fields like this: summary = 2 to 4 sentences on who this patient is for the desk (new or regular, how often they come, what they usually book, how reliable they are with appointments). lastTime = their last visits and what was booked. nextSteps = what the desk should do now (confirm the next booking, collect what is owed with the exact amount, offer to book what is due, use up package sessions before they expire). watchOuts = anything to handle with care (team alert, tags like wheelchair or VIP, missed appointments, unpaid balance). Empty if none.",
+    "Use only facts in the data. Never invent amounts, dates or services. Never give medical advice. Money amounts with the currency given. Keep each list item to one short line. Dates as written (YYYY-MM-DD).",
+    LANGUAGE[locale],
+  ].join("\n");
+}
+
 export async function summarizeHistory(input: AiInput, modes: ChartMode[], locale: Locale) {
+  return callSummary(systemPrompt(modes, locale), input);
+}
+
+export async function summarizeForDesk(input: unknown, locale: Locale) {
+  return callSummary(deskPrompt(locale), input);
+}
+
+async function callSummary(system: string, input: unknown) {
   if (!env.anthropicApiKey) throw new AiError("not_configured");
   const client = new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 60_000 });
   let res: Anthropic.Message;
@@ -72,7 +97,7 @@ export async function summarizeHistory(input: AiInput, modes: ChartMode[], local
     res = await client.messages.create({
       model: env.aiModel,
       max_tokens: 4000,
-      system: systemPrompt(modes, locale),
+      system,
       output_config: { effort: "low", format: { type: "json_schema", schema: JSON_SCHEMA } },
       messages: [{ role: "user", content: JSON.stringify(input) }],
     });

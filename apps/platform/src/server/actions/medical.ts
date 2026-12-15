@@ -1,17 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, newId, nextNumber, schema } from "@keclinic/db";
-import { aiConfigured, env } from "@/lib/env";
-import { getLocale } from "@/lib/i18n";
+import { db, newId, schema } from "@keclinic/db";
 import { ALL_TEETH, AESTHETIC_AREAS, ENTRY_KINDS, TOOTH_CONDITIONS, addDaysIso, recallDays, splitList } from "@/lib/medical/chart";
 import { todayIn, zonedToUtc } from "@/lib/time";
-import { AiError, summarizeHistory } from "@/server/ai";
-import { aiBudgetLeft, recordAiUsage } from "@/server/ai-usage";
 import { stripJpegMetadata } from "@/lib/photos/strip";
 import { audit } from "@/server/audit";
-import { aiPayload, loadMedicalRecord } from "@/server/medical";
 import { requirePermission } from "@/server/tenant";
 import type { ActionResult } from "./clinic";
 
@@ -256,62 +251,7 @@ export async function deletePatientPhoto(form: FormData): Promise<void> {
 
 /* ---------------------------------------------------------------- AI */
 
-export async function generateAiSummary(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const ctx = await requirePermission("medical", "read");
-  if (!ctx.features.has("ai_assistant")) return fail("ai_off");
-  if (!aiConfigured) return fail("ai_not_configured");
-  const patientId = id.safeParse(form.get("patientId"));
-  if (!patientId.success) return fail("invalid");
-  const rec = await loadMedicalRecord(ctx, patientId.data);
-  if (!rec) return fail("invalid");
-  if (rec.entries.length === 0 && rec.visits.length === 0 && !rec.profile) return fail("ai_empty");
-
-  const locale = await getLocale();
-  const { input, hash } = aiPayload(rec, locale);
-  const cached = rec.summaries.find((s) => s.locale === locale);
-  if (cached?.inputHash === hash) return { ok: true }; // nothing changed: no new call, no cost
-
-  const month = todayIn(ctx.settings.timezone).slice(0, 7);
-  const key = `ai:${month}`;
-  const [used] = await db
-    .select({ value: schema.counter.value })
-    .from(schema.counter)
-    .where(and(eq(schema.counter.organizationId, ctx.orgId), eq(schema.counter.key, key)));
-  if ((used?.value ?? 0) >= env.aiMonthlyLimit) return fail("ai_limit");
-  // Per-person spend cap: keeps the AI add-on at a 90% margin (see lib/pricing.ts).
-  if (!(await aiBudgetLeft(ctx))) return fail("ai_limit_doctor");
-
-  let out;
-  try {
-    out = await summarizeHistory(input, rec.modes, locale);
-  } catch (err) {
-    return fail(err instanceof AiError ? `ai_${err.code}` : "ai_failed");
-  }
-  await nextNumber(db, ctx.orgId, key);
-  const cost = await recordAiUsage(ctx, "summary", out.model, out.inputTokens, out.outputTokens);
-  const values = {
-    content: out.summary,
-    inputHash: hash,
-    model: out.model,
-    inputTokens: out.inputTokens,
-    outputTokens: out.outputTokens,
-    createdByUserId: ctx.user.id,
-    createdAt: new Date(),
-  };
-  await db
-    .insert(schema.aiSummary)
-    .values({ id: newId("ais"), organizationId: ctx.orgId, patientId: rec.patient.id, locale, ...values })
-    .onConflictDoUpdate({ target: [schema.aiSummary.patientId, schema.aiSummary.locale], set: values });
-  await audit({
-    organizationId: ctx.orgId,
-    userId: ctx.user.id,
-    action: "ai.summary",
-    entity: "patient",
-    entityId: rec.patient.id,
-    data: { model: out.model, inputTokens: out.inputTokens, outputTokens: out.outputTokens, usd: cost },
-  });
-  return done(rec.patient.id);
-}
+// The patient summary (doctor report / reception brief) lives in ./ai-summary.ts.
 
 /** Owner/admin switch for the AI assistant module. */
 export async function setAiAssistant(_: ActionResult | null, form: FormData): Promise<ActionResult> {

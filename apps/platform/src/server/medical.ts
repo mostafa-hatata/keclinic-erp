@@ -41,7 +41,7 @@ export async function loadMedicalRecord(ctx: ClinicContext, patientId: string) {
       .where(and(eq(schema.appointment.patientId, patientId), eq(schema.appointment.organizationId, org)))
       .orderBy(desc(schema.appointment.startsAt))
       .limit(60),
-    db.select().from(schema.aiSummary).where(and(eq(schema.aiSummary.patientId, patientId), eq(schema.aiSummary.organizationId, org))),
+    db.select().from(schema.aiSummary).where(and(eq(schema.aiSummary.patientId, patientId), eq(schema.aiSummary.organizationId, org), eq(schema.aiSummary.audience, "doctor"))),
   ]);
   if (!patient) return null;
   const modes = chartModes(ctx.settings.specialties);

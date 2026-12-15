@@ -839,6 +839,8 @@ export const aiSummary = pgTable(
     organizationId: text("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
     patientId: text("patient_id").notNull().references(() => patient.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
+    /** doctor: clinical brief from the medical record; reception: visits, bookings and money for the desk. */
+    audience: text("audience").$type<"doctor" | "reception">().notNull().default("doctor"),
     content: jsonb("content").$type<{ summary: string; lastTime: string[]; nextSteps: string[]; watchOuts: string[] }>().notNull(),
     inputHash: text("input_hash").notNull(),
     model: text("model").notNull(),
@@ -847,7 +849,7 @@ export const aiSummary = pgTable(
     createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("ai_summary_patient_locale_uq").on(t.patientId, t.locale)],
+  (t) => [uniqueIndex("ai_summary_patient_locale_audience_uq").on(t.patientId, t.locale, t.audience)],
 );
 
 /* ================================================================ crm */
