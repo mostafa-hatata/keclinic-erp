@@ -18,6 +18,7 @@ import { RecordShareCard } from "@/components/freelance/record-share-card";
 import { PatientExtras } from "@/components/extra/patient-extras";
 import { PatientCases } from "@/components/photos/cases";
 import { PatientCareCard } from "@/components/care/patient-care-card";
+import { PatientAiSummary } from "@/components/ai/patient-summary";
 import { requirePermission } from "@/server/tenant";
 import { sharePortal } from "@/server/actions/desk";
 
@@ -103,6 +104,7 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
         <StatCard label={pt.noShows} value={stats?.noShows ?? 0} locale={locale} icon={CalendarX2} tone={(stats?.noShows ?? 0) > 1 ? "bad" : "info"} />
       </div>
 
+      <PatientAiSummary ctx={ctx} patientId={p.id} locale={locale} />
       <PatientCareCard ctx={ctx} patient={p} locale={locale} />
       {can(ctx.role, "medical", "read") && <MedicalRecord ctx={ctx} patientId={p.id} locale={locale} />}
       {can(ctx.role, "medical", "read") && <PatientCases ctx={ctx} patientId={p.id} locale={locale} />}
