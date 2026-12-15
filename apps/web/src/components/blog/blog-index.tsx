@@ -40,12 +40,12 @@ export function BlogIndex({ d, category }: { d: Dict; category?: CategoryKey }) 
         {featured && (
           <div className="mb-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-brand-700">{b.featured}</p>
-            <PostCard p={featured} d={d} big />
+            <PostCard p={featured} d={d} big level={2} />
           </div>
         )}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((p) => (
-            <PostCard key={p.slug} p={p} d={d} />
+            <PostCard key={p.slug} p={p} d={d} level={2} />
           ))}
         </div>
         <a href={href(l, "/blog/rss.xml")} className="mt-10 inline-flex items-center gap-2 text-sm text-muted hover:text-ink">

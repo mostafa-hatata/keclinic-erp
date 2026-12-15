@@ -34,8 +34,10 @@ function Cover({ p, l, big }: { p: Post; l: Locale; big: boolean }) {
   );
 }
 
-export function PostCard({ p, d, big = false }: { p: Post; d: Dict; big?: boolean }) {
+/** `level` 2 where the cards sit right under the page h1 (blog index), 3 under a section heading. */
+export function PostCard({ p, d, big = false, level = 3 }: { p: Post; d: Dict; big?: boolean; level?: 2 | 3 }) {
   const l = d.locale as Locale;
+  const H = level === 2 ? "h2" : "h3";
   const bl = blogLocale(l);
   const c = p[bl];
   return (
@@ -48,9 +50,9 @@ export function PostCard({ p, d, big = false }: { p: Post; d: Dict; big?: boolea
           <span aria-hidden>·</span>
           <span>{d.blog.minRead(readingMinutes(c.body, bl))}</span>
         </div>
-        <h3 className={cn("mt-3 font-semibold leading-snug tracking-tight", big ? "text-2xl sm:text-3xl" : "text-lg")}>
+        <H className={cn("mt-3 font-semibold leading-snug tracking-tight", big ? "text-2xl sm:text-3xl" : "text-lg")}>
           <Link href={href(l, `/blog/${p.slug}`)} className="after:absolute after:inset-0">{c.title}</Link>
-        </h3>
+        </H>
         <p className={cn("mt-2 text-sm leading-relaxed text-muted", !big && "line-clamp-3")}>{c.description}</p>
         {big && <span className="btn-brand mt-6 w-fit">{d.blog.read}</span>}
       </div>

@@ -137,9 +137,9 @@ export const en: Dict = {
   home: {
     hero: {
       badge: "Every specialty · Egypt and Saudi Arabia",
-      title: "Run your whole clinic",
-      highlight: "from one screen",
-      sub: "KeClinic is Arabic-first clinic management software: clash-free scheduling and online booking, front desk, invoices and the cash drawer, medical records, and patient follow-up until they come back. On phone or computer, with nothing to install.",
+      title: "Focus on your patients.",
+      highlight: "KeClinic runs the clinic.",
+      sub: "Arabic-first clinic management software for every specialty: clash-free scheduling, a calm front desk, a medical record shaped for your specialty, invoices and a cash drawer that adds up, and follow-up until patients come back. On phone or computer, nothing to install.",
       cta: "Open your clinic's account",
       trust: ["From EGP 299 a month", "Your clinic is live the same day", "We import your Excel data for you", "Arabic, English, Russian and German"],
       pick: "What's your specialty? See KeClinic for it",
