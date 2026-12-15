@@ -15,9 +15,8 @@ import { buildBrief, type BriefEntry } from "@/lib/medical/brief";
 import { can } from "@/lib/permissions";
 import { cn, formatDate } from "@/lib/utils";
 import { deletePatientPhoto, saveMedicalProfile, setAiAssistant, voidMedicalEntry } from "@/server/actions/medical";
-import { aiPayload, loadMedicalRecord } from "@/server/medical";
+import { loadMedicalRecord } from "@/server/medical";
 import type { ClinicContext } from "@/server/tenant";
-import { AiButton } from "./ai-button";
 import { EntryForm } from "./entry-form";
 import { PhotoUpload } from "./photo-upload";
 import { CONDITION_COLORS, ToothChart, type ToothMark } from "./tooth-chart";
@@ -78,9 +77,8 @@ export async function MedicalRecord({ ctx, patientId, locale }: { ctx: ClinicCon
   const hasAesthetics = rec.modes.includes("aesthetics");
 
   // AI: on only when the clinic turned it on; the server key decides whether it can run.
+  // The AI summary itself is the "Summarize with AI" card at the top of the patient page.
   const aiOn = ctx.features.has("ai_assistant");
-  const summary = aiOn ? rec.summaries.find((s) => s.locale === locale) : undefined;
-  const outdated = summary ? aiPayload(rec, locale).hash !== summary.inputHash : false;
 
   const marks: Record<number, ToothMark> = {};
   for (const [tooth, hist] of brief.teeth) {
@@ -111,7 +109,6 @@ export async function MedicalRecord({ ctx, patientId, locale }: { ctx: ClinicCon
             {aiOn && aiConfigured && canWrite && (
               <Link href={`/patients/${patientId}/dictate`} className="btn-outline border-violet-200 text-violet-700 hover:bg-violet-50"><Mic className="size-4" />{aiDict[locale].dictate.button}</Link>
             )}
-            {aiOn && aiConfigured && brief.isReturning && <AiButton patientId={patientId} locale={locale} hasSummary={!!summary} />}
           </div>
         </div>
 
@@ -205,30 +202,6 @@ export async function MedicalRecord({ ctx, patientId, locale }: { ctx: ClinicCon
           </div>
         )}
 
-        {aiOn && (summary ? (
-          <div className="border-t border-violet-100 bg-violet-50/40 px-5 py-4">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <Sparkles className="size-4 text-violet-600" />
-              <span className="text-sm font-semibold text-violet-900">{d.ai.title}</span>
-              <span className="text-xs text-muted">{d.ai.generatedAt} {fd(summary.createdAt)}</span>
-              {outdated && <span className="badge bg-amber-100 text-amber-800">{d.ai.outdated}</span>}
-            </div>
-            <p className="text-sm leading-relaxed">{summary.content.summary}</p>
-            <div className="mt-3 grid gap-4 sm:grid-cols-3">
-              {([["lastTime", d.ai.lastTime], ["nextSteps", d.ai.nextSteps], ["watchOuts", d.ai.watchOuts]] as const).map(([k, label]) =>
-                summary.content[k].length ? (
-                  <div key={k}>
-                    <p className={cn("text-xs font-semibold", k === "watchOuts" ? "text-red-700" : "text-violet-800")}>{label}</p>
-                    <ul className="mt-1 list-disc space-y-0.5 ps-4 text-sm">{summary.content[k].map((x, i) => <li key={i}>{x}</li>)}</ul>
-                  </div>
-                ) : null,
-              )}
-            </div>
-            <p className="mt-3 text-[11px] text-muted">{d.ai.disclaimer}</p>
-          </div>
-        ) : !aiConfigured ? (
-          <p className="border-t border-line px-5 py-2.5 text-xs text-muted">{d.ai.notConfigured}</p>
-        ) : null)}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">

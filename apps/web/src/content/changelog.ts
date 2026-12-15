@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    features: ["ai"],
+    ar: {
+      title: "زرار «لخّص بالذكاء الاصطناعي» في ملف كل مريض",
+      body: "بقى فيه كارت واضح فوق في ملف المريض: تختار «تقرير للدكتور» أو «ملخص للاستقبال» وتضغط، والمساعد يقرا الملف ويكتبلك الخلاصة في ثواني.",
+      points: ["تقرير الدكتور: التاريخ المرضي، آخر مرة، المطلوب النهارده، وخلي بالك من إيه", "ملخص الاستقبال: الزيارات والحجوزات الجاية والفلوس اللي عليه والباكدجات، من غير أي بيانات طبية", "كل واحد بيشوف الملخص اللي دوره يسمح بيه بس", "زرار نسخ عشان تبعت الملخص لزميلك", "الملخص بيتحفظ، ولو الملف ما اتغيرش الضغطة تاني مش بتتحسب"],
+    },
+    en: {
+      title: "A Summarize with AI button on every patient's file",
+      body: "A clear card now sits at the top of the patient's file: pick Doctor report or Reception brief, press, and the assistant reads the file and writes you the gist in seconds.",
+      points: ["Doctor report: medical history, last time, what's due today and what to watch out for", "Reception brief: past visits, upcoming bookings, money owed and packages, with no medical details", "Everyone sees only the summary their role allows", "A Copy button to pass the summary to a colleague", "Summaries are saved, and pressing again on an unchanged file costs nothing"],
+    },
+  },
+  {
+    date: "2026-12-15",
     features: ["crm"],
     ar: {
       title: "الـCRM بقى يفكّر المرضى لوحده",
