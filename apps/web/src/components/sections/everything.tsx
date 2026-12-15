@@ -3,8 +3,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Dict } from "@/content/ar";
 import { changelog } from "@/content/changelog";
 import { featureCopy } from "@/content/features";
-import { hasPage, href, type Locale, blogLocale } from "@/lib/site";
-import { cn } from "@/lib/cn";
+import { hasPage, href, type Locale, blogLocale, intlTag } from "@/lib/site";
+import { featureGroups, featurePages } from "@/content/feature-pages";
 import { BlurFade } from "@/components/magic/blur-fade";
 import { SectionHeading } from "@/components/site/section";
 import { featureIcons } from "@/components/site/feature-icons";
@@ -21,23 +21,33 @@ export function Everything({ d }: { d: Dict }) {
     <section className="bg-canvas py-24 sm:py-28">
       <div className="container-x">
         <SectionHeading eyebrow={e.eyebrow} title={e.title(list.length)} sub={e.sub} />
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((f, i) => {
-            const Icon = featureIcons[f.id];
+        {/* Grouped like the Features menu so a doctor can scan four headings instead of a wall of cards. */}
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+          {featureGroups.map((g, gi) => {
+            const items = list.filter((f) => featurePages[f.id].group === g.key);
+            const gc = g[l];
             return (
-              <BlurFade key={f.id} delay={(i % 3) * 0.04}>
-                <Link href={href(l, `/features/${f.id}`)} className="card group flex h-full items-start gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", f.status === "soon" ? "bg-violet-50 text-violet-700" : "bg-brand-100 text-brand-800")}>
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{f.eyebrow}</span>
-                      {f.isNew ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{d.common.new}</span> : null}
-                    </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted">{f.title}</span>
-                  </span>
-                </Link>
+              <BlurFade key={g.key} delay={(gi % 2) * 0.06} className="h-full">
+                <div className="card h-full p-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="text-lg font-semibold">{gc.name}</h3>
+                    <span className="text-xs font-medium text-muted">{new Intl.NumberFormat(intlTag(l)).format(items.length)}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted">{gc.body}</p>
+                  <ul className="mt-5 grid gap-1 sm:grid-cols-2">
+                    {items.map((f) => {
+                      const Icon = featureIcons[f.id];
+                      return (
+                        <li key={f.id}>
+                          <Link href={href(l, `/features/${f.id}`)} title={f.title} className="group flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm font-medium transition hover:bg-brand-50">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-800 transition group-hover:bg-brand-600 group-hover:text-white"><Icon className="size-4" /></span>
+                            <span className="min-w-0">{f.eyebrow}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </BlurFade>
             );
           })}

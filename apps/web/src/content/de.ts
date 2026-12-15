@@ -137,9 +137,9 @@ export const de: Dict = {
   home: {
     hero: {
       badge: "Jede Fachrichtung · Ägypten und Saudi-Arabien",
-      title: "Ihre ganze Praxis",
-      highlight: "auf einem Bildschirm",
-      sub: "KeClinic ist Praxissoftware für den Alltag: Terminplanung ohne Doppelbuchungen und Online-Buchung, Empfang, Rechnungen und Kasse, Patientenakten und Patientenbindung bis zum nächsten Besuch. Am Handy oder Computer, ohne Installation.",
+      title: "Sie kümmern sich um Patienten.",
+      highlight: "KeClinic um die Praxis.",
+      sub: "Praxissoftware für jede Fachrichtung: Termine ohne Doppelbuchungen, ein ruhiger Empfang, eine Akte für Ihr Fach, Rechnungen und eine Kasse, die stimmt, und Nachsorge, bis Patienten wiederkommen. Am Handy oder Computer, ohne Installation.",
       cta: "Praxiskonto eröffnen",
       trust: ["Ab 299 EGP im Monat", "Ihre Praxis startet am selben Tag", "Wir übernehmen Ihre Excel-Daten", "Vier Sprachen in der App"],
       pick: "Welche Fachrichtung haben Sie? So sieht KeClinic dafür aus",
@@ -349,7 +349,7 @@ export const de: Dict = {
     visit: "Website",
   },
   faqPage: {
-    meta: { title: "FAQ · KeClinic", description: "Antworten zu KeClinic: Preise, Daten und Sicherheit, WhatsApp, Online-Buchung, Datenübernahme und Fachrichtungen in Ägypten und Saudi-Arabien." },
+    meta: { title: "Häufige Fragen · KeClinic", description: "Antworten zu KeClinic: Preise, Daten und Sicherheit, WhatsApp, Online-Buchung, Datenübernahme und Fachrichtungen in Ägypten und Saudi-Arabien." },
     eyebrow: "FAQ",
     title: "Alles, was Sie vor dem Start wissen sollten",
     sub: "Ihre Frage ist nicht dabei? Schreiben Sie uns per WhatsApp.",

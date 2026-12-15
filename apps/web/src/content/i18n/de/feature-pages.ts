@@ -231,4 +231,12 @@ export const deFeaturePages: Partial<Record<FeatureId, DeepPartial<FeaturePageCo
       { q: "Wird der Name gezeigt?", a: "Nein. Die Website zeigt nur die zwei Fotos, die Behandlung und eine kurze Beschreibung; versteckte Bilddaten werden entfernt." },
     ],
   },
+  payments: {
+    title: "Online-Zahlungen für Praxen: Anzahlungen und Pakete per Fawry und InstaPay · KeClinic",
+    description: "Zahlungslinks für Anzahlungen, Pakete und offene Rechnungen per Karte, Wallet, Fawry-Code und InstaPay, mit Ratenzahlung über valU, Tabby und Tamara. Das Geld geht direkt auf das Praxiskonto.",
+  },
+  noshow: {
+    title: "Nichterscheinen von Patienten vorhersagen und senken · KeClinic",
+    description: "Eine No-Show-Wahrscheinlichkeit für jeden Termin aus der Historie von Patient und Praxis, mit Gründen. Zusatzbestätigung oder Anzahlung mit einem Tipp, Bestätigung vom Handy des Patienten.",
+  },
 };
