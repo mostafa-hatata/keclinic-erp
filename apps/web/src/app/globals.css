@@ -29,6 +29,13 @@
   --animate-beam: beam var(--beam-duration, 9s) linear infinite;
   --animate-orbit: orbit var(--orbit-duration, 30s) linear infinite;
   --animate-glow: glow 8s ease-in-out infinite alternate;
+  /* Home dashboards (CSS only, so they also run on the WordPress export). The resting style of
+     each element is its final look, so reduced motion shows a complete, still screen. */
+  --animate-kc-queue: kc-queue 16s linear infinite;
+  --animate-kc-grow: kc-grow 7s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  --animate-kc-pop: kc-pop 9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  --animate-kc-press: kc-press 6s ease-in-out infinite;
+  --animate-kc-toast: kc-toast 9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap, 1rem))); } }
   @keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -39,6 +46,15 @@
     from { transform: rotate(0deg) translateY(calc(var(--radius) * 1px)) rotate(0deg); }
     to { transform: rotate(360deg) translateY(calc(var(--radius) * 1px)) rotate(-360deg); }
   }
+  @keyframes kc-queue { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+  @keyframes kc-grow { 0% { transform: scaleX(0); } 35%, 100% { transform: scaleX(1); } }
+  @keyframes kc-pop { 0%, 12% { opacity: 0; transform: scale(0.6); } 22%, 100% { opacity: 1; transform: scale(1); } }
+  @keyframes kc-press {
+    0%, 55%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(245 158 11 / 0); }
+    62% { transform: scale(0.93); box-shadow: 0 0 0 6px rgb(245 158 11 / 0.35); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgb(245 158 11 / 0); }
+  }
+  @keyframes kc-toast { 0%, 8% { opacity: 0; transform: translateY(10px); } 16%, 78% { opacity: 1; transform: translateY(0); } 90%, 100% { opacity: 0; transform: translateY(-6px); } }
   @keyframes glow { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(4%, -5%, 0) scale(1.1); } }
 }
 

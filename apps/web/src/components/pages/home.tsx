@@ -8,6 +8,7 @@ import { Calculator } from "@/components/sections/calculator";
 import { Compare, ProofBar, Specialties, Steps, Tech } from "@/components/sections/home-sections";
 import { Tour } from "@/components/sections/tour";
 import { Team } from "@/components/sections/team";
+import { Dashboards } from "@/components/sections/dashboards";
 import { StickyCta } from "@/components/site/sticky-cta";
 import { CtaBand } from "@/components/site/cta-band";
 import { Faq } from "@/components/site/faq";
@@ -20,10 +21,11 @@ export function HomePage({ d }: { d: Dict }) {
   const l = d.locale as Locale;
   return (
     <Shell d={d} path="/" ld={[organization(), website(l), softwareApp(l, d.meta.description), faqPage(d.home.faq.items)]}>
-      {/* Funnel: promise → proof → pain → who it helps (real people) → product tour → cost of doing nothing → fits my specialty → easy start → technical trust → breadth → price → objections → ask. */}
+      {/* Funnel: promise → proof → pain → your screen every morning (animated dashboards) → who it helps (real people) → product tour → cost of doing nothing → fits my specialty → easy start → technical trust → breadth → price → objections → ask. */}
       <Hero l={l} />
       <ProofBar d={d} />
       <Compare d={d} />
+      <Dashboards d={d} />
       <Team d={d} />
       <Tour l={l} />
       <Calculator l={l} />
