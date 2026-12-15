@@ -153,6 +153,8 @@ export interface SegmentFilters {
   minNoShows?: number;
   /** Paid at least this much in total */
   minSpend?: number;
+  /** Birthday falls within the next N days (0 = today) */
+  birthdayWithinDays?: number;
   /** Never completed a visit (registered but never came) */
   neverVisited?: boolean;
 }
@@ -170,6 +172,7 @@ export const SEGMENT_PRESETS: SegmentPreset[] = [
   { key: "all.unused_package", specialty: "all", nameAr: "عندهم جلسات مدفوعة لسه", nameEn: "Paid sessions left", filters: { hasUnusedPackage: true, noUpcoming: true } },
   { key: "all.never_visited", specialty: "all", nameAr: "اتسجلوا ومجوش", nameEn: "Registered, never came", filters: { neverVisited: true, noUpcoming: true } },
   { key: "all.no_shows", specialty: "all", nameAr: "اتكرر عدم حضورهم", nameEn: "Repeat no-shows", filters: { minNoShows: 2 } },
+  { key: "all.birthday", specialty: "all", nameAr: "عيد ميلادهم الأسبوع ده", nameEn: "Birthday this week", filters: { birthdayWithinDays: 7 } },
   { key: "all.vip", specialty: "all", nameAr: "أعلى المرضى إنفاقاً", nameEn: "Top spenders", filters: { minSpend: 10000 } },
   { key: "aesthetics.botox_due", specialty: "aesthetics", nameAr: "ميعاد البوتوكس جه", nameEn: "Botox due", filters: { serviceKeyword: "botox", lastVisitMinDays: 110, noUpcoming: true } },
   { key: "aesthetics.laser_lapsed", specialty: "aesthetics", nameAr: "وقفوا جلسات الليزر", nameEn: "Stopped laser sessions", filters: { serviceKeyword: "laser", lastVisitMinDays: 45, noUpcoming: true } },

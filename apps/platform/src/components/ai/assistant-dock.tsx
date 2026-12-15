@@ -38,8 +38,8 @@ function pageAsks(path: string, asks: ReturnType<typeof dockDict>["pageAsks"], s
 const dockDict = (l: Locale) => aiDict[l].dock;
 
 /**
- * The assistant that stays beside you: a button in the bottom corner on every page (bottom-left in
- * English, bottom-right in Arabic), opening a small panel with things worth a look and the chat.
+ * The assistant that stays beside you: a button in the bottom corner on every page (bottom-right in
+ * English, bottom-left in Arabic), opening a small panel with things worth a look and the chat.
  */
 export function AssistantDock({ locale, country, on, canTurnOn, suggestions, scopes }: { locale: Locale; country: string; on: boolean; canTurnOn: boolean; suggestions: string[]; scopes: Scopes }) {
   const d = aiDict[locale];
@@ -126,7 +126,7 @@ export function AssistantDock({ locale, country, on, canTurnOn, suggestions, sco
             key="panel"
             role="dialog"
             aria-label={d.title}
-            className="absolute bottom-full start-0 mb-3 flex h-[min(34rem,calc(100dvh-10rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-night/20"
+            className="absolute bottom-full end-0 mb-3 flex h-[min(34rem,calc(100dvh-10rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-night/20"
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
@@ -199,8 +199,8 @@ export function AssistantDock({ locale, country, on, canTurnOn, suggestions, sco
         {bubble && !open && fresh[0] && (
           <motion.div
             key="bubble"
-            className="absolute bottom-1.5 start-16 flex w-max max-w-[min(17rem,calc(100vw-6rem))] items-start gap-2 rounded-2xl border border-line bg-surface px-3 py-2 text-xs leading-5 shadow-xl"
-            initial={{ opacity: 0, x: locale === "ar" ? 8 : -8 }}
+            className="absolute bottom-1.5 end-16 flex w-max max-w-[min(17rem,calc(100vw-6rem))] items-start gap-2 rounded-2xl border border-line bg-surface px-3 py-2 text-xs leading-5 shadow-xl"
+            initial={{ opacity: 0, x: locale === "ar" ? -8 : 8 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0 }}
           >

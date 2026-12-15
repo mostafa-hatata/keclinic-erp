@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { HeartHandshake, ListChecks } from "lucide-react";
-import { db, leadRoi, lossReasons, schema, unfinishedPackages } from "@keclinic/db";
+import { db, leadRoi, lossReasons, schema, teamPerformance, unfinishedPackages } from "@keclinic/db";
 import { ContactLinks, Kpi } from "@/components/crm/bits";
 import { BarList } from "@/components/ui/charts";
 import { PageHeader, Section } from "@/components/ui/page-header";
@@ -26,7 +26,7 @@ export default async function CrmOverview() {
   const L = schema.crmLead;
   const T = schema.crmTask;
 
-  const [[leadStats], [taskStats], [recallStats], packages, bySource, reasons, lost, roi, today] = await Promise.all([
+  const [[leadStats], [taskStats], [recallStats], packages, bySource, reasons, lost, roi, today, team] = await Promise.all([
     db
       .select({
         total: sql<number>`count(*)::int`,
@@ -69,6 +69,7 @@ export default async function CrmOverview() {
       .where(and(eq(T.organizationId, org), eq(T.status, "open"), lte(T.dueAt, endOfToday), inArray(T.type, ["call", "whatsapp", "follow_up", "review", "other"])))
       .orderBy(asc(T.dueAt))
       .limit(8),
+    teamPerformance(db, org, d30),
   ]);
 
   const pkgValue = packages.reduce((s, p) => s + (Number(p.price) * (p.sessionsTotal - p.sessionsUsed)) / Math.max(1, p.sessionsTotal), 0);
@@ -143,6 +144,28 @@ export default async function CrmOverview() {
           </div>
         </Section>
       </div>
+
+      {team.length > 0 && (
+        <Section title={c.team.title}>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead><tr><th>{c.team.owner}</th><th>{c.team.leads}</th><th>{c.team.converted}</th><th>{c.team.lost}</th><th>{c.team.firstReply}</th><th>{c.team.late}</th></tr></thead>
+              <tbody>
+                {team.map((r) => (
+                  <tr key={r.ownerUserId ?? "none"}>
+                    <td className="font-medium">{r.name ?? c.team.nobody}</td>
+                    <td className="tabular-nums">{formatNumber(r.leads, locale)}</td>
+                    <td className="tabular-nums">{formatNumber(r.converted, locale)}{r.leads > 0 && <span className="ms-1 text-xs text-muted">({formatNumber(Math.round((r.converted / r.leads) * 100), locale)}%)</span>}</td>
+                    <td className="tabular-nums">{formatNumber(r.lost, locale)}</td>
+                    <td className={cn("tabular-nums", r.medianMinutes != null && r.medianMinutes > 60 && "font-semibold text-red-600")}>{r.medianMinutes == null ? "—" : c.team.minutes(r.medianMinutes)}</td>
+                    <td className={cn("tabular-nums", r.late > 0 && "font-semibold text-red-600")}>{formatNumber(r.late, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      )}
 
       <Section title={c.overview.roi}>
         <RoiTable rows={roi} c={c} cur={cur} locale={locale} />
