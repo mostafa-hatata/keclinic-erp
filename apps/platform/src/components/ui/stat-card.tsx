@@ -24,6 +24,7 @@ export function StatCard({
   href,
   beam,
   decimals,
+  unit,
   children,
 }: {
   label: string;
@@ -36,6 +37,8 @@ export function StatCard({
   href?: string;
   beam?: boolean;
   decimals?: number;
+  /** Shown after the number, e.g. "%" */
+  unit?: string;
   children?: React.ReactNode;
 }) {
   const body = (
@@ -47,7 +50,10 @@ export function StatCard({
           <Icon className="size-4.5" />
         </span>
       </div>
-      <NumberTicker value={value} currency={currency} locale={locale} decimals={decimals} className="mt-3 block text-[1.75rem] font-bold leading-none tracking-tight" />
+      <div className="mt-3 flex items-baseline gap-1">
+        <NumberTicker value={value} currency={currency} locale={locale} decimals={decimals} className="text-[1.75rem] font-bold leading-none tracking-tight tabular-nums" />
+        {unit && <span className="text-lg font-semibold text-muted">{unit}</span>}
+      </div>
       {hint && <div className="mt-2 text-xs text-muted">{hint}</div>}
       {children}
     </MagicCard>

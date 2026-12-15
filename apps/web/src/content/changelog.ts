@@ -15,6 +15,20 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    features: ["reception", "calendar"],
+    ar: {
+      title: "صفحة رئيسية جديدة متفصّلة على يوم الدكتور",
+      body: "أول ما تفتح كي كلينك تشوف مين جوه عندك، مين عليه الدور، ومين مستني برا وبقاله قد إيه، وتدخّل المريض أو تخلّص الكشف بضغطة من غير ما تروح الاستقبال.",
+      points: ["مواعيد النهارده على خط زمني فيه «دلوقتي»، وعلى كل مريض: أول زيارة ولا راجع، الحساسية، والاستمارة الجديدة", "كارت «محتاج منك»: استمارات تتراجع، نتايج معامل وصلت أو اتأخرت، مرضى ميعاد متابعتهم جه، وفواتير مفتوحة", "الدكتور بيشوف مرضاه هو بس، وصاحب العيادة يبدّل بين «العيادة كلها» و«مرضايا»", "الفلوس والرسوم تحت، وبتظهر بس للي شغله فلوس", "على الموبايل اليوم بييجي الأول والأرقام تحت"],
+    },
+    en: {
+      title: "A new home page built around the doctor's day",
+      body: "Open KeClinic and see who is with you, who is next and who is waiting outside and for how long. Call a patient in or finish the visit in one tap, without going to the front desk.",
+      points: ["Today's appointments on a timeline with a Now line, and on each patient: first visit or returning, allergies and new intake forms", "A Needs you card: intake forms to review, lab results back or overdue, patients due for a follow-up, and open invoices", "Doctors see only their own patients; owners switch between Whole clinic and My patients", "Money and charts sit at the bottom, and only for people who handle money", "On phones the day comes first and the numbers follow"],
+    },
+  },
+  {
+    date: "2026-12-15",
     features: ["ai"],
     ar: {
       title: "زرار «لخّص بالذكاء الاصطناعي» في ملف كل مريض",
