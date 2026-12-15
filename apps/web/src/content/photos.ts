@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/site";
  * Add a photo: download it from images.unsplash.com (never Unsplash+), crop it to the aspect below,
  * save each width as WebP (quality ~72), and add it here with its credit.
  */
-export type PhotoKey = "two-doctors" | "consultation" | "reception" | "doctor-desk" | "patient-chat" | "doctor-portrait";
+export type PhotoKey = "two-doctors" | "consultation" | "front-desk" | "doctor-desk" | "patient-chat" | "doctor-coat";
 
 type Photo = {
   /** Width / height of every file. */
@@ -46,17 +46,17 @@ export const photos: Record<PhotoKey, Photo> = {
     },
     credit: { name: "Vitaly Gariev", url: "https://unsplash.com/photos/doctor-consults-with-patient-in-medical-office-iyeUwItlIPk" },
   },
-  reception: {
+  "front-desk": {
     w: 4,
     h: 3,
     widths: [480, 800],
     alt: {
-      ar: "فريق العيادة عند مكتب الاستقبال",
-      en: "Clinic team at the front desk",
-      ru: "Команда клиники у стойки регистрации",
-      de: "Praxisteam am Empfang",
+      ar: "موظفة استقبال بتخلّص دفع مريض عند مكتب الاستقبال في عيادة حديثة",
+      en: "A receptionist taking a patient's payment at a modern clinic front desk",
+      ru: "Администратор принимает оплату у пациента на ресепшене современной клиники",
+      de: "Eine Empfangskraft nimmt am Empfang einer modernen Praxis eine Zahlung entgegen",
     },
-    credit: { name: "Cdn Pages", url: "https://unsplash.com/photos/woman-in-white-long-sleeve-shirt-holding-white-printer-paper-xM_1ZYHOc9E" },
+    credit: { name: "Helcim Payments", url: "https://unsplash.com/photos/a-man-and-a-woman-standing-in-front-of-a-computer-screen-tliWB2gzzxc" },
   },
   "doctor-desk": {
     w: 4,
@@ -82,17 +82,17 @@ export const photos: Record<PhotoKey, Photo> = {
     },
     credit: { name: "Harold Hisona", url: "https://unsplash.com/photos/dentist-talking-to-patient-in-a-modern-dental-office-Bg81yWKZlMg" },
   },
-  "doctor-portrait": {
+  "doctor-coat": {
     w: 1,
     h: 1,
     widths: [480, 800],
     alt: {
-      ar: "دكتور شاب في بالطو أبيض قدام باب العيادة",
-      en: "A young doctor in a white coat at a clinic door",
-      ru: "Молодой врач в белом халате у двери клиники",
-      de: "Ein junger Arzt im weißen Kittel an einer Praxistür",
+      ar: "دكتور في بالطو أبيض وسماعة، مربّع إيديه",
+      en: "A doctor in a white coat with a stethoscope, arms crossed",
+      ru: "Врач в белом халате со стетоскопом, руки скрещены",
+      de: "Ein Arzt im weißen Kittel mit Stethoskop, Arme verschränkt",
     },
-    credit: { name: "mohamad azaam", url: "https://unsplash.com/photos/a-man-in-a-lab-coat-standing-in-front-of-a-door-njTNSYPOaUE" },
+    credit: { name: "Usman Yousaf", url: "https://unsplash.com/photos/man-in-white-dress-shirt-wearing-black-framed-eyeglasses-pTrhfmj2jDA" },
   },
 };
 

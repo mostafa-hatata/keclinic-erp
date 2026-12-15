@@ -36,7 +36,7 @@ export function CtaBand({ d, title, sub, photo = false }: { d: Dict; title?: str
             </div>
             {photo ? (
               <figure className="relative mx-auto mt-10 hidden aspect-square w-64 overflow-hidden rounded-[1.75rem] ring-1 ring-white/15 lg:mt-0 lg:block">
-                <Photo k="doctor-portrait" l={l} sizes="256px" />
+                <Photo k="doctor-coat" l={l} sizes="256px" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-[10px] text-white/70">{photoNote[l]}</figcaption>
               </figure>
             ) : null}
