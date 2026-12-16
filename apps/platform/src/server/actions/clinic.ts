@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { DomainError, changeAppointmentStatus, db, busyElsewhere, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
+import { DomainError, bookingStockCheck, changeAppointmentStatus, db, busyElsewhere, findConflicts, newId, schema, servicesForSpecialties, isSpecialtyKey } from "@keclinic/db";
 import { can } from "@/lib/permissions";
 import { addDays, zonedToUtc } from "@/lib/time";
 import { audit } from "@/server/audit";
@@ -144,6 +144,9 @@ export async function createAppointment(_: ActionResult | null, form: FormData):
   for (const id of ids) await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.created", entity: "appointment", entityId: id });
   revalidatePath("/appointments");
   revalidatePath("/dashboard");
+  // the booking holds its service materials: warn the desk when stock no longer covers every open booking
+  const short = await bookingStockCheck(db, ctx.orgId, serviceId, repeatCount).catch(() => []);
+  if (short.length) return { ok: true, notice: `stock_low:${short.map((x) => `${x.name} (${-Math.round(x.free * 100) / 100} ${x.unit})`).join(", ")}` };
   return { ok: true };
 }
 

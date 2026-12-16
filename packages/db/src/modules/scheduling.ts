@@ -71,7 +71,7 @@ export async function changeAppointmentStatus(
           .where(eq(patientPackage.id, pp.id));
       }
       if (a.serviceId) {
-        shortages = await consumeForService(tx, { organizationId: input.organizationId, serviceId: a.serviceId, appointmentId: a.id, userId: input.userId });
+        shortages = await consumeForService(tx, { organizationId: input.organizationId, serviceId: a.serviceId, appointmentId: a.id, patientId: a.patientId, userId: input.userId });
       }
     }
     const now = new Date();

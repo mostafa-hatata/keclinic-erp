@@ -14,6 +14,34 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-16",
+    features: ["medical", "inventory", "labs", "reports", "team"],
+    ar: {
+      title: "شاشة الدكتور، كيس شيت لكل خدمة، ومخزون البوتوكس بالوحدة والمل",
+      body: "كل زيارة ليها شاشة للدكتور فيها ملخص المريض والكيس شيت والخامات والتحاليل. والبوتوكس بقى بيتحسب صح: الدكتور يكتب خفف الفيال بكام مل، ويسجل اللي حقنه بالمل أو بالوحدة، والفيال بيتقسم على المرضى لحد ما يخلص.",
+      points: [
+        "كيس شيت إلكترونية جاهزة حسب تخصص العيادة، وقوالب خاصة بيكم، ونسخ ومقارنة وإمضاء",
+        "مريضة خدت ١ مل والتانية ٠.٧ مل: بيتخصم ٤٠ و٢٨ وحدة من نفس الفيال، والهدر بعد الفتح بيتسجل بتكلفته",
+        "الحجز بيحجز خاماته وبينبّه الاستقبال لو المخزون مش مكفي، والفاتورة بتخصم وإلغاؤها بيرجّع",
+        "كتالوج تحاليل بمعدلات طبيعية، نتايج بتتعلّم لوحدها، ولينك للمعمل يكتب النتايج بنفسه",
+        "المريض يرفع تحاليله القديمة من البوابة، ونقل حجوزات دكتور مش موجود لدكتور تاني بموافقة",
+        "أكتر من ٤٠ تقرير بتصدير CSV، وسجل مين فتح ملف كل مريض، وقفل الشاشة بعد وقت",
+      ],
+    },
+    en: {
+      title: "A doctor screen, a case sheet per service, and Botox stock by units and ml",
+      body: "Every visit now has a doctor screen with the patient summary, case sheet, materials and labs. Botox is counted properly: the doctor enters the vial's dilution, records the dose in ml or units, and the vial is shared across patients until it's empty.",
+      points: [
+        "Ready electronic case sheets for your specialty, your own templates, copy, compare and sign",
+        "One patient took 1 ml and the next 0.7 ml: 40 and 28 units come off the same vial, and waste after opening is booked at cost",
+        "Bookings hold their materials and warn the desk when stock is short; invoices deduct and voids return",
+        "A lab catalog with normal ranges, results flagged automatically, and a link for the lab to type results itself",
+        "Patients upload earlier tests from their portal, and an away doctor's bookings move to another doctor with approval",
+        "Over 40 reports with CSV export, a log of who opened each patient record, and a screen lock after idle time",
+      ],
+    },
+  },
+  {
     date: "2026-12-15",
     features: ["reception", "calendar"],
     ar: {

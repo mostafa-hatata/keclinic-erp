@@ -13,10 +13,13 @@ import {
   product,
   service,
   servicePackage,
+  stockBatch,
+  stockMovement,
   user,
 } from "../schema";
 import { nextNumber, type Conn, type Tx } from "./common";
-import { removeStock } from "./inventory";
+import { consumeForService, receiveStock, removeStock } from "./inventory";
+import { useProductUnits } from "./units";
 import { DomainError, fromCents, toCents } from "./money";
 import { onPaymentRecorded, walletCashInSession } from "./extra";
 
@@ -44,6 +47,8 @@ export interface CreateInvoiceInput {
   taxRate?: number;
   notes?: string | null;
   payments?: { amount: number; method: PaymentMethod; reference?: string | null }[];
+  /** Don't take the services' materials from stock (e.g. importing old invoices) */
+  skipConsumables?: boolean;
 }
 
 /** Pure totals calculation, shared by the server and the invoice form. */
@@ -92,13 +97,16 @@ export async function createInvoice(db: DB, input: CreateInvoiceInput) {
       .limit(1);
     if (!p) throw new DomainError("patient_not_found");
 
+    let prepaid = false;
     if (input.appointmentId) {
       const [a] = await tx
-        .select({ id: appointment.id })
+        .select({ id: appointment.id, status: appointment.status })
         .from(appointment)
         .where(and(eq(appointment.id, input.appointmentId), eq(appointment.organizationId, input.organizationId)))
         .limit(1);
       if (!a) throw new DomainError("appointment_not_found");
+      // paid before the visit happened: materials are taken when the visit is completed instead
+      prepaid = a.status === "booked" || a.status === "confirmed";
     }
 
     // resolve each line against the clinic's own catalog
@@ -177,14 +185,32 @@ export async function createInvoice(db: DB, input: CreateInvoiceInput) {
         }
       }
       if (it.kind === "product" && it.refId) {
-        await removeStock(tx, {
+        const [pr] = await tx.select({ packSize: product.packSize }).from(product).where(eq(product.id, it.refId)).limit(1);
+        if (pr?.packSize) {
+          // billed per unit (Botox units, ml of booster): taken through the open vial, never blocks the visit
+          await useProductUnits(tx, { organizationId: input.organizationId, productId: it.refId, units: it.quantity, patientId: input.patientId, type: "sale", refType: "invoice", refId: id, userId: input.userId });
+        } else {
+          await removeStock(tx, {
+            organizationId: input.organizationId,
+            productId: it.refId,
+            quantity: it.quantity,
+            type: "sale",
+            refType: "invoice",
+            refId: id,
+            userId: input.userId,
+          });
+        }
+      }
+      if (it.kind === "service" && it.refId && !input.skipConsumables && !prepaid) {
+        // selling a service also takes its materials (skipped per product if the visit already took them)
+        await consumeForService(tx, {
           organizationId: input.organizationId,
-          productId: it.refId,
-          quantity: it.quantity,
-          type: "sale",
-          refType: "invoice",
-          refId: id,
+          serviceId: it.refId,
+          appointmentId: input.appointmentId ?? null,
+          invoiceId: id,
+          patientId: input.patientId,
           userId: input.userId,
+          times: it.quantity,
         });
       }
     }
@@ -251,6 +277,28 @@ export async function voidInvoice(db: DB, input: { organizationId: string; userI
     if (inv.status === "void") return;
     if (toCents(inv.paid) > 0) throw new DomainError("invoice_has_payments");
     await tx.update(invoice).set({ status: "void", voidedAt: new Date(), voidReason: input.reason }).where(eq(invoice.id, inv.id));
+    // products sold on this invoice go back to the lot they came from
+    const taken = await tx
+      .select({ productId: stockMovement.productId, warehouseId: stockMovement.warehouseId, batchId: stockMovement.batchId, quantity: stockMovement.quantity, unitCost: stockMovement.unitCost })
+      .from(stockMovement)
+      .where(and(eq(stockMovement.organizationId, input.organizationId), eq(stockMovement.refType, "invoice"), eq(stockMovement.refId, inv.id), eq(stockMovement.type, "sale")));
+    for (const m of taken) {
+      const [b] = m.batchId ? await tx.select({ lot: stockBatch.lot, expiresAt: stockBatch.expiresAt }).from(stockBatch).where(eq(stockBatch.id, m.batchId)).limit(1) : [];
+      await receiveStock(tx, {
+        organizationId: input.organizationId,
+        productId: m.productId,
+        warehouseId: m.warehouseId,
+        quantity: -Number(m.quantity),
+        unitCost: m.unitCost === null ? undefined : Number(m.unitCost),
+        lot: b?.lot ?? "",
+        expiresAt: b?.expiresAt ?? null,
+        type: "return",
+        refType: "invoice",
+        refId: inv.id,
+        note: "invoice voided",
+        userId: input.userId,
+      });
+    }
     await tx
       .update(patientPackage)
       .set({ status: "refunded" })

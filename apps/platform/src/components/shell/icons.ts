@@ -60,6 +60,9 @@ import {
   Scale,
   Columns2,
   UserX,
+  ArrowRightLeft,
+  NotebookPen,
+  FileBarChart,
 } from "lucide-react";
 
 export const navIcons = {
@@ -125,5 +128,8 @@ export const navIcons = {
   mkt_traffic: MousePointerClick,
   benchmarks: Scale,
   photos: Columns2,
+  reassign: ArrowRightLeft,
+  caseSheets: NotebookPen,
+  allReports: FileBarChart,
 } as const;
 export type NavIcon = keyof typeof navIcons;

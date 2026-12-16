@@ -20,6 +20,7 @@ import { freelanceDict } from "@/lib/dict-freelance";
 import { BookingForm } from "./booking-form";
 import { extraDictionaries } from "@/lib/dict-extra";
 import { MaterialsForm } from "./materials-form";
+import { workflowDict } from "@/lib/dict-workflow";
 import { StatusForm } from "./status-form";
 
 export const metadata = { title: "Calendar" };
@@ -459,6 +460,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               workplaces={workplaces}
               home={ctx.clinicName}
               errors={{ ...m.errors, ...fl.errors, ...extraDictionaries[locale].errors }}
+              stockLow={workflowDict[locale].booking.stockLow}
               repeat={{
                 label: extraDictionaries[locale].series.repeat,
                 times: extraDictionaries[locale].series.times,

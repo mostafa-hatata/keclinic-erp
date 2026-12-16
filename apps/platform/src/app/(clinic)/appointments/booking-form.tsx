@@ -21,6 +21,8 @@ export function BookingForm(props: {
   /** Repeat bookings (series): every N days, M times */
   repeat?: { label: string; times: string; hint: string; options: { value: number; label: string }[] };
   errors: Record<string, string>;
+  /** Shown in amber when the booking leaves too little stock for its materials; "{list}" is replaced */
+  stockLow?: string;
 }) {
   const { l } = props;
   const [state, formAction, pending] = useActionState(props.action, null);
@@ -118,6 +120,7 @@ export function BookingForm(props: {
       </div>
       {state && !state.ok && <p role="alert" className="col-span-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{props.errors[state.error] ?? props.errors.default}</p>}
       {state?.ok && <p className="col-span-full flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{l.saved}</p>}
+      {state?.ok && state.notice?.startsWith("stock_low:") && props.stockLow && <p role="status" className="col-span-full rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{props.stockLow.replace("{list}", state.notice.slice(10))}</p>}
       <div className="col-span-full flex justify-end">
         <button className="btn-primary" disabled={pending}>{pending ? "…" : l.save}</button>
       </div>

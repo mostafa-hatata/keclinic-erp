@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { CalendarPlus, CalendarX2, Clock, MessageCircle, Package, Phone, Receipt, Wallet } from "lucide-react";
 import { db, patientBalance, schema } from "@keclinic/db";
 import { InvoiceStatus } from "@/components/invoice-status";
@@ -21,6 +21,10 @@ import { PatientCareCard } from "@/components/care/patient-care-card";
 import { PatientAiSummary } from "@/components/ai/patient-summary";
 import { requirePermission } from "@/server/tenant";
 import { sharePortal } from "@/server/actions/desk";
+import { markDocumentReviewed } from "@/server/actions/workflow";
+import { cancelLevels, logRecordView, recordViews } from "@/server/workflow";
+import { CancelBadge } from "@/components/workflow/cancel-badge";
+import { workflowDict } from "@/lib/dict-workflow";
 
 export const metadata = { title: "Patient" };
 
@@ -51,6 +55,20 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
       .from(sql`(select 1) x`),
     showBilling ? patientBalance(db, ctx.orgId, id) : Promise.resolve(0),
   ]);
+  const showMed = can(ctx.role, "medical", "read");
+  const [cancels, views, fromPatient] = await Promise.all([
+    cancelLevels(ctx.orgId, [p.id]),
+    can(ctx.role, "team", "manage") ? recordViews(ctx.orgId, p.id, 10) : Promise.resolve([]),
+    showMed
+      ? db
+          .select({ id: schema.patientDocument.id, title: schema.patientDocument.title, category: schema.patientDocument.category, at: schema.patientDocument.createdAt })
+          .from(schema.patientDocument)
+          .where(and(eq(schema.patientDocument.patientId, p.id), eq(schema.patientDocument.organizationId, ctx.orgId), eq(schema.patientDocument.source, "patient"), isNull(schema.patientDocument.reviewedAt)))
+          .orderBy(desc(schema.patientDocument.createdAt))
+      : Promise.resolve([]),
+    logRecordView(ctx.orgId, ctx.user.id, p.id, "patient"),
+  ]);
+  const wf = workflowDict[locale];
   const cur = ctx.settings.currency;
   const tz = ctx.settings.timezone;
   const pt = m.patient;
@@ -88,8 +106,9 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
             {showBilling && can(ctx.role, "billing", "collect") && <Link href={`/finance/invoices/new?patient=${p.id}`} className="btn-primary"><Receipt className="size-4" />{pt.newInvoice}</Link>}
           </div>
         </div>
-        {(p.alert || p.tags.length > 0) && (
+        {(p.alert || p.tags.length > 0 || (cancels.get(p.id)?.level ?? "ok") !== "ok") && (
           <div className="relative mx-6 mb-4 flex flex-wrap items-center gap-2">
+            <CancelBadge stats={cancels.get(p.id)} l={wf.cancels} full />
             {p.alert && <span className="rounded-xl bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-800 ring-1 ring-red-200">⚠ {p.alert}</span>}
             {p.tags.map((tag) => <span key={tag} className="badge bg-brand-50 text-brand-800 ring-1 ring-brand-100">{tag}</span>)}
           </div>
@@ -104,6 +123,24 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
         <StatCard label={pt.noShows} value={stats?.noShows ?? 0} locale={locale} icon={CalendarX2} tone={(stats?.noShows ?? 0) > 1 ? "bad" : "info"} />
       </div>
 
+      {fromPatient.length > 0 && (
+        <Section title={wf.uploads.toReview(fromPatient.length)}>
+          <ul className="divide-y divide-line text-sm">
+            {fromPatient.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5">
+                <span>{d.title} <span className="text-xs text-muted">· {wf.uploads.categories[d.category as keyof typeof wf.uploads.categories] ?? d.category} · {formatDateTime(d.at, tz, locale)}</span></span>
+                <span className="flex gap-2">
+                  <a href={`/api/patients/${p.id}/documents/${d.id}`} target="_blank" rel="noopener noreferrer" className="btn-ghost px-2 py-1 text-xs text-brand-700">{wf.uploads.open}</a>
+                  <form action={markDocumentReviewed}>
+                    <input type="hidden" name="id" value={d.id} />
+                    <button className="btn-outline px-2 py-1 text-xs">{wf.uploads.markReviewed}</button>
+                  </form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       <PatientAiSummary ctx={ctx} patientId={p.id} locale={locale} />
       <PatientCareCard ctx={ctx} patient={p} locale={locale} />
       {can(ctx.role, "medical", "read") && <MedicalRecord ctx={ctx} patientId={p.id} locale={locale} />}
@@ -122,7 +159,11 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
                 <div key={a.id} className="relative border-s-2 border-brand-100 py-3 pe-5 ps-5">
                   <span className={cn("absolute top-4.5 -start-[7px] size-3 rounded-full ring-4 ring-white", a.status === "completed" ? "bg-emerald-500" : a.status === "no_show" ? "bg-red-500" : a.status === "cancelled" ? "bg-zinc-300" : "bg-sky-500")} />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium">{(locale === "ar" ? serviceAr : serviceEn) ?? "—"}{a.patientPackageId && <Package className="ms-1.5 inline size-3.5 text-brand-600" />}</p>
+                    {showMed && a.status !== "cancelled" ? (
+                      <Link href={`/visit/${a.id}`} className="font-medium hover:text-brand-700">{(locale === "ar" ? serviceAr : serviceEn) ?? "—"}{a.patientPackageId && <Package className="ms-1.5 inline size-3.5 text-brand-600" />}</Link>
+                    ) : (
+                      <p className="font-medium">{(locale === "ar" ? serviceAr : serviceEn) ?? "—"}{a.patientPackageId && <Package className="ms-1.5 inline size-3.5 text-brand-600" />}</p>
+                    )}
                     <StatusBadge status={a.status} label={t.appointments.statuses[a.status]} />
                   </div>
                   <p className="text-xs text-muted">{formatDateTime(a.startsAt, tz, locale)}{provider ? ` · ${provider}` : ""}</p>
@@ -184,6 +225,15 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
           )}
         </div>
       </div>
+      {views.length > 0 && (
+        <Section title={wf.security.whoViewed}>
+          <ul className="divide-y divide-line text-sm">
+            {views.map((v, i) => (
+              <li key={i} className="flex justify-between gap-2 px-5 py-2"><span>{v.name ?? "—"}</span><span className="text-xs text-muted">{formatDateTime(v.at, tz, locale)}</span></li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </div>
   );
 }

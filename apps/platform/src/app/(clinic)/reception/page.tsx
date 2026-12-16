@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { CancelBadge } from "@/components/workflow/cancel-badge";
+import { workflowDict } from "@/lib/dict-workflow";
+import { cancelLevels } from "@/server/workflow";
 import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import { ConciergeBell, MessageCircle, MonitorPlay, Package, Phone, TriangleAlert, Vault } from "lucide-react";
 import { db, getOpenCashSession, schema } from "@keclinic/db";
@@ -97,6 +100,9 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
   const comingIds = rows.filter((r) => r.status === "booked" || r.status === "confirmed").map((r) => r.id);
   const risks = comingIds.length && can(ctx.role, "appointment", "read_all") ? await riskFor(ctx.orgId, tz, comingIds) : new Map<string, Risk>();
   const nd = noShowRxDict[locale].risk;
+  const cancels = await cancelLevels(ctx.orgId, [...new Set(rows.map((r) => r.patientId))]);
+  const wf = workflowDict[locale];
+  const medRead = can(ctx.role, "medical", "read");
   const cols = [
     { key: "coming", title: d.coming, tone: "bg-sky-500", list: rows.filter((r) => r.status === "booked" || r.status === "confirmed") },
     {
@@ -194,6 +200,8 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       {p && <span className="inline-flex items-center gap-1 text-muted"><span className={cn("size-2 rounded-full", colorOf(p.color).dot)} />{p.name}</span>}
+                      <CancelBadge stats={cancels.get(r.patientId)} l={wf.cancels} />
+                      {medRead && (col.key === "waiting" || col.key === "inside") && <Link href={`/visit/${r.id}`} className="badge bg-brand-50 text-brand-800 hover:bg-brand-100">{wf.visit.open}</Link>}
                       {r.source === "walk_in" && <span className="badge bg-zinc-100 text-zinc-700">{d.walkIn}</span>}
                       {r.source === "online" && <span className="badge bg-sky-50 text-sky-700">{f.nav.booking}</span>}
                       {r.source === "directory" && <span className="badge bg-amber-50 text-amber-800">{directoryDict[locale].badge}</span>}

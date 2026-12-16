@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, gt, ne } from "drizzle-orm";
-import { CalendarCheck2, CalendarPlus, CheckCircle2, Package, Phone, Receipt, ShieldCheck } from "lucide-react";
+import { CalendarCheck2, CalendarPlus, CheckCircle2, FileUp, Package, Phone, Receipt, ShieldCheck } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { PublicShell } from "@/components/public-shell";
 import { getI18n } from "@/lib/i18n";
@@ -15,6 +15,7 @@ import { noShowRxDict } from "@/lib/dict-noshow-rx";
 import { PortalCare } from "@/components/care/portal-care";
 import { careDictionaries } from "@/lib/dict-care";
 import { paymentsDict } from "@/lib/dict-payments";
+import { workflowDict } from "@/lib/dict-workflow";
 
 export const metadata = { title: "My visits", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 export const dynamic = "force-dynamic";
@@ -88,6 +89,7 @@ export default async function PortalPage({ params, searchParams }: { params: Pro
         <div className="mt-4 flex flex-wrap gap-2">
           {clinic?.open && org.slug && <Link href={`/book/${org.slug}`} className="btn-primary"><CalendarPlus className="size-4" />{pt.bookAgain}</Link>}
           {org.settings.phone && <a href={`tel:${org.settings.phone}`} className="btn-outline"><Phone className="size-4" />{pt.call}</a>}
+          <Link href={`/p/${token}/upload`} className="btn-outline"><FileUp className="size-4" />{workflowDict[locale].uploads.portalTitle}</Link>
         </div>
       </section>
 
