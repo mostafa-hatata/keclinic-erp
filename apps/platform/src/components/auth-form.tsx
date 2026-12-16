@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/locale";
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { authDictionaries } from "@/lib/dict-auth";
 import type { Dict } from "@/lib/dictionaries";
@@ -31,6 +31,7 @@ export function AuthForm({
   next,
   onboarding = "/onboarding",
   locale,
+  notice,
 }: {
   mode: "sign-in" | "sign-up";
   t: Pick<Dict, "auth" | "common">;
@@ -39,6 +40,8 @@ export function AuthForm({
   /** Where a new account goes first ("/onboarding?as=doctor" from the freelance plan) */
   onboarding?: string;
   locale: Locale;
+  /** A short note shown at the top of the form, at its width (e.g. "the screen was locked") */
+  notice?: string;
 }) {
   const x = authDictionaries[locale];
   const Fwd = locale === "ar" ? ArrowLeft : ArrowRight;
@@ -85,6 +88,12 @@ export function AuthForm({
       transition={{ duration: 0.35, ease: "easeOut" }}
       className="w-full max-w-[25rem]"
     >
+      {notice && (
+        <p role="status" className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
+          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{notice}</span>
+        </p>
+      )}
       <h1 className="text-3xl font-bold tracking-tight">{signIn ? a.signInTitle : a.signUpTitle}</h1>
       <p className="mt-2 text-sm text-muted">{signIn ? a.signInSub : a.signUpSub}</p>
 
@@ -136,7 +145,7 @@ export function AuthForm({
           </div>
           {!signIn && <p className="mt-1.5 text-xs text-muted">{a.passwordHint}</p>}
         </div>
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
         <button className="btn-primary group w-full py-3" disabled={pending}>
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}
           {pending ? t.common.loading : signIn ? a.signIn : a.signUp}

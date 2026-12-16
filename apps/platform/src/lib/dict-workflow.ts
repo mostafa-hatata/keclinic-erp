@@ -614,5 +614,11 @@ const en: Dict = {
   },
 };
 
-export const workflowDict = { ar, en, ru: withFallback(en, {}), de: withFallback(en, {}) };
+// ru/de fall back to English, except the sign-in lock note, which shows on a public page
+export const workflowDict = {
+  ar,
+  en,
+  ru: withFallback(en, { security: { timeout: "Экран заблокирован после периода бездействия. Войдите снова." } }),
+  de: withFallback(en, { security: { timeout: "Der Bildschirm wurde nach längerer Inaktivität gesperrt. Bitte melden Sie sich erneut an." } }),
+};
 export type WorkflowDict = Dict;
