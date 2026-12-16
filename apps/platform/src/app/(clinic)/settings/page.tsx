@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { Building2, Store, ChevronLeft, ChevronRight, Globe, Languages, Palette, Plug, Settings, Stethoscope, UserRound, UsersRound, WalletCards } from "lucide-react";
+import { Building2, Store, ChevronLeft, ChevronRight, ClipboardList, FlaskConical, Globe, Languages, Palette, Plug, Printer, Settings, ShieldCheck, Stethoscope, UserRound, UsersRound, WalletCards } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-toggle";
@@ -14,6 +14,7 @@ import { setClinicLocale, setMyLocale } from "@/server/actions/account";
 import { setOnlineBooking } from "@/server/actions/clinic";
 import { saveListing } from "@/server/actions/directory";
 import { directoryDict } from "@/lib/dict-directory";
+import { workflowDict } from "@/lib/dict-workflow";
 import { CITIES, guessCity } from "@/lib/directory/cities";
 import { clinicPath } from "@/lib/directory/paths";
 import { directoryBookings30d } from "@/server/directory";
@@ -26,6 +27,7 @@ export default async function SettingsPage() {
   const [ctx, { f, locale }, theme] = await Promise.all([requirePermission("settings", "read"), getI18n(), getTheme()]);
   const a = accountDict[locale];
   const st = a.settings;
+  const wf = workflowDict[locale];
   const editable = can(ctx.role, "settings", "update");
   const [org] = await db.select({ slug: schema.organization.slug }).from(schema.organization).where(eq(schema.organization.id, ctx.orgId)).limit(1);
   const bookingUrl = org?.slug ? `${env.appUrl}/book/${org.slug}` : null;
@@ -42,6 +44,10 @@ export default async function SettingsPage() {
     { href: "/team", icon: UsersRound, ...st.links.team, show: can(ctx.role, "team", "read") },
     { href: "/services", icon: Stethoscope, ...st.links.services, show: true },
     { href: "/integrations", icon: Plug, ...st.links.integrations, show: true },
+    { href: "/case-sheets", icon: ClipboardList, t: wf.nav.sheets, h: wf.sheets.subtitle, show: can(ctx.role, "medical", "read") },
+    { href: "/labs/tests", icon: FlaskConical, t: wf.nav.labTests, h: wf.labs.catalogHint, show: can(ctx.role, "medical", "read") },
+    { href: "/settings/print", icon: Printer, t: wf.nav.print, h: wf.print.subtitle, show: editable },
+    { href: "/settings/security", icon: ShieldCheck, t: wf.nav.security, h: wf.security.subtitle, show: can(ctx.role, "team", "manage") },
   ].filter((l) => l.show);
 
   return (

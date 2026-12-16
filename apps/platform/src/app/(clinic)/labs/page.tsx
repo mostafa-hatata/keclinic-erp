@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Pill } from "@/components/extra/pill";
 import { EmptyState, PageHeader, Section } from "@/components/ui/page-header";
 import { extraDictionaries } from "@/lib/dict-extra";
+import { workflowDict } from "@/lib/dict-workflow";
 import { getI18n } from "@/lib/i18n";
 import { can } from "@/lib/permissions";
 import { todayIn } from "@/lib/time";
@@ -43,6 +44,7 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-6">
       <PageHeader title={l.title} subtitle={l.subtitle} icon={FlaskConical} />
+      <p className="text-sm"><Link href="/labs/tests" className="text-brand-700 hover:underline">{workflowDict[locale].labs.catalog} →</Link></p>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Section
           action={
@@ -64,7 +66,7 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
                   <li key={o.id} className="border-t border-line px-5 py-3 first:border-t-0">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="font-medium">{o.work}</p>
+                        <Link href={`/labs/${o.id}`} className="font-medium hover:text-brand-700">{o.work}</Link>
                         <p className="text-xs text-muted">
                           #{o.number} · {l.kinds[o.kind]} · {o.labName} · <Link href={`/patients/${o.patientId}`} className="hover:text-brand-700">{patient}</Link>
                           {doctor && ` · ${doctor}`}

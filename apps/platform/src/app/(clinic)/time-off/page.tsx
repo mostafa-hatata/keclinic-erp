@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import { CalendarOff, Trash2 } from "lucide-react";
 import { db, schema } from "@keclinic/db";
 import { ActionForm } from "@/components/action-form";
+import { workflowDict } from "@/lib/dict-workflow";
 import { PageHeader, Section } from "@/components/ui/page-header";
 import { daysBetween } from "@/lib/care";
 import { colorOf } from "@/lib/colors";
@@ -42,6 +44,9 @@ export default async function TimeOffPage() {
           <p className="flex items-center gap-2 font-medium">{p && <span className={cn("size-2.5 rounded-full", colorOf(p.color).dot)} />}{p?.name ?? "—"}</p>
           <p className="text-sm text-muted">{fd(o.startsOn)}{o.endsOn !== o.startsOn && ` – ${fd(o.endsOn)}`} · {d.timeOff.days(daysBetween(o.startsOn, o.endsOn))}{o.reason && ` · ${o.reason}`}</p>
           {!!clash && <p className="mt-1 text-xs font-medium text-red-700">{d.timeOff.clash(clash)}</p>}
+          {!!clash && can(ctx.role, "appointment", "update") && (
+            <Link href={`/reassign?doctor=${o.userId}&from=${o.startsOn < today ? today : o.startsOn}&to=${o.endsOn}`} className="mt-1 inline-block text-xs font-medium text-brand-700 hover:underline">{workflowDict[locale].reassign.title} →</Link>
+          )}
         </div>
         {mine && clash !== undefined && (
           <form action={deleteTimeOff}>

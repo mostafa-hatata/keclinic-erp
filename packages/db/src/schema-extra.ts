@@ -382,6 +382,14 @@ export const labOrder = pgTable(
     cost: money("cost"),
     expenseId: text("expense_id").references(() => expense.id, { onDelete: "set null" }),
     resultNotes: text("result_notes"),
+    /** Sample tracking: the code written on the tube, what was taken and when */
+    sampleCode: text("sample_code"),
+    specimen: text("specimen"),
+    collectedAt: timestamp("collected_at", { withTimezone: true }),
+    /** Secret link the outside lab uses to type results without an account (/lab/<token>); null = not shared */
+    labToken: text("lab_token"),
+    /** The lab's own reference for this request */
+    externalRef: text("external_ref"),
     createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -407,6 +415,11 @@ export const patientDocument = pgTable(
     size: integer("size").notNull(),
     bytes: bytea("bytes").notNull(),
     labOrderId: text("lab_order_id").references(() => labOrder.id, { onDelete: "set null" }),
+    /** "staff" or "patient" (uploaded from the portal: earlier results, reports, papers) */
+    source: text("source").$type<"staff" | "patient">().notNull().default("staff"),
+    /** Patient uploads wait for a clinician to look at them */
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedByUserId: text("reviewed_by_user_id").references(() => user.id, { onDelete: "set null" }),
     createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

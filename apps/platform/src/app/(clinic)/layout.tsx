@@ -32,6 +32,10 @@ import { can } from "@/lib/permissions";
 import { dayRange, todayIn } from "@/lib/time";
 import { FREE_LAUNCH } from "@/server/plans";
 import { requireClinic } from "@/server/tenant";
+import { workflowDict } from "@/lib/dict-workflow";
+import { pendingMoveCount, printLayoutFor, securityFor } from "@/server/workflow";
+import { IdleLock } from "@/components/workflow/idle-lock";
+import { PrintStyle } from "@/components/workflow/print-style";
 
 export default async function ClinicLayout({ children }: { children: React.ReactNode }) {
   const [ctx, { t, m, f: front, locale }, theme] = await Promise.all([requireClinic(), getI18n(), getTheme()]);
@@ -52,7 +56,7 @@ export default async function ClinicLayout({ children }: { children: React.React
   const soon = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
   const { start: dayStart, end: dayEnd } = dayRange(todayIn(ctx.settings.timezone), ctx.settings.timezone);
   const readAllVisits = can(r, "appointment", "read_all");
-  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow], [extraDue], [invites], secBadge, showPromo] = await Promise.all([
+  const [lowItems, [unpaid], [expiring], cashSession, [crmDue], [waitingNow], [extraDue], [invites], secBadge, movesWaiting, showPromo] = await Promise.all([
     showInventory ? stockLevels(db, ctx.orgId).then((l) => l.filter((x) => x.low)) : Promise.resolve([]),
     showBilling
       ? db.select({ n: sql<number>`count(*)::int` }).from(schema.invoice).where(and(eq(schema.invoice.organizationId, ctx.orgId), inArray(schema.invoice.status, ["issued", "partial"])))
@@ -95,10 +99,12 @@ export default async function ClinicLayout({ children }: { children: React.React
       .where(and(eq(schema.clinicInvite.doctorUserId, ctx.user.id), eq(schema.clinicInvite.status, "pending"))),
     f.has("appointments") && f.has("ai_secretary") ? secretaryBadge(ctx.orgId, ctx.user.id, readAllVisits) : Promise.resolve(undefined),
     // Invite owners/admins to connect WhatsApp until they do; hidden for a week after closing it.
+    f.has("appointments") && can(r, "appointment", "update") ? pendingMoveCount(ctx.orgId) : Promise.resolve(0),
     f.has("appointments") && can(r, "settings", "update")
       ? cookies().then(async (c) => !c.get(PROMO_COOKIE) && !(await connectionsFor(ctx.orgId, "kechat")).length)
       : Promise.resolve(false),
   ]);
+  const [security, printLayout] = await Promise.all([securityFor(ctx.orgId), printLayoutFor(ctx.orgId)]);
   const lowStock = lowItems.length;
   const xd = extraDictionaries[locale];
   const showMedical = can(r, "medical", "read");
@@ -140,6 +146,7 @@ export default async function ClinicLayout({ children }: { children: React.React
                 : []),
               ...(can(r, "appointment", "read_all") ? [{ href: "/no-show", label: noShowRxDict[locale].nav.risk, icon: "noShow" as const }] : []),
               { href: "/time-off", label: careDictionaries[locale].nav.timeOff, icon: "timeOff" as const },
+              ...(can(r, "appointment", "update") ? [{ href: "/reassign", label: workflowDict[locale].nav.reassign, icon: "reassign" as const, badge: movesWaiting }] : []),
             ]
           : []),
         { href: "/patients", label: t.nav.patients, icon: "patients" },
@@ -151,6 +158,7 @@ export default async function ClinicLayout({ children }: { children: React.React
       items: [
         { href: "/plans", label: xd.nav.plans, icon: "plans" as const },
         { href: "/consents", label: xd.nav.consents, icon: "consents" as const },
+        ...(showMedical ? [{ href: "/case-sheets", label: workflowDict[locale].nav.sheets, icon: "caseSheets" as const }] : []),
         ...(showMedical ? [{ href: "/labs", label: xd.nav.labs, icon: "labs" as const, badge: extraDue?.labsLate }] : []),
         ...(showMedical ? [{ href: "/photos", label: insightsDict[locale].photos.nav, icon: "photos" as const }] : []),
       ],
@@ -220,6 +228,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/services", label: t.nav.services, icon: "services" },
         ...(f.has("packages") ? [{ href: "/packages", label: m.nav.packages, icon: "packages" as const }] : []),
         { href: "/resources", label: m.nav.resources, icon: "resources" },
+        ...(can(r, "report", "read") ? [{ href: "/reports", label: workflowDict[locale].nav.reports, icon: "allReports" as const }] : []),
         ...(can(r, "team", "manage") ? [{ href: "/activity", label: careDictionaries[locale].nav.activity, icon: "activity" as const }] : []),
         { href: "/integrations", label: integrationsDict[locale].title, icon: "integrations" },
       ],
@@ -288,6 +297,8 @@ export default async function ClinicLayout({ children }: { children: React.React
       }
       helpHref={`https://wa.me/201119811153?text=${encodeURIComponent(pick(locale, { ar: "محتاج مساعدة في كي كلينك", en: "I need help with KeClinic", ru: "Мне нужна помощь с KeClinic", de: "Ich brauche Hilfe mit KeClinic" }))}`}
     >
+      <IdleLock minutes={security.idleMinutes} />
+      <PrintStyle layout={printLayout} />
       <ClinicAnnouncements country={ctx.settings.country} locale={locale} />
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main>
       {showPromo && <KeChatPromo text={integrationsDict[locale].promo} live={kechat.live} href={kechat.live ? "/integrations/kechat/connect" : "/integrations/kechat"} dir={locale === "ar" ? "rtl" : "ltr"} />}

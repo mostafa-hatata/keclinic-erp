@@ -3,6 +3,7 @@ import { newId } from "../ids";
 import { appointment, product, purchaseOrder, purchaseOrderItem, service, serviceConsumable, stockBatch, stockMovement, warehouse } from "../schema";
 import { nextNumber, type Conn, type Tx } from "./common";
 import { DomainError, fromCents, qty, toCents } from "./money";
+import { useProductUnits } from "./units";
 import type { DB } from "../client";
 
 type MovementType = (typeof stockMovement.$inferInsert)["type"];
@@ -210,27 +211,53 @@ export async function warehouseForService(tx: Conn, organizationId: string, serv
   return row?.id ?? ensureDefaultWarehouse(tx, organizationId);
 }
 
-/** Deducts the consumables configured for a service (called when a visit is completed). */
-export async function consumeForService(tx: Tx, input: { organizationId: string; serviceId: string; appointmentId: string; userId?: string | null }) {
+/**
+ * Deducts the consumables configured for a service (when a visit is completed, or when the
+ * service is billed). Products this visit already took (the doctor typed the real units, or
+ * the invoice was issued first) are skipped, so nothing is deducted twice. Unit-dosed
+ * products go through their open vials (see units.ts).
+ */
+export async function consumeForService(
+  tx: Tx,
+  input: { organizationId: string; serviceId: string; appointmentId?: string | null; invoiceId?: string | null; patientId?: string | null; userId?: string | null; times?: number },
+) {
   const items = await tx
     .select()
     .from(serviceConsumable)
     .where(and(eq(serviceConsumable.serviceId, input.serviceId), eq(serviceConsumable.organizationId, input.organizationId)));
   const shortages: { productId: string; shortage: number }[] = [];
-  const warehouseId = items.length ? await warehouseForService(tx, input.organizationId, input.serviceId) : undefined;
+  if (!items.length) return shortages;
+  const refType = input.appointmentId ? "appointment" : "invoice";
+  const refId = input.appointmentId ?? input.invoiceId;
+  if (!refId) throw new DomainError("invalid_reference");
+  const done = new Set(
+    (
+      await tx
+        .selectDistinct({ productId: stockMovement.productId })
+        .from(stockMovement)
+        .where(and(eq(stockMovement.organizationId, input.organizationId), eq(stockMovement.refType, refType), eq(stockMovement.refId, refId), inArray(stockMovement.type, ["consume", "sale"])))
+    ).map((r) => r.productId),
+  );
+  let patientId = input.patientId ?? null;
+  if (!patientId && input.appointmentId) {
+    const [a] = await tx.select({ p: appointment.patientId }).from(appointment).where(eq(appointment.id, input.appointmentId)).limit(1);
+    patientId = a?.p ?? null;
+  }
+  const warehouseId = await warehouseForService(tx, input.organizationId, input.serviceId);
   for (const it of items) {
-    const { shortage } = await removeStock(tx, {
+    if (done.has(it.productId)) continue;
+    const r = await useProductUnits(tx, {
       organizationId: input.organizationId,
       warehouseId,
       productId: it.productId,
-      quantity: Number(it.quantity),
+      units: Number(it.quantity) * (input.times ?? 1),
+      patientId,
       type: "consume",
-      allowNegative: true,
-      refType: "appointment",
-      refId: input.appointmentId,
+      refType,
+      refId,
       userId: input.userId,
     });
-    if (shortage > 0) shortages.push({ productId: it.productId, shortage });
+    if (r.short > 0) shortages.push({ productId: it.productId, shortage: r.short });
   }
   return shortages;
 }

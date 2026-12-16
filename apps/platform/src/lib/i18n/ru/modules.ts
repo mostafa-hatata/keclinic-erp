@@ -176,7 +176,7 @@ export const ruModules: DeepPartial<ModDict> = {
     warehouse: "Склад",
     warehouses: "Склады",
     addWarehouse: "Новый склад",
-    movementTypes: { receive: "Приход", consume: "Списано на визит", sale: "Продано", adjust: "Инвентаризация", transfer_in: "Перемещение (приход)", transfer_out: "Перемещение (расход)", return: "Возврат" },
+    movementTypes: { receive: "Приход", consume: "Списано на визит", sale: "Продано", adjust: "Инвентаризация", transfer_in: "Перемещение (приход)", transfer_out: "Перемещение (расход)", return: "Возврат", waste: "Списание (вскрытый флакон)" },
     date: "Дата",
     note: "Примечание",
     pickProduct: "Выберите товар",
