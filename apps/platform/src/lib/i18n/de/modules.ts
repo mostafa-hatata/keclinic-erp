@@ -175,7 +175,7 @@ export const deModules: DeepPartial<ModDict> = {
     warehouse: "Lager",
     warehouses: "Lager",
     addWarehouse: "Neues Lager",
-    movementTypes: { receive: "Eingang", consume: "Im Besuch verbraucht", sale: "Verkauft", adjust: "Inventur", transfer_in: "Umlagerung ein", transfer_out: "Umlagerung aus", return: "Rückgabe" },
+    movementTypes: { receive: "Eingang", consume: "Im Besuch verbraucht", sale: "Verkauft", adjust: "Inventur", transfer_in: "Umlagerung ein", transfer_out: "Umlagerung aus", return: "Rückgabe", waste: "Verwurf (angebrochene Ampulle)" },
     date: "Datum",
     note: "Notiz",
     pickProduct: "Artikel wählen",

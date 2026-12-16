@@ -605,6 +605,20 @@ export const product = pgTable(
     salePrice: numeric("sale_price", { precision: 12, scale: 2 }).notNull().default("0"),
     reorderLevel: numeric("reorder_level", { precision: 12, scale: 2 }).notNull().default("0"),
     trackExpiry: boolean("track_expiry").notNull().default(false),
+    /**
+     * Unit-dosed items (Botox, skin boosters, multi-dose vials). Stock, prices and usage are
+     * counted in the dose unit (`unit`, e.g. "U" or "ml"); one sealed vial/ampoule/syringe holds
+     * `packSize` of them. Null = sold and used as whole pieces.
+     */
+    packSize: numeric("pack_size", { precision: 12, scale: 2 }),
+    /** Once opened (reconstituted), the container is good for this many hours; the rest is wasted after. Null = no limit. */
+    openLifeHours: integer("open_life_hours"),
+    /** One opened container may be shared between patients (Botox vial). False = per patient (filler syringe). */
+    sharedOpen: boolean("shared_open").notNull().default(true),
+    /** Powder reconstituted before use (Botox): opening asks how many ml of saline went in, and use can be typed in ml */
+    dilutable: boolean("dilutable").notNull().default(false),
+    /** The clinic's usual dilution (ml per container), offered when a vial is opened */
+    defaultDilutionMl: numeric("default_dilution_ml", { precision: 8, scale: 2 }),
     active: boolean("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -654,6 +668,8 @@ export const stockMovementTypeEnum = pgEnum("stock_movement_type", [
   "transfer_in",
   "transfer_out",
   "return",
+  /** What was left in an opened container when it expired or was thrown away */
+  "waste",
 ]);
 
 /** Append-only log of every stock change (quantity is signed). */
@@ -906,3 +922,7 @@ export * from "./schema-rx";
 /* ========================================================= no-show risk */
 
 export * from "./schema-noshow";
+
+/* ======================================= clinical workflow (Dec 2026) */
+
+export * from "./schema-workflow";

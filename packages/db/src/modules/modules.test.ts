@@ -110,6 +110,9 @@ describe("modules (integration)", { skip: !enabled }, () => {
       payments: [{ amount: 400, method: "cash" }],
     });
     const invoiceId = (inv as { id: string }).id;
+    // a walk-in service sale takes the service's materials too: 5 gel -> 3
+    const [gelNow] = await sql<{ q: number }[]>`select sum(quantity)::float as q from stock_batch where product_id = ${productId}`;
+    assert.equal(gelNow!.q, 3);
     let [row] = await sql<{ status: string; total: number; paid: number }[]>`select status, total::float, paid::float from invoice where id = ${invoiceId}`;
     assert.deepEqual([row!.status, row!.total, row!.paid], ["partial", 900, 400]);
     await assert.rejects(addPayment(db, { organizationId: orgId, userId: null, invoiceId, amount: 600, method: "card" }), /overpay/);
@@ -129,6 +132,8 @@ describe("modules (integration)", { skip: !enabled }, () => {
   });
 
   it("sells a package and uses sessions on completed visits, deducting consumables", async () => {
+    // put back the 2 gel the walk-in service sale used, so 5 are on hand again
+    await db.transaction((tx) => receiveStock(tx, { organizationId: orgId, productId, quantity: 2, unitCost: 10, lot: "A" }));
     await createInvoice(db, { organizationId: orgId, userId: null, patientId, items: [{ kind: "package", refId: packageId }] });
     const [pp] = await db.select().from(patientPackage).where(eq(patientPackage.patientId, patientId));
     assert.equal(pp!.sessionsTotal, 2);

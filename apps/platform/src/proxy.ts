@@ -16,7 +16,7 @@ function withLang(req: NextRequest, lang: string, remember: boolean) {
   return res;
 }
 
-const PUBLIC = ["/clinics", "/sitemap.xml", "/sign-in", "/sign-up", "/api/auth", "/api/health", "/api/v1", "/api/integrations", "/api/payments", "/pay", "/suspended", "/book", "/p", "/s", "/site", "/r", "/f", "/go", "/v"];
+const PUBLIC = ["/clinics", "/sitemap.xml", "/sign-in", "/sign-up", "/api/auth", "/api/health", "/api/v1", "/api/integrations", "/api/payments", "/pay", "/suspended", "/book", "/p", "/s", "/site", "/r", "/f", "/go", "/v", "/lab"];
 
 /**
  * Host routing + optimistic auth check (the real check happens in requireClinic).
