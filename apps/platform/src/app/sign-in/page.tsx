@@ -14,8 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   if (session) redirect(home);
   return (
     <AuthShell brand={t.brand} lang={t.common.language}>
-      {locked && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{workflowDict[locale].security.timeout}</p>}
-      <AuthForm locale={locale} mode="sign-in" t={{ auth: t.auth, common: t.common }} googleEnabled={googleEnabled} next={next ?? home} />
+      <AuthForm notice={locked ? workflowDict[locale].security.timeout : undefined} locale={locale} mode="sign-in" t={{ auth: t.auth, common: t.common }} googleEnabled={googleEnabled} next={next ?? home} />
     </AuthShell>
   );
 }
