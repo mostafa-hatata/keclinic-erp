@@ -29,6 +29,8 @@ import {
 import { db, getOpenCashSession, schema, stockLevels } from "@keclinic/db";
 import { GettingStarted, type StartStep } from "@/components/getting-started";
 import { StatusBadge } from "@/components/status-badge";
+import { VisitButton } from "@/components/workflow/visit-button";
+import { workflowDict } from "@/lib/dict-workflow";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { dashboardDict } from "@/lib/dict-dashboard";
 import { AreaChart, BarList } from "@/components/ui/charts";
@@ -251,6 +253,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const hasOthers = readAll && schedule.some((s) => s.providerUserId !== me);
   // Can this person act on a visit from the dashboard (their own patient, or anyone with read_all)?
   const mayAct = (a: { providerUserId: string | null }) => canUpdate && (readAll || a.providerUserId === me);
+  // ...and open its doctor screen (the visit page shows other doctors' visits only with read_all)
+  const mayOpen = (a: { providerUserId: string | null }) => showMedical && (readAll || a.providerUserId === me);
+  const vl = workflowDict[locale].visit;
 
   type Todo = { icon: typeof Lock; text: string; href: string; tone: string };
   const sep = locale === "ar" ? "، " : ", ";
@@ -358,8 +363,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <Alert text={a.alert} />
                   <Flags a={a} />
                   <div className="flex flex-wrap gap-2 pt-1">
+                    {mayOpen(a) && <VisitButton a={a} tz={tz} canStart={mayAct(a)} l={vl} primary />}
                     <Link href={`/patients/${a.patientId}`} className="btn-outline px-3 py-1.5 text-xs">{dd.now.openFile}</Link>
-                    {mayAct(a) && <StatusBtn id={a.id} status="completed" label={dd.now.finish} primary />}
+                    {mayAct(a) && <StatusBtn id={a.id} status="completed" label={dd.now.finish} primary={!mayOpen(a)} />}
                   </div>
                 </div>
               ))
@@ -394,7 +400,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <Flags a={next} />
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link href={`/patients/${next.patientId}`} className="btn-outline px-3 py-1.5 text-xs">{dd.now.openFile}</Link>
-                  {mayAct(next) && next.status === "arrived" && <StatusBtn id={next.id} status="in_session" label={dd.now.callIn} primary />}
+                  {mayOpen(next) && <VisitButton a={next} tz={tz} canStart={mayAct(next)} l={vl} primary={next.status === "arrived"} />}
+                  {!mayOpen(next) && mayAct(next) && next.status === "arrived" && <StatusBtn id={next.id} status="in_session" label={dd.now.callIn} primary />}
                   {mayAct(next) && next.status !== "arrived" && <StatusBtn id={next.id} status="arrived" label={dd.now.checkIn} />}
                 </div>
               </div>
@@ -522,7 +529,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                         <p className="truncate text-xs text-muted">{[svc(a), p?.name].filter(Boolean).join(" · ") || "—"}</p>
                       </div>
                       <div className="ms-auto flex shrink-0 items-center gap-2">
-                        {mayAct(a) && a.status === "arrived" && <StatusBtn id={a.id} status="in_session" label={dd.now.callIn} primary />}
+                        {mayOpen(a) && (a.status === "arrived" || a.status === "in_session") && <VisitButton a={a} tz={tz} canStart={mayAct(a)} l={vl} primary={a.status === "arrived"} />}
+                        {!mayOpen(a) && mayAct(a) && a.status === "arrived" && <StatusBtn id={a.id} status="in_session" label={dd.now.callIn} primary />}
                         {mayAct(a) && a.status === "in_session" && <StatusBtn id={a.id} status="completed" label={dd.now.finish} />}
                         <StatusBadge status={a.status} label={t.appointments.statuses[a.status]} />
                       </div>
