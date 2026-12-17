@@ -24,6 +24,7 @@ import { sharePortal } from "@/server/actions/desk";
 import { markDocumentReviewed } from "@/server/actions/workflow";
 import { cancelLevels, logRecordView, recordViews } from "@/server/workflow";
 import { CancelBadge } from "@/components/workflow/cancel-badge";
+import { VisitButton } from "@/components/workflow/visit-button";
 import { workflowDict } from "@/lib/dict-workflow";
 
 export const metadata = { title: "Patient" };
@@ -167,6 +168,9 @@ export default async function PatientProfile({ params }: { params: Promise<{ id:
                     <StatusBadge status={a.status} label={t.appointments.statuses[a.status]} />
                   </div>
                   <p className="text-xs text-muted">{formatDateTime(a.startsAt, tz, locale)}{provider ? ` · ${provider}` : ""}</p>
+                  {showMed && ["booked", "confirmed", "arrived", "in_session"].includes(a.status) && (can(ctx.role, "appointment", "read_all") || a.providerUserId === ctx.user.id) && (
+                    <VisitButton a={a} tz={tz} canStart={can(ctx.role, "appointment", "update")} l={wf.visit} className="mt-2" />
+                  )}
                   {a.statusReason && <p className="mt-1 text-xs text-red-700/80">{m.calendar.reason}: {(m.calendar.reasons as Record<string, string>)[a.statusReason.split(":")[0]!] ?? a.statusReason}</p>}
                 </div>
               ))}

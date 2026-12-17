@@ -95,6 +95,7 @@ const ar = {
   visit: {
     title: "شاشة الدكتور",
     open: "افتح شاشة الدكتور",
+    start: "ابدأ الكشف",
     snapshot: "ملخص المريض",
     visits: "زيارات",
     noShows: "غياب",
@@ -402,6 +403,7 @@ const en: Dict = {
   visit: {
     title: "Doctor screen",
     open: "Open doctor screen",
+    start: "Start visit",
     snapshot: "Patient snapshot",
     visits: "Visits",
     noShows: "No-shows",
@@ -614,11 +616,19 @@ const en: Dict = {
   },
 };
 
-// ru/de fall back to English, except the sign-in lock note, which shows on a public page
+// ru/de fall back to English, except the menu, the doctor screen buttons and the sign-in lock note
 export const workflowDict = {
   ar,
   en,
-  ru: withFallback(en, { security: { timeout: "Экран заблокирован после периода бездействия. Войдите снова." } }),
-  de: withFallback(en, { security: { timeout: "Der Bildschirm wurde nach längerer Inaktivität gesperrt. Bitte melden Sie sich erneut an." } }),
+  ru: withFallback(en, {
+    nav: { reassign: "Перенос записей", sheets: "Медкарты приёма", vials: "Открытые флаконы", reports: "Отчёты", labTests: "Каталог анализов", print: "Макет печати", security: "Безопасность" },
+    visit: { title: "Экран врача", open: "Открыть экран врача", start: "Начать приём" },
+    security: { timeout: "Экран заблокирован после периода бездействия. Войдите снова." },
+  }),
+  de: withFallback(en, {
+    nav: { reassign: "Termine verschieben", sheets: "Behandlungsbögen", vials: "Offene Ampullen", reports: "Berichte", labTests: "Laborkatalog", print: "Drucklayout", security: "Sicherheit & Datenschutz" },
+    visit: { title: "Arztansicht", open: "Arztansicht öffnen", start: "Behandlung starten" },
+    security: { timeout: "Der Bildschirm wurde nach längerer Inaktivität gesperrt. Bitte melden Sie sich erneut an." },
+  }),
 };
 export type WorkflowDict = Dict;
