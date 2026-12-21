@@ -5,7 +5,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { DomainError, addPayment, changeAppointmentStatus, createInvoice, db, findConflicts, newId, schema } from "@keclinic/db";
 import { can } from "@/lib/permissions";
-import { zonedToUtc } from "@/lib/time";
+import { todayIn, zonedToUtc } from "@/lib/time";
 import { env } from "@/lib/env";
 import { audit } from "@/server/audit";
 import { lookupProviders } from "@/server/lookups";
@@ -52,6 +52,31 @@ export async function deskStatus(form: FormData): Promise<void> {
   }
   await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.status", entity: "appointment", entityId: a.id, data: { status: parsed.data.status, via: "desk" } });
   refreshDesk();
+}
+
+/**
+ * "Start visit" from the calendar, front desk, patient page or dashboard: opens the doctor screen
+ * (/visit/<appointment id>; the appointment is the visit, nothing else to create). A booking for
+ * today that hasn't started yet is moved to "In session" first, so the desk board follows along.
+ */
+export async function startVisit(form: FormData): Promise<void> {
+  const ctx = await requirePermission("medical", "read");
+  const id = z.string().min(1).max(64).safeParse(form.get("id"));
+  if (!id.success) return;
+  const a = await loadVisit(ctx, id.data);
+  if (!a) return;
+  const tz = ctx.settings.timezone;
+  const startable = (a.status === "booked" || a.status === "confirmed" || a.status === "arrived") && todayIn(tz, a.startsAt) === todayIn(tz);
+  if (startable && can(ctx.role, "appointment", "update")) {
+    try {
+      await changeAppointmentStatus(db, { organizationId: ctx.orgId, userId: ctx.user.id, appointmentId: a.id, status: "in_session", reason: null, timeZone: tz });
+      await audit({ organizationId: ctx.orgId, userId: ctx.user.id, action: "appointment.status", entity: "appointment", entityId: a.id, data: { status: "in_session", via: "start_visit" } });
+      refreshDesk();
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+    }
+  }
+  redirect(`/visit/${a.id}`);
 }
 
 /**

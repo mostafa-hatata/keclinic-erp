@@ -1,4 +1,6 @@
 import {
+  Syringe,
+  TestTubes,
   BotMessageSquare,
   BarChart3,
   BellRing,
@@ -130,6 +132,8 @@ export const navIcons = {
   photos: Columns2,
   reassign: ArrowRightLeft,
   caseSheets: NotebookPen,
+  vials: Syringe,
+  labTests: TestTubes,
   allReports: FileBarChart,
 } as const;
 export type NavIcon = keyof typeof navIcons;

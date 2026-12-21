@@ -160,6 +160,7 @@ export default async function ClinicLayout({ children }: { children: React.React
         { href: "/consents", label: xd.nav.consents, icon: "consents" as const },
         ...(showMedical ? [{ href: "/case-sheets", label: workflowDict[locale].nav.sheets, icon: "caseSheets" as const }] : []),
         ...(showMedical ? [{ href: "/labs", label: xd.nav.labs, icon: "labs" as const, badge: extraDue?.labsLate }] : []),
+        ...(showMedical ? [{ href: "/labs/tests", label: workflowDict[locale].nav.labTests, icon: "labTests" as const }] : []),
         ...(showMedical ? [{ href: "/photos", label: insightsDict[locale].photos.nav, icon: "photos" as const }] : []),
       ],
     },
@@ -217,6 +218,7 @@ export default async function ClinicLayout({ children }: { children: React.React
             label: m.groups.inventory,
             items: [
               { href: "/inventory", label: m.nav.stock, icon: "stock" as const, badge: lowStock },
+              { href: "/inventory/vials", label: workflowDict[locale].nav.vials, icon: "vials" as const },
               ...(can(r, "inventory", "manage") ? [{ href: "/inventory/purchases", label: m.nav.purchases, icon: "purchases" as const }] : []),
             ],
           },

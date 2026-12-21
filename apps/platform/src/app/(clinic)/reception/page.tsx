@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CancelBadge } from "@/components/workflow/cancel-badge";
+import { VisitButton } from "@/components/workflow/visit-button";
 import { workflowDict } from "@/lib/dict-workflow";
 import { cancelLevels } from "@/server/workflow";
 import { and, asc, eq, gte, lt, lte, sql } from "drizzle-orm";
@@ -201,7 +202,7 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       {p && <span className="inline-flex items-center gap-1 text-muted"><span className={cn("size-2 rounded-full", colorOf(p.color).dot)} />{p.name}</span>}
                       <CancelBadge stats={cancels.get(r.patientId)} l={wf.cancels} />
-                      {medRead && (col.key === "waiting" || col.key === "inside") && <Link href={`/visit/${r.id}`} className="badge bg-brand-50 text-brand-800 hover:bg-brand-100">{wf.visit.open}</Link>}
+                      {medRead && <VisitButton a={r} tz={tz} canStart={can(ctx.role, "appointment", "update")} l={wf.visit} size="badge" />}
                       {r.source === "walk_in" && <span className="badge bg-zinc-100 text-zinc-700">{d.walkIn}</span>}
                       {r.source === "online" && <span className="badge bg-sky-50 text-sky-700">{f.nav.booking}</span>}
                       {r.source === "directory" && <span className="badge bg-amber-50 text-amber-800">{directoryDict[locale].badge}</span>}

@@ -22,6 +22,7 @@ import { extraDictionaries } from "@/lib/dict-extra";
 import { MaterialsForm } from "./materials-form";
 import { workflowDict } from "@/lib/dict-workflow";
 import { StatusForm } from "./status-form";
+import { VisitButton } from "@/components/workflow/visit-button";
 
 export const metadata = { title: "Calendar" };
 
@@ -413,6 +414,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               {selected.statusReason && <p className="rounded-lg bg-zinc-50 p-2 text-xs text-muted">{c.reason}: {(c.reasons as Record<string, string>)[selected.statusReason.split(":")[0]!] ?? selected.statusReason}{selected.statusReason.includes(":") ? selected.statusReason.slice(selected.statusReason.indexOf(":")) : ""}</p>}
               {selected.notes && <p className="text-xs text-muted">{selected.notes}</p>}
             </dl>
+            {can(ctx.role, "medical", "read") && (
+              <VisitButton a={selected} tz={tz} canStart={can(ctx.role, "appointment", "update")} l={workflowDict[locale].visit} size="md" primary />
+            )}
             {can(ctx.role, "appointment", "update") && selected.status !== "completed" && (
               <StatusForm
                 action={updateAppointmentStatus}

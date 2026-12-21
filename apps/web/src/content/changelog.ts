@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    features: ["medical"],
+    ar: {
+      title: "زرار \"ابدأ الكشف\" في كل مكان",
+      body: "شاشة الدكتور بقت بتفتح بزرار واحد من الحجز في المواعيد، ومن كارت المريض في الاستقبال، ومن ملف المريض، ومن الصفحة الرئيسية للدكتور. ولو الحجز النهارده، الزرار بيدخّل المريض \"جوه\" ويفتح الشاشة على طول.",
+      points: ["الكيس شيت والتحاليل وكتالوج التحاليل في قايمة العلاج، والفيالات المفتوحة في قايمة المخزون"],
+    },
+    en: {
+      title: "A \"Start visit\" button everywhere",
+      body: "The doctor screen now opens with one button from the booking in the calendar, the patient's card at the front desk, the patient file and the doctor's home page. For a booking today, the button moves the patient to \"In session\" and opens the screen.",
+      points: ["Case sheets, labs and the lab catalog are in the Treatment menu; open vials are in the Inventory menu"],
+    },
+  },
+  {
     date: "2026-12-16",
     features: ["medical", "inventory", "labs", "reports", "team"],
     ar: {
