@@ -1,25 +1,25 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.087
+00:00:00.000 --> 00:00:07.267
 Start each day by opening the cash drawer. Go to Finance, then Cash drawer.
 
-00:00:06.537 --> 00:00:10.885
+00:00:07.718 --> 00:00:13.080
 Enter the cash you're starting with, and press Open session.
 
-00:00:11.334 --> 00:00:16.117
+00:00:13.530 --> 00:00:19.368
 To charge a patient, press New invoice, and pick the patient.
 
-00:00:16.567 --> 00:00:20.480
+00:00:19.819 --> 00:00:24.705
 Add a service. Its price fills in by itself.
 
-00:00:20.932 --> 00:00:26.022
+00:00:25.157 --> 00:00:31.101
 Choose how they paid, cash, card or InstaPay, and the amount.
 
-00:00:26.022 --> 00:00:29.193
+00:00:31.101 --> 00:00:34.805
 Leave it at zero if they'll pay later.
 
-00:00:29.645 --> 00:00:34.416
+00:00:35.261 --> 00:00:40.816
 Create the invoice, and it's ready to print or send. At night,
 
-00:00:34.416 --> 00:00:38.341
+00:00:40.816 --> 00:00:45.385
 close the drawer and KeClinic shows any difference.

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Bell, Boxes, CalendarClock, ChevronsLeft, ChevronsRight, Lock, Menu, MessageCircle, MoreHorizontal, PlayCircle, Plus, Receipt, Search, Sparkles, ChevronsUpDown, X } from "lucide-react";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { tutorialsDict } from "@/lib/dict-tutorials";
+import { PageVideoButton } from "@/components/tutorial-player";
 import type { Locale } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/logo";
@@ -245,6 +246,7 @@ export function AppShell({
             </button>
 
             <div className="ms-auto flex items-center gap-1.5">
+              <PageVideoButton locale={locale} path={path} />
               <button type="button" onClick={() => setPalette(true)} aria-label={s.search} className="grid size-10 place-items-center rounded-xl hover:bg-black/5 sm:hidden">
                 <Search className="size-5" />
               </button>

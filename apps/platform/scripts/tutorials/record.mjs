@@ -1,6 +1,6 @@
 // Records the tutorial videos from the real app with an ElevenLabs voiceover.
 //
-//   node scripts/tutorials/record.mjs [--base http://localhost:3001] [--only welcome,services] [--silent booking] [--dry]
+//   node scripts/tutorials/record.mjs [--base http://localhost:3001] [--only welcome,services] [--voice welcome] [--dry]
 //
 // Every scene is always played (later ones need the patient, booking... made by
 // earlier ones); --only limits which ones are written to public/tutorials.
@@ -16,7 +16,11 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CURSOR_SCRIPT, helpers } from "./helpers.mjs";
-import { scenes } from "./scenes.mjs";
+import { scenes as tasks } from "./scenes.mjs";
+import { tours } from "./tours.mjs";
+
+// task videos first: they make the data (patients, visits, invoices) the page tours show
+const scenes = [...tasks, ...tours];
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -27,8 +31,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const BASE = arg("--base", "http://localhost:3001");
 const ONLY = arg("--only", "")?.split(",").filter(Boolean);
 const DRY = process.argv.includes("--dry");
-// scenes to make without a voice (captions only), e.g. while ElevenLabs credits are out
-const SILENT = arg("--silent", "")?.split(",").filter(Boolean) ?? [];
+// videos are captions only; --voice adds an ElevenLabs voice to the scenes named
+const VOICED = arg("--voice", "")?.split(",").filter(Boolean) ?? [];
 const VOICE = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL"; // "Sarah", a premade voice
 const MODEL = process.env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
 const W = 1280, H = 720;
@@ -40,7 +44,7 @@ const probe = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entri
 /** Narration for one line, cached by text so re-runs cost no credits. */
 async function speak(text, silent = DRY) {
   // without a voice, leave time to read the caption instead
-  if (silent) return { file: null, dur: Math.max(2.5, text.split(/\s+/).length / 2.3) };
+  if (silent) return { file: null, dur: Math.max(3, text.split(/\s+/).length / 2.1 + 0.6) };
   const file = join(CACHE, createHash("sha1").update(`${VOICE}|${MODEL}|${text}`).digest("hex") + ".mp3");
   if (!existsSync(file)) {
     const headers = { "content-type": "application/json", accept: "audio/mpeg" };
@@ -121,11 +125,19 @@ async function record(browser, scene, cookies, write) {
   const tmp = join(CACHE, "raw", scene.id);
   rmSync(tmp, { recursive: true, force: true });
   const lines = [];
-  const silent = DRY || SILENT.includes(scene.id);
+  const silent = DRY || !VOICED.includes(scene.id);
   for (const st of scene.steps) lines.push(await speak(st.say, silent));
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: tmp, size: { width: W, height: H } } });
   await ctx.addCookies(cookies);
   await ctx.addInitScript(CURSOR_SCRIPT);
+  // keep the guided setup popup closed: the videos show the pages behind it
+  // and the assistant's daily tip bubble, which would cover the buttons we point at
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem("kc-guide", JSON.stringify({ status: "skipped" }));
+      localStorage.setItem("kc-dock-bubble", new Date().toISOString().slice(0, 10));
+    } catch {}
+  });
   const page = await ctx.newPage();
   const born = Date.now();
   const h = helpers(page, BASE);
