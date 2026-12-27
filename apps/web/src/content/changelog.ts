@@ -14,6 +14,20 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-26",
+    features: ["team"],
+    ar: {
+      title: "فيديو شرح لكل صفحة",
+      body: "كل صفحة في البرنامج بقى ليها فيديو قصير بيوريك بتشتغل إزاي، بترجمة عربي وإنجليزي. هتلاقي زرار «إزاي الصفحة دي بتشتغل» فوق في الصفحة، وكل الفيديوهات في «فيديوهات الشرح» مترتبة حسب القسم.",
+      points: ["جولة الإعداد بقى فيها فيديو لكل خطوة، وفي آخرها الفيديوهات اللي تتفرج عليها بعد كده"],
+    },
+    en: {
+      title: "A how-to video for every page",
+      body: "Every page in the app now has a short video showing how it works, with Arabic and English captions. Look for the How this page works button at the top of the page, and find every video, grouped by section, under Video tutorials.",
+      points: ["The guided setup now has a video for every step, and ends with the videos to watch next"],
+    },
+  },
+  {
     date: "2026-12-17",
     features: ["medical"],
     ar: {

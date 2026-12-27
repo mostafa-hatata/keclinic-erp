@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, DoorOpen, PartyPopper, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, DoorOpen, PartyPopper, Play, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
 import { intlTag } from "@/lib/locale";
 import { shellDictionaries } from "@/lib/dict-shell";
 import { tutorialsDict, type TutorialId } from "@/lib/dict-tutorials";
 import { TutorialVideo } from "@/components/tutorial-player";
+import { tutorialFor, tutorialSrc } from "@/lib/tutorials";
 import type { StartStep } from "@/components/getting-started";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,10 @@ const read = (): Saved | null => {
 };
 const save = (s: Saved) => localStorage.setItem(KEY, JSON.stringify(s));
 
-export const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", patient: "patients", booking: "booking", cash: "cash" };
+/** Shown on the last screen: the videos a new clinic needs right after setup. */
+const NEXT_UP: TutorialId[] = ["reception", "visit", "invoices", "crm"];
+
+export const videoFor: Partial<Record<StartStep["key"], TutorialId>> = { services: "services", resources: "resources", patient: "patients", booking: "booking", cash: "cash" };
 
 /**
  * First-login walkthrough of the getting-started steps: opens by itself the first
@@ -39,6 +43,8 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
   const n = steps.length;
   const firstTodo = useMemo(() => Math.max(0, steps.findIndex((x) => !x.done)), [steps]);
   const [screen, setScreen] = useState(0);
+  // on the last screen: one of the "what's next" videos, played in place
+  const [extra, setExtra] = useState<TutorialId | null>(null);
   const [dir, setDir] = useState(1);
 
   useEffect(() => {
@@ -78,7 +84,8 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
   const Fwd = rtl ? ArrowLeft : ArrowRight;
   const Bck = rtl ? ArrowRight : ArrowLeft;
   const step = screen >= 1 && screen <= n ? steps[screen - 1]! : null;
-  const vid = step ? videoFor[step.key] : undefined;
+  const stepVid = step ? videoFor[step.key] : undefined;
+  const vid = stepVid && (tutorialFor(stepVid)?.seconds ?? 0) > 0 ? stepVid : undefined;
   const slide = reduce ? {} : { initial: { opacity: 0, x: 40 * dir * (rtl ? -1 : 1) }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -40 * dir * (rtl ? -1 : 1) } };
 
   return (
@@ -170,6 +177,31 @@ export function SetupGuide({ locale, steps, name, open, onOpenChange }: { locale
                     </span>
                     <h2 id="kc-guide-title" className="mt-4 text-2xl font-bold">{g.finishTitle}</h2>
                     <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{g.finishBody}</p>
+                    {extra ? (
+                      <div className="mx-auto mt-5 max-w-3xl overflow-hidden rounded-2xl bg-night shadow-lg">
+                        <TutorialVideo key={extra} locale={locale} id={extra} autoPlay className="max-h-[52vh]" />
+                      </div>
+                    ) : null}
+                    <p className="mt-6 text-sm font-semibold">{g.nextUp}</p>
+                    <ul className="mx-auto mt-3 grid max-w-3xl gap-3 sm:grid-cols-4">
+                      {NEXT_UP.filter((id) => (tutorialFor(id)?.seconds ?? 0) > 0).map((id) => (
+                        <li key={id}>
+                          <button type="button" onClick={() => setExtra(id)} className={cn("group block w-full overflow-hidden rounded-xl border border-line bg-white text-start transition hover:-translate-y-0.5 hover:shadow-md dark:bg-white/5", extra === id && "ring-2 ring-brand-400")}>
+                            <span className="relative block aspect-video overflow-hidden bg-stone-100">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={tutorialSrc(id).poster} alt="" className="size-full object-cover object-top" loading="lazy" />
+                              <span className="absolute inset-0 grid place-items-center bg-night/10 group-hover:bg-night/25">
+                                <Play className="size-6 fill-white text-white drop-shadow" />
+                              </span>
+                            </span>
+                            <span className="block px-2.5 py-2 text-xs font-medium">{tutorialsDict[locale].items[id].t}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href="/tutorials" onClick={() => close("finished")} className="mt-4 inline-flex text-sm font-semibold text-brand-700 hover:underline">
+                      {g.allVideos}
+                    </Link>
                   </div>
                 )}
               </motion.div>

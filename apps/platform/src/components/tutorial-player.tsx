@@ -1,14 +1,18 @@
 "use client";
 import { intlTag } from "@/lib/locale";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Play, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
 import { tutorialsDict, type TutorialId } from "@/lib/dict-tutorials";
-import { tutorialFor, tutorialSrc } from "@/lib/tutorials";
+import { tutorialFor, tutorialSrc, tutorialForPath } from "@/lib/tutorials";
 import { cn } from "@/lib/utils";
 
-/** A how-to video in a centered overlay. English voice; Arabic captions on for Arabic users. */
+/**
+ * A how-to video in a centered overlay, with captions in the user's language.
+ * Portaled to <body>: the top bar's backdrop blur would otherwise trap the overlay inside it.
+ */
 export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: TutorialId | null; onClose: () => void }) {
   const d = tutorialsDict[locale];
   useEffect(() => {
@@ -17,7 +21,10 @@ export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: Tu
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [id, onClose]);
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return createPortal(
     <AnimatePresence>
       {id && (
         <motion.div
@@ -52,7 +59,8 @@ export function TutorialPlayer({ locale, id, onClose }: { locale: Locale; id: Tu
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -91,4 +99,17 @@ export function WatchButton({ locale, id, onPlay, label, className }: { locale: 
 /** Convenience: state for one player on a page. */
 export function useTutorial() {
   return useState<TutorialId | null>(null);
+}
+
+/** "How this page works" for the page the user is on, when it has a video. */
+export function PageVideoButton({ locale, path }: { locale: Locale; path: string }) {
+  const [playing, play] = useTutorial();
+  const t = tutorialForPath(path);
+  if (!t || t.seconds === 0) return null;
+  return (
+    <>
+      <TutorialPlayer locale={locale} id={playing} onClose={() => play(null)} />
+      <WatchButton locale={locale} id={t.id} onPlay={play} label={tutorialsDict[locale].pageVideo} className="hidden lg:inline-flex" />
+    </>
+  );
 }
